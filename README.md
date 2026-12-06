@@ -28,6 +28,7 @@ This repository replaces the legacy `npcmaul/dotfiles` agent workflow without mo
 ## Documentation
 
 - [Workflow Standard](docs/WORKFLOW_STANDARD.md) - full Two-Layer architecture (Strategic Layer -> unmodified `pstack` Execution Layer), 100% `agy` model policy, and host guardrails.
+- [Personal Preferences](docs/PERSONAL_PREFERENCES.md) - permanent taste, writing, git, and host rules carried over from legacy dotfiles.
 - [OpenBot Setup Guide](docs/OPENBOT_SETUP.md) - sandbox layout, 4-bot roster, and workspace wiring.
 - [Changelog](CHANGELOG.md) - version history.
 
