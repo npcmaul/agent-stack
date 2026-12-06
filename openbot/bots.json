@@ -1,0 +1,56 @@
+{
+  "runtime": "agy",
+  "host_constraints": {
+    "ram_gib": 15,
+    "max_concurrent_heavy_bots": 1,
+    "turn_taking": true,
+    "circuit_breaker_max_retries": 3
+  },
+  "bots": [
+    {
+      "id": "pstack-orchestrator",
+      "handle": "@pstack-orchestrator",
+      "name": "pstack Orchestrator",
+      "role": "Lead coordinator, Strategic-to-pstack handoff, /poteto-mode router, /swarm & /arena turn-taking",
+      "cli": "agy",
+      "model": "gemini-pro-orchestrator-neon",
+      "effort": "high",
+      "prompt_file": "openbot/prompts/orchestrator.md",
+      "pstack_skills": ["poteto-mode", "swarm", "arena", "figure-it-out", "show-me-your-work", "reflect"]
+    },
+    {
+      "id": "pstack-architect",
+      "handle": "@pstack-architect",
+      "name": "pstack Architect",
+      "role": "Deep research, /architect boundary & type design, /how & /why investigation, slice specification",
+      "cli": "agy",
+      "model": "claude-opus-5-5-high",
+      "effort": "high",
+      "prompt_file": "openbot/prompts/architect.md",
+      "pstack_skills": ["poteto-mode", "architect", "how", "why", "blast-radius", "recall", "technical-writing"]
+    },
+    {
+      "id": "pstack-builder",
+      "handle": "@pstack-builder",
+      "name": "pstack Builder",
+      "role": "Focused implementation, /tdd, /create-verification-skill, deterministic build & runtime proof",
+      "cli": "agy",
+      "model": "claude-sonnet-5-5-high",
+      "effort": "high",
+      "prompt_file": "openbot/prompts/builder.md",
+      "pstack_skills": ["poteto-mode", "tdd", "create-verification-skill", "maintain-verification-skill", "typescript-best-practices", "no-comments"]
+    },
+    {
+      "id": "pstack-reviewer",
+      "handle": "@pstack-reviewer",
+      "name": "pstack Reviewer",
+      "role": "Fresh-context adversarial audit, /interrogate, comment-sicko, /blast-radius, /unslop",
+      "cli": "agy",
+      "model": "gemini-4-neon-xhigh",
+      "effort": "xhigh",
+      "prompt_file": "openbot/prompts/reviewer.md",
+      "pstack_skills": ["interrogate", "blast-radius", "unslop", "reflect"],
+      "pstack_agent": "comment-sicko"
+    }
+  ]
+}
