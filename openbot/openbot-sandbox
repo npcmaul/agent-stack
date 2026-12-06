@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="/home/maul/Applications"
+SANDBOX_ROOT="/home/maul/Work/openbot-sandbox"
+SANDBOX_HOME="$SANDBOX_ROOT/home"
+SANDBOX_WORKSPACES="$SANDBOX_ROOT/workspaces"
+
+APPIMAGE="$(ls -1t "$APP_DIR"/OpenBot-*-x86_64.AppImage 2>/dev/null | head -n 1 || true)"
+if [[ -z "$APPIMAGE" || ! -x "$APPIMAGE" ]]; then
+  echo "Error: OpenBot x86_64 AppImage not found or not executable in $APP_DIR" >&2
+  exit 1
+fi
+
+mkdir -p \
+  "$SANDBOX_HOME/.config" \
+  "$SANDBOX_HOME/.local/share" \
+  "$SANDBOX_HOME/.cache" \
+  "$SANDBOX_WORKSPACES"
+
+# Prefer Omarchy 4.6 system paths and agent-accounts dispatchers over legacy mise shims.
+# Keep fallback to existing antigravity-cli install dir if omarchy-migrate has not run yet.
+AGY_FALLBACK="$(ls -1d /home/maul/.local/share/mise/installs/antigravity-cli/* 2>/dev/null | sort -V | tail -n 1 || true)"
+export PATH="/home/maul/.local/state/omarchy/agent-accounts/bin:/usr/local/bin:/usr/bin:/bin:/home/maul/.local/bin:/home/maul/.nix-profile/bin${AGY_FALLBACK:+:$AGY_FALLBACK}"
+export HOME="$SANDBOX_HOME"
+export XDG_CONFIG_HOME="$SANDBOX_HOME/.config"
+export XDG_DATA_HOME="$SANDBOX_HOME/.local/share"
+export XDG_CACHE_HOME="$SANDBOX_HOME/.cache"
+export ELECTRON_OZONE_PLATFORM_HINT="auto"
+
+cd "$SANDBOX_WORKSPACES"
+
+if command -v systemd-run >/dev/null 2>&1 && systemd-run --user --scope --quiet true 2>/dev/null; then
+  exec systemd-run --user --scope \
+    --unit="openbot-sandbox-$$" \
+    -p MemoryHigh=5G \
+    -p MemoryMax=6G \
+    -p TasksMax=512 \
+    -- "$APPIMAGE" "$@"
+else
+  exec "$APPIMAGE" "$@"
+fi
