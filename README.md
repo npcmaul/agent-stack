@@ -25,6 +25,12 @@ This repository replaces the legacy `npcmaul/dotfiles` agent workflow without mo
   - `@pstack-reviewer` -> `gemini-4-neon-xhigh`
 - OpenBot enforces sequential turn-taking inside `~/Work/openbot-sandbox` to stay within the 15 GiB RAM ceiling.
 
+## Documentation
+
+- [Workflow Standard](docs/WORKFLOW_STANDARD.md) - full Two-Layer architecture (Strategic Layer -> unmodified `pstack` Execution Layer), 100% `agy` model policy, and host guardrails.
+- [OpenBot Setup Guide](docs/OPENBOT_SETUP.md) - sandbox layout, 4-bot roster, and workspace wiring.
+- [Changelog](CHANGELOG.md) - version history.
+
 ## Install / Sync
 
 ```bash
