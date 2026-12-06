@@ -2,13 +2,17 @@
 
 This guide documents how OpenBot (`~/Work/openbot-sandbox/home/`) is configured for the 100% `agy` + `pstack` workflow.
 
-## 1. Sandbox Layout
+## 1. Sandbox Layout & GUI vs CLI Boundary
 
-- `~/Work/openbot-sandbox/home/.agents/skills/` -> symlinked to all 47 skills in `agent-stack/pstack/skills/` via `bash scripts/install.sh`.
-- `~/Work/openbot-sandbox/home/.pstack/models.md` -> synced from [config/pstack-models.md](../config/pstack-models.md).
+- **Must be done in OpenBot Desktop GUI:** creating/deleting bots and editing bot metadata (`name`, `title`, `model`, `reasoningEffort`, system prompt, and OpenBot UI MCP settings), because `openbot.db` is an event-sourced SQLite database (`orchestration_events` -> `projection_agents`) and direct SQLite writes risk breaking event replay.
+- **Automated by `bash scripts/install.sh`:**
+  - `~/Work/openbot-sandbox/home/.agents/skills/` -> symlinked to all 47 skills in `agent-stack/pstack/skills/`.
+  - `~/Work/openbot-sandbox/home/OpenBot/Agents/agent-*/.agents/skills/` -> symlinked to all 47 skills in `agent-stack/pstack/skills/` (preserving OpenBot's 3 built-in skills).
+  - `~/Work/openbot-sandbox/home/.pstack/models.md` -> synced from [config/pstack-models.md](../config/pstack-models.md).
+- Re-run `bash scripts/install.sh` any time you create a new bot in the OpenBot GUI so the new bot's workspace immediately inherits all 47 `pstack` skills.
 - `~/Work/openbot-sandbox/home/.config/OpenBot/openbot-setup-v2.json` -> `"preferredProvider": "antigravity"`.
 - `~/Work/openbot-sandbox/workspaces/` -> active project workspaces (preserved during any OpenBot config reset).
-- Non-`agy` legacy CLI directories (`.codex`, `.grok`, `.kimi-code`, `.pi`) are removed from the sandbox home.
+- Non-`agy` legacy CLI directories (`.codex`, `.grok`, `.kimi-code`, `.pi`, `.config/opencode`) are removed from the sandbox home.
 
 ## 2. Standard 4-Bot Roster
 

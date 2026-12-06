@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 - 2026-12-06
+
+- Updated `scripts/install.sh` to automatically symlink all 47 `pstack` skills into every per-agent OpenBot directory (`OpenBot/Agents/agent-*/.agents/skills/`) while preserving OpenBot built-in skills.
+- Documented the OpenBot GUI vs CLI automation boundary (`openbot.db` event-sourcing vs filesystem skill syncing) in `docs/OPENBOT_SETUP.md`.
+- Added `docs/PERSONAL_PREFERENCES.md` separating permanent personal taste from retired legacy `dotfiles` scaffolding.
+
 ## 1.0.0 - 2026-12-06
 
 - Initialized standalone `npcmaul/agent-stack` repository replacing legacy `npcmaul/dotfiles` agent workflow (legacy `dotfiles` preserved untouched).

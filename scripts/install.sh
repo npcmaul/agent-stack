@@ -36,6 +36,14 @@ sync_models "$PSTACK_CONFIG_DIR"
 if [[ -d "$OPENBOT_HOME" ]]; then
   sync_skills "$OPENBOT_SKILLS_DIR"
   sync_models "$OPENBOT_PSTACK_DIR"
+
+  OPENBOT_AGENTS_DIR="$OPENBOT_HOME/OpenBot/Agents"
+  if [[ -d "$OPENBOT_AGENTS_DIR" ]]; then
+    for agent_dir in "$OPENBOT_AGENTS_DIR"/agent-*; do
+      [[ -d "$agent_dir" ]] || continue
+      sync_skills "$agent_dir/.agents/skills"
+    done
+  fi
 fi
 
 echo "Done. Verifying poteto-mode link:"
