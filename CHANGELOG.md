@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a Visual Explainer figure set (single-version 1920x1080 SVGs with real brand logos) under `docs/assets/`: five-layer hero and architecture, end-to-end workflow, 2-bot roster, sync and symmetry, hygiene and safety gates, and the benchmark scoreboard, embedded in the README sections they describe (workflow also in `ARCHITECTURE.md`).
+
 ## 2.0.0 - 2026-12-07
 
 - Switched vendored upstream from `ahmedbenaw/pstack` (`0.15.2`, 47 skills) to [`backnotprop/pstack`](https://github.com/backnotprop/pstack) (60 skills, adding `correct`, `statechart`, `create-formal-verification-skill`, `maintain-formal-verification-skill`, `poteto-help`, `benchmark-checklist`, `no-prose`, `reframe`, `sharpen`, `in-your-own-words`, `ketchup`, `ketchup-video`, `principle-explain-the-number`, plus native `docs/harness/antigravity.md`).

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/hero-five-layer-stack.svg" alt="agent-stack five-layer architecture: runtime, global rules, skills and models, tools and plugins, project contract — synced by install.sh to Host and Sandbox, smoke benchmark 100/100" width="100%">
+
 # agent-stack
 
 **Single-track agentic engineering execution stack built on unmodified `backnotprop/pstack`, 100% Antigravity CLI (`agy`), and 2-bot OpenBot cross-family orchestration.**
@@ -48,6 +50,10 @@ Full architectural decomposition and control flow live in [ARCHITECTURE.md](ARCH
 | **Layer 3: Tools & Plugins** | `agy` MCP servers & `~/.gemini/config/plugins/` | Host & Sandbox | Always-on MCP tools (`second-brain`, `graphify`) and host plugins preserved cleanly |
 | **Layer 4: Project Contract** | [openbot/WORKSPACE_AGENTS_TEMPLATE.md](openbot/WORKSPACE_AGENTS_TEMPLATE.md) + [openbot/BRIEF_TEMPLATE.md](openbot/BRIEF_TEMPLATE.md) | `<workspace>/AGENTS.md` + `<workspace>/handoff/BRIEF.md` via `scripts/init-workspace.sh` | Per-project contract, Strategic Layer handoff brief, and `@interrogator` review output (`handoff/REVIEW.md`) |
 
+<img src="docs/assets/five-layer-architecture.svg" alt="Five-layer architecture: each layer with its source of truth, sync target and responsibility" width="100%">
+
+<img src="docs/assets/sync-and-symmetry.svg" alt="install.sh sync: GLOBAL_AGENTS.md, pstack skills, comment-sicko, model tiers and grilling synced identically to Host, OpenBot Sandbox and per-agent OpenBot directories" width="100%">
+
 ---
 
 ## 3. End-to-End Execution Workflow
@@ -69,12 +75,16 @@ Full architectural decomposition and control flow live in [ARCHITECTURE.md](ARCH
     -> handoff/REVIEW.md (PASS | NEEDS_FIX)
 ```
 
+<img src="docs/assets/end-to-end-workflow.svg" alt="End-to-end workflow: strategic layer in second-brain (sanity check, Wang 4-step, scorecard gates A-H) hands BRIEF.md to @poteto executing unmodified pstack, gated by verify-hygiene.sh, reviewed cross-family by @interrogator into REVIEW.md PASS or NEEDS_FIX" width="100%">
+
 ### Standard 2-Bot OpenBot Roster
 
 | Handle | Display Name | `agy` Model Slug | Effort | Prompt Source |
 |---|---|---|---|---|
 | `@poteto` | Poteto Builder | `claude-sonnet-5-5-high` (`claude-opus-5-5-high` for heavy design) | `high` | [openbot/prompts/poteto.md](openbot/prompts/poteto.md) |
 | `@interrogator` | Cross-Family Interrogator | `gemini-4-neon-xhigh` | `xhigh` | [openbot/prompts/interrogator.md](openbot/prompts/interrogator.md) |
+
+<img src="docs/assets/two-bot-roster.svg" alt="OpenBot 2-bot roster: @poteto (Claude Sonnet 5.5 High, continuous builder) and @interrogator (Gemini 4 Neon XHigh, fresh-context reviewer), host constraints 15 GiB, one heavy bot, circuit breaker 3 retries" width="100%">
 
 ---
 
@@ -126,6 +136,10 @@ Run `bash scripts/smoke-test-benchmark.sh` and `bash scripts/verify-hygiene.sh .
 | **4. E2E Functional & Negative Tests** | `init-workspace.sh` scaffold, `verify-hygiene.sh` PASS on clean repo, `verify-hygiene.sh` BLOCK on injected `@pytest.mark.skip` + `assert True` | `30 / 30` | **PASS** |
 | **Total Smoke Benchmark** | `bash scripts/smoke-test-benchmark.sh` | **`100 / 100 (100%)`** | **VERIFIED** |
 | **Repository Hygiene Gate** | `bash scripts/verify-hygiene.sh .` (whitespace, sensitive files, anti-cheat diff, raw secrets) | **`4 / 4`** | **PASS** |
+
+<img src="docs/assets/benchmark-scoreboard.svg" alt="Smoke benchmark scoreboard: upstream integrity 20/20, host and sandbox symmetry 30/30, OpenBot 2-bot and tier config 20/20, E2E functional and negative tests 30/30 — total 100/100, hygiene gate 4/4 PASS" width="100%">
+
+<img src="docs/assets/hygiene-and-safety-gates.svg" alt="Hygiene and safety gates: verify-hygiene.sh checks whitespace, sensitive files, anti-cheat markers and secret patterns; negative test blocks dirty work; sandbox capped at MemoryHigh 5G, MemoryMax 6G, TasksMax 512" width="100%">
 
 ---
 

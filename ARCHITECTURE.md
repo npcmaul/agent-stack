@@ -39,6 +39,8 @@ Every unit listed below maps directly to executable scripts or configuration fil
 
 ---
 
+<img src="docs/assets/end-to-end-workflow.svg" alt="End-to-end workflow: strategic layer, @poteto execution, hygiene gate, @interrogator review loop" width="100%">
+
 ## 4. Runtime Control Flow & Boundaries
 
 ### 4.1 GUI vs CLI Automation Boundary in OpenBot
