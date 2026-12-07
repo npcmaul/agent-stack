@@ -1,33 +1,50 @@
 # Personal Preferences & Permanent Taste (`@npcmaul`)
 
-This file preserves permanent personal taste, communication rules, and host invariants carried over from the archived `npcmaul/dotfiles` repository.
-All legacy technical scaffolding from `dotfiles` (2-role `agy`+`codex` freeze, Layer 1/Layer 2 `.agent-env.json` domain split, `lavish-axi`, and custom bwrap/hook wrappers) is intentionally excluded and retired.
+This file is the canonical registry of permanent personal taste, communication discipline, GitHub documentation standards, and host invariants carried forward from previous `AGENTS.md` iterations and the archived `npcmaul/dotfiles` repository.
+Retired legacy technical scaffolding (`codex` dual-harness, Layer 2 `.agent-env.json` domain splits, `lavish-axi`, and Nix-managed `agy` hooks) is intentionally excluded.
 
-## 1. Writing & Prose Taste
+## 1. Language, Terminology & Writing Taste
 
-- Use plain dashes (`-`); never use em dashes.
-- Put one sentence per line when writing or editing long Markdown files.
-- Prefer direct, unslopped, high-signal explanations over filler or empty praise.
+- **Indonesian abbreviation disambiguation:** `dll` means **"dan lain-lain"** (etc.), never Dynamic Link Library, unless explicitly discussing Windows binaries.
+- **Plain dashes only:** use plain `-`; never use em dashes.
+- **Markdown line discipline:** put one sentence per line when writing or editing long Markdown files.
+- **English & domain precision:** correct English grammar mistakes when spotted, and correct "neurology" to "neuroscience" when brain science is intended.
+- **Zero slop:** prefer direct, unslopped, high-signal technical explanations over filler or empty praise.
 
 ## 2. Communication & Epistemic Discipline
 
-- Be blunt and critical; zero empty praise.
+- Be blunt, concise, and critical; zero empty praise.
 - Treat `ASPIRING` claims as `ASPIRING` and `UNKNOWN` facts as `UNKNOWN`; never invent missing facts.
-- Correct English grammar mistakes when spotted, and correct "neurology" to "neuroscience" when brain science is intended.
-- Confirm intent and present a concrete masterplan before executing non-trivial edits, commits, pushes, or global configuration changes.
+- Tag verification and capability claims honestly (`VERIFIED`, `PASS`, `FAIL`, `BLOCKED` / `INCONCLUSIVE`) and never waive mandatory checks.
+- **Approval Gate:** confirm intent and present a concrete masterplan (files, rules, defaults) before editing global skills, profile rules, or dotfiles, committing, or pushing.
 
-## 3. Git & Engineering Taste
+## 3. GitHub Repository Documentation Standard
 
-- Keep commit messages clean: never auto-add agent names or `Co-Authored-By` trailers.
-- Name commits and branches after actual changes; push directly to `main`/`master` only in single-owner config/profile repos after checks pass, otherwise use feature branches or worktrees.
-- Prioritize quality, simplicity, robustness, scalability, and maintainability over short-term dev cost.
-- Never manually edit auto-generated files.
-- Never ignore or work around lint, test, or flaky failures; never delete tests or weaken assertions.
-- Enforce the circuit breaker (`MAX_RETRIES=3`): stop after 3 consecutive failed attempts on the same gate and escalate raw error evidence.
+Every engineering repository published to GitHub follows a structured, evidence-backed documentation standard rather than a passive file inventory:
 
-## 4. Host & Security Boundaries (Omarchy Linux)
+- **Header block:** centered title, one-line value proposition, relevant status/license badges, and quick section navigation links.
+- **System Purpose & Scope:** explicit statement of purpose, concrete engineering problems addressed, and clear system boundaries (inside vs outside scope).
+- **Architecture & Workflow:** end-to-end execution workflow, layered architecture breakdown, component responsibilities, and full repository directory tree.
+- **Empirical Validation:** reproducible smoke test and benchmark scoreboard with exact pass/fail counts and runnable verification commands.
+- **Quickstart & Reading Order:** copy-pasteable install/sync/verify commands and a clear reading order across `README.md`, `ARCHITECTURE.md`, and `docs/`.
+- **References & Provenance:** explicit upstream credits, versions, and licenses (e.g., `backnotprop/pstack` / Lauren Tan MIT).
+- **Privacy & Clarity Hygiene:** zero hardcoded local user paths (`/home/<user>`) or secrets in public docs or scripts (use `~` or `$HOME`); write short, active, unambiguous sentences.
+
+## 4. Git, Engineering & Verification Standards
+
+- **Static global prefix:** keep global `AGENTS.md <= 60` lines with zero timestamps or volatile session state so prompt caches stay warm.
+- **Deterministic enforcement before prose:** prefer static types, strict linters, automated tests, and executable hygiene scripts (`scripts/verify-hygiene.sh`) over prose-only reminders.
+- **Clean commits:** never auto-add agent names or `Co-Authored-By` trailers; name commits and branches after actual changes.
+- **Branching discipline:** push directly to `main`/`master` only in single-owner config/profile repos after checks pass; otherwise use feature branches or Git worktrees.
+- **Long-term engineering taste:** prioritize quality, simplicity, robustness, scalability, and maintainability over short-term dev cost.
+- **Anti-cheating & Circuit Breaker:** never ignore or work around lint, test, or flaky failures; never delete tests or weaken assertions; stop after `MAX_RETRIES=3` consecutive failed attempts on the same gate and escalate raw error evidence.
+- **Read-only generated & vendored zones:** never manually edit auto-generated files or vendored upstream files inside `agent-stack/pstack/`.
+- **CLI-first context discipline:** filter large outputs (`rg`, `fd`, `jq`, `git diff --stat`) to guard the context window.
+
+## 5. Host & Security Boundaries (Omarchy Linux)
 
 - Host OS is Arch-based Omarchy Linux (not stock Arch or NixOS), single workstation (`15 GiB` RAM, RTX 2050 `4 GB` VRAM), solo, strict zero-billing first.
+- Enforce sequential turn-taking (`<= 1` heavy build/test runner at a time) to stay safely inside the `15 GiB` RAM ceiling.
 - Never modify `/usr/share/omarchy`, `/etc/mise`, `/etc/systemd`, `/boot`, kernel, GPU drivers, display manager, or desktop environment without explicit approval.
 - Never run bare `pacman -Sy` (without `-u`) or `pacman -Rdd`.
 - Never read, print, or commit `.env` secrets, private keys, credentials, or session DBs.

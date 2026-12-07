@@ -52,6 +52,7 @@ export interface PullRequestFacts {
 }
 export interface OpenPullRequest {
   readonly number: PrNumber;
+  readonly isCrossRepository: boolean;
   readonly headRefName: string;
   readonly baseRefName: string;
 }
@@ -62,40 +63,11 @@ export interface ReviewComment {
   readonly line: number | null;
   readonly createdAt: string;
 }
-// The one place that knows which reviewers are automated. `logins` matches a PR
-// comment's author; `checkTokens` matches a pending check's name. Both detection
-// paths read from here so adding a reviewer is a single edit and the two cannot
-// drift, which they did: github.ts learned six new bots while policy.ts still
-// only knew Bugbot, so a CodeRabbit repo labelled threads automated while its
-// own in-flight check never counted as review automation running.
-export const REVIEW_BOTS = {
-  logins: [
-    "bugbot",
-    "coderabbitai",
-    "copilot-pull-request-reviewer",
-    "sonarcloud",
-    "sonarqubecloud",
-    "codacy-production",
-    "deepsource-autofix",
-  ],
-  checkTokens: [
-    "bugbot",
-    "coderabbit",
-    "copilot",
-    "sonar",
-    "codacy",
-    "deepsource",
-    "security review",
-    "pr review automation",
-    "review automation",
-  ],
-} as const;
-
 export interface ReviewThread {
   readonly id: string;
   readonly firstComment: ReviewComment | null;
-  readonly isAutomatedReview: boolean;
-  readonly reviewPasses: number;
+  readonly isBugbot: boolean;
+  readonly bugbotReviewPasses: number;
 }
 interface CheckDetails {
   readonly name: string;
@@ -408,6 +380,15 @@ export interface RollupPage {
   readonly checks: readonly Check[];
   readonly endCursor: string | null;
 }
+export interface RawReviewThread {
+  readonly id: string;
+  readonly firstComment: ReviewComment | null;
+  readonly resolved: boolean;
+}
+export interface ReviewThreadPage {
+  readonly threads: readonly RawReviewThread[];
+  readonly endCursor: string | null;
+}
 export interface GitHubReader {
   originRepo(): Promise<Repository | null>;
   currentPr(pr: PrNumber | null): Promise<PrContext>;
@@ -418,7 +399,10 @@ export interface GitHubReader {
     context: PrContext,
     after: string | null
   ): Promise<RollupPage>;
-  reviewThreads(context: PrContext): Promise<readonly ReviewThread[]>;
+  reviewThreadPage(
+    context: PrContext,
+    after: string | null
+  ): Promise<ReviewThreadPage>;
   commitRollups(context: PrContext): Promise<readonly CommitRollup[]>;
 }
 export interface PollingOptions {

@@ -1,5 +1,6 @@
 {
   "runtime": "agy",
+  "pstack_upstream": "backnotprop/pstack",
   "host_constraints": {
     "ram_gib": 15,
     "max_concurrent_heavy_bots": 1,
@@ -8,48 +9,47 @@
   },
   "bots": [
     {
-      "id": "pstack-orchestrator",
-      "handle": "@pstack-orchestrator",
-      "name": "pstack Orchestrator",
-      "role": "Lead coordinator, Strategic-to-pstack handoff, /poteto-mode router, /swarm & /arena turn-taking",
-      "cli": "agy",
-      "model": "gemini-pro-orchestrator-neon",
-      "effort": "high",
-      "prompt_file": "openbot/prompts/orchestrator.md",
-      "pstack_skills": ["poteto-mode", "swarm", "arena", "figure-it-out", "show-me-your-work", "reflect"]
-    },
-    {
-      "id": "pstack-architect",
-      "handle": "@pstack-architect",
-      "name": "pstack Architect",
-      "role": "Deep research, /architect boundary & type design, /how & /why investigation, slice specification",
-      "cli": "agy",
-      "model": "claude-opus-5-5-high",
-      "effort": "high",
-      "prompt_file": "openbot/prompts/architect.md",
-      "pstack_skills": ["poteto-mode", "architect", "how", "why", "blast-radius", "recall", "technical-writing"]
-    },
-    {
-      "id": "pstack-builder",
-      "handle": "@pstack-builder",
-      "name": "pstack Builder",
-      "role": "Focused implementation, /tdd, /create-verification-skill, deterministic build & runtime proof",
+      "id": "poteto",
+      "handle": "@poteto",
+      "name": "Poteto Builder",
+      "role": "Primary pstack engineering agent (/poteto-mode): research, architecture, implementation, verification, and cleanup in one continuous context",
       "cli": "agy",
       "model": "claude-sonnet-5-5-high",
+      "alt_heavy_model": "claude-opus-5-5-high",
       "effort": "high",
-      "prompt_file": "openbot/prompts/builder.md",
-      "pstack_skills": ["poteto-mode", "tdd", "create-verification-skill", "maintain-verification-skill", "typescript-best-practices", "no-comments"]
+      "prompt_file": "openbot/prompts/poteto.md",
+      "pstack_skills": [
+        "poteto-mode",
+        "poteto-help",
+        "how",
+        "why",
+        "architect",
+        "tdd",
+        "correct",
+        "statechart",
+        "create-verification-skill",
+        "create-formal-verification-skill",
+        "no-comments",
+        "show-me-your-work"
+      ]
     },
     {
-      "id": "pstack-reviewer",
-      "handle": "@pstack-reviewer",
-      "name": "pstack Reviewer",
-      "role": "Fresh-context adversarial audit, /interrogate, comment-sicko, /blast-radius, /unslop",
+      "id": "interrogator",
+      "handle": "@interrogator",
+      "name": "Cross-Family Interrogator",
+      "role": "Fresh-context adversarial reviewer on a different model family (Gemini xhigh vs Claude builder): /interrogate, /blast-radius, /correct, comment-sicko, /unslop",
       "cli": "agy",
       "model": "gemini-4-neon-xhigh",
       "effort": "xhigh",
-      "prompt_file": "openbot/prompts/reviewer.md",
-      "pstack_skills": ["interrogate", "blast-radius", "unslop", "reflect"],
+      "prompt_file": "openbot/prompts/interrogator.md",
+      "pstack_skills": [
+        "interrogate",
+        "blast-radius",
+        "correct",
+        "no-comments",
+        "unslop",
+        "reflect"
+      ],
       "pstack_agent": "comment-sicko"
     }
   ]

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_DIR="/home/maul/Applications"
-SANDBOX_ROOT="/home/maul/Work/openbot-sandbox"
+HOST_HOME="${HOME}"
+APP_DIR="$HOST_HOME/Applications"
+SANDBOX_ROOT="$HOST_HOME/Work/openbot-sandbox"
 SANDBOX_HOME="$SANDBOX_ROOT/home"
 SANDBOX_WORKSPACES="$SANDBOX_ROOT/workspaces"
 
@@ -18,10 +19,9 @@ mkdir -p \
   "$SANDBOX_HOME/.cache" \
   "$SANDBOX_WORKSPACES"
 
-# Prefer Omarchy 4.6 system paths and agent-accounts dispatchers over legacy mise shims.
-# Keep fallback to existing antigravity-cli install dir if omarchy-migrate has not run yet.
-AGY_FALLBACK="$(ls -1d /home/maul/.local/share/mise/installs/antigravity-cli/* 2>/dev/null | sort -V | tail -n 1 || true)"
-export PATH="/home/maul/.local/state/omarchy/agent-accounts/bin:/usr/local/bin:/usr/bin:/bin:/home/maul/.local/bin:/home/maul/.nix-profile/bin${AGY_FALLBACK:+:$AGY_FALLBACK}"
+# Prefer Omarchy system paths and keep fallback to mise antigravity-cli install dir.
+AGY_FALLBACK="$(ls -1d "$HOST_HOME"/.local/share/mise/installs/antigravity-cli/* 2>/dev/null | sort -V | tail -n 1 || true)"
+export PATH="$HOST_HOME/.local/state/omarchy/agent-accounts/bin:/usr/local/bin:/usr/bin:/bin:$HOST_HOME/.local/bin:$HOST_HOME/.nix-profile/bin${AGY_FALLBACK:+:$AGY_FALLBACK}"
 export HOME="$SANDBOX_HOME"
 export XDG_CONFIG_HOME="$SANDBOX_HOME/.config"
 export XDG_DATA_HOME="$SANDBOX_HOME/.local/share"
