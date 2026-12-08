@@ -33,8 +33,8 @@ else
   fail "Sensitive files detected: $SENSITIVE_FILES"
 fi
 
-# 3. Anti-cheating check on working tree + staged code diffs (exclude Markdown docs and vendored pstack/)
-CODE_DIFF_ADDED="$( (git -C "$TARGET_DIR" diff -U0 -- . ':!*.md' ':!pstack'; git -C "$TARGET_DIR" diff --cached -U0 -- . ':!*.md' ':!pstack') | grep -E '^\+[^+]' || true )"
+# 3. Anti-cheating check on working tree + staged code diffs (exclude Markdown/SVG docs and vendored pstack/)
+CODE_DIFF_ADDED="$( (git -C "$TARGET_DIR" diff -U0 -- . ':!*.md' ':!*.svg' ':!pstack'; git -C "$TARGET_DIR" diff --cached -U0 -- . ':!*.md' ':!*.svg' ':!pstack') | grep -E '^\+[^+]' || true )"
 CHEAT_HITS="$(printf '%s\n' "$CODE_DIFF_ADDED" | grep -E 'pytest\.mark\.(skip|xfail)|@unittest\.skip|it\.skip\(|test\.skip\(|describe\.skip\(|assert\s+True\b|ALLOW_GUARD_CHANGE' || true)"
 if [[ -z "$CHEAT_HITS" ]]; then
   pass "No anti-cheating markers (skip/xfail/assert True) added in code diff"
