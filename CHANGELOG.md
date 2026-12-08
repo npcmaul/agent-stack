@@ -9,6 +9,7 @@
 - Added `scripts/mine-transcripts.py` (read-only, secret-redacting Antigravity `transcript.jsonl` failure miner) and `scripts/eval-sandbox.sh` (anti-bias neutrally named `/tmp/work-task-*` eval sandbox launcher).
 - Added comprehensive `docs/PSTACK_WORKFLOW_GUIDEBOOK.md` covering the end-to-end customer journey, full catalogs (22 playbooks, 24 principles, 60 skills), Lauren Tan V1-V4 principles, residual gaps, and 18 anti-critique QnAs.
 - Expanded `scripts/smoke-test-benchmark.sh` to 20 checks (`100` points) including E2E tests for Git `pre-commit` hook enforcement, `mine-transcripts.py` secret redaction, and `eval-sandbox.sh` neutral naming.
+- Preserved Visual Explainer figure set (7 SVGs under `docs/assets/`) embedded across `README.md` and `ARCHITECTURE.md`.
 
 ## 2.0.0 - 2026-12-07
 

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/hero-five-layer-stack.svg" alt="agent-stack five-layer architecture: runtime, global rules, skills and models, tools and plugins, project contract — synced by install.sh to Host and Sandbox, smoke benchmark 100/100" width="100%">
+
 # agent-stack
 
 **Single-track agentic engineering execution stack built on unmodified `backnotprop/pstack`, 100% Antigravity CLI (`agy`), hard hygiene enforcement, and 2-bot OpenBot cross-family orchestration.**
@@ -49,6 +51,10 @@ Full architectural decomposition and control flow live in [ARCHITECTURE.md](ARCH
 | **Layer 3: Tools, Plugins & Telemetry** | `agy` MCP servers, `~/.gemini/config/plugins/`, [scripts/mine-transcripts.py](scripts/mine-transcripts.py), [scripts/eval-sandbox.sh](scripts/eval-sandbox.sh) | Host & Sandbox | Always-on MCP (`second-brain`, `graphify`), secret-redacted transcript mining, and anti-bias skill evaluation sandboxes |
 | **Layer 4: Project Contract & Hooks** | [openbot/WORKSPACE_AGENTS_TEMPLATE.md](openbot/WORKSPACE_AGENTS_TEMPLATE.md), [openbot/BRIEF_TEMPLATE.md](openbot/BRIEF_TEMPLATE.md), [openbot/FEATURE_MAP_TEMPLATE.md](openbot/FEATURE_MAP_TEMPLATE.md), [openbot/GARDENING_QUEUE_TEMPLATE.md](openbot/GARDENING_QUEUE_TEMPLATE.md) | `<workspace>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, `.git/hooks/pre-commit` | Trust Ladder + One-Way Door boundaries, Feature Map day-1, Pattern Buffer Queue, and Git `pre-commit` hygiene hook |
 
+<img src="docs/assets/five-layer-architecture.svg" alt="Five-layer architecture: each layer with its source of truth, sync target and responsibility" width="100%">
+
+<img src="docs/assets/sync-and-symmetry.svg" alt="install.sh sync: GLOBAL_AGENTS.md, pstack skills, comment-sicko, model tiers and grilling synced identically to Host, OpenBot Sandbox and per-agent OpenBot directories" width="100%">
+
 ---
 
 ## 3. End-to-End Execution Workflow
@@ -73,12 +79,16 @@ Full architectural decomposition and control flow live in [ARCHITECTURE.md](ARCH
   scripts/mine-transcripts.py -> custom-skills/ or lint rule -> scripts/eval-sandbox.sh
 ```
 
+<img src="docs/assets/end-to-end-workflow.svg" alt="End-to-end workflow: strategic layer in second-brain (sanity check, Wang 4-step, scorecard gates A-H) hands BRIEF.md to @poteto executing unmodified pstack, gated by verify-hygiene.sh, reviewed cross-family by @interrogator into REVIEW.md PASS or NEEDS_FIX" width="100%">
+
 ### Standard 2-Bot OpenBot Roster
 
 | Handle | Display Name | `agy` Model Slug | Effort | Prompt Source |
 |---|---|---|---|---|
 | `@poteto` | Poteto Builder | `claude-sonnet-5-5-high` (`claude-opus-5-5-high` for heavy design) | `high` | [openbot/prompts/poteto.md](openbot/prompts/poteto.md) |
 | `@interrogator` | Cross-Family Interrogator | `gemini-4-neon-xhigh` | `xhigh` | [openbot/prompts/interrogator.md](openbot/prompts/interrogator.md) |
+
+<img src="docs/assets/two-bot-roster.svg" alt="OpenBot 2-bot roster: @poteto (Claude Sonnet 5.5 High, continuous builder) and @interrogator (Gemini 4 Neon XHigh, fresh-context reviewer), host constraints 15 GiB, one heavy bot, circuit breaker 3 retries" width="100%">
 
 ---
 
@@ -97,6 +107,7 @@ agent-stack/
 ├── custom-skills/                    # Personal skills ("your own set of knives", synced by install.sh)
 │   └── README.md                     # Authoring, collision protection, and anti-bias eval guide
 ├── docs/
+│   ├── assets/                       # Visual Explainer SVG figures (architecture, workflow, scoreboard)
 │   ├── OPENBOT_SETUP.md              # OpenBot sandbox layout and 2-bot GUI/CLI boundary
 │   ├── PERSONAL_PREFERENCES.md       # Curated permanent taste and GitHub doc standards
 │   ├── PSTACK_WORKFLOW_GUIDEBOOK.md  # Complete pstack + Lauren Tan V1-V4 guidebook and 18 QnAs
@@ -139,6 +150,10 @@ Run `bash scripts/smoke-test-benchmark.sh` and `bash scripts/verify-hygiene.sh .
 | **5. Transcript Mining & Anti-Bias Eval** | `mine-transcripts.py` detects failures & redacts secrets on synthetic JSONL; `eval-sandbox.sh` creates neutral `/tmp/work-task-*` Git sandbox free of `eval`/`test`/`grade` tokens | `15 / 15` | **PASS** |
 | **Total Smoke Benchmark** | `bash scripts/smoke-test-benchmark.sh` | **`100 / 100 (100%)`** | **VERIFIED** |
 | **Repository Hygiene Gate** | `bash scripts/verify-hygiene.sh .` (whitespace, sensitive files, code anti-cheat diff, raw secrets) | **`4 / 4`** | **PASS** |
+
+<img src="docs/assets/benchmark-scoreboard.svg" alt="Smoke benchmark scoreboard: upstream integrity 20/20, host and sandbox symmetry 30/30, OpenBot 2-bot and tier config 20/20, E2E functional and negative tests 30/30 — total 100/100, hygiene gate 4/4 PASS" width="100%">
+
+<img src="docs/assets/hygiene-and-safety-gates.svg" alt="Hygiene and safety gates: verify-hygiene.sh checks whitespace, sensitive files, anti-cheat markers and secret patterns; negative test blocks dirty work; sandbox capped at MemoryHigh 5G, MemoryMax 6G, TasksMax 512" width="100%">
 
 ---
 
