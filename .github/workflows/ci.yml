@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-agent-stack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate shell script syntax
+        run: |
+          bash -n scripts/install.sh
+          bash -n scripts/init-workspace.sh
+          bash -n scripts/verify-hygiene.sh
+          bash -n scripts/smoke-test-benchmark.sh
+          bash -n scripts/eval-sandbox.sh
+          bash -n openbot/openbot-sandbox
+
+      - name: Validate Python syntax
+        run: python3 -m py_compile scripts/mine-transcripts.py
+
+      - name: Validate JSON configs
+        run: jq empty openbot/bots.json
+
+      - name: Run repository hygiene gate
+        run: bash scripts/verify-hygiene.sh .
+
+      - name: Run portable smoke test benchmark in isolated CI home
+        run: |
+          CI_HOME="$(mktemp -d /tmp/ci-home-XXXXXX)"
+          mkdir -p "$CI_HOME/Work/openbot-sandbox/home/OpenBot/Agents/agent-ci-1/.agents/skills"
+          mkdir -p "$CI_HOME/Work/openbot-sandbox/home/OpenBot/Agents/agent-ci-2/.agents/skills"
+          mkdir -p "$CI_HOME/.agents/skills"
+          ln -sfn "$PWD/pstack/skills/poteto-help" "$CI_HOME/.agents/skills/grilling"
+          AGENT_STACK_HOME="$CI_HOME" bash scripts/install.sh
+          AGENT_STACK_HOME="$CI_HOME" bash scripts/smoke-test-benchmark.sh
+
+      - name: Check zero personal path leaks and GLOBAL_AGENTS line budget
+        run: |
+          test "$(wc -l < config/GLOBAL_AGENTS.md)" -le 60
+          ! grep -rnE '(^|[^a-zA-Z0-9_.-])/home/[a-zA-Z0-9_-]+' --exclude-dir=.git --exclude-dir=pstack .

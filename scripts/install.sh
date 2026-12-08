@@ -4,6 +4,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PSTACK_DIR="$REPO_ROOT/pstack"
 PSTACK_SKILLS_DIR="$PSTACK_DIR/skills"
+CUSTOM_SKILLS_DIR="$REPO_ROOT/custom-skills"
 COMMENT_SICKO_SRC="$PSTACK_DIR/agents/comment-sicko.md"
 GLOBAL_AGENTS_SRC="$REPO_ROOT/config/GLOBAL_AGENTS.md"
 MODELS_SRC="$REPO_ROOT/config/pstack-models.md"
@@ -32,12 +33,12 @@ sync_skills() {
   local dest="$1"
   mkdir -p "$dest"
 
-  # Remove stale broken symlinks that previously pointed into agent-stack/pstack
+  # Remove stale broken symlinks that previously pointed into agent-stack
   for existing in "$dest"/*; do
     [[ -L "$existing" ]] || continue
     local target
     target="$(readlink "$existing" || true)"
-    if [[ "$target" == *"/agent-stack/pstack/skills/"* && ! -d "$existing" ]]; then
+    if [[ ( "$target" == *"/agent-stack/pstack/skills/"* || "$target" == *"/agent-stack/custom-skills/"* ) && ! -d "$existing" ]]; then
       rm -f "$existing"
     fi
   done
@@ -50,7 +51,23 @@ sync_skills() {
     ln -sfn "$skill_path" "$dest/$skill_name"
     count=$((count + 1))
   done
-  echo "Linked $count pstack skills -> $dest"
+
+  local custom_count=0
+  if [[ -d "$CUSTOM_SKILLS_DIR" ]]; then
+    for skill_path in "$CUSTOM_SKILLS_DIR"/*; do
+      [[ -d "$skill_path" && -f "$skill_path/SKILL.md" ]] || continue
+      local skill_name
+      skill_name="$(basename "$skill_path")"
+      if [[ -d "$PSTACK_SKILLS_DIR/$skill_name" ]]; then
+        echo "Error: custom skill '$skill_name' collides with upstream pstack skill" >&2
+        exit 1
+      fi
+      ln -sfn "$skill_path" "$dest/$skill_name"
+      custom_count=$((custom_count + 1))
+    done
+  fi
+
+  echo "Linked $count pstack + $custom_count custom skills -> $dest"
 }
 
 sync_environment() {
@@ -78,7 +95,7 @@ sync_environment() {
   cp "$MODELS_SRC" "$base_home/.agents/pstack-models.md"
   ln -sfn "$base_home/.agents/pstack-models.md" "$base_home/.pstack/models.md"
 
-  # Layer 2d: All 60 backnotprop/pstack skills
+  # Layer 2d: All 60 backnotprop/pstack skills + custom-skills
   sync_skills "$skills_dir"
 
   echo "Synced $label environment -> $base_home"

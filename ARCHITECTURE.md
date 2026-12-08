@@ -1,17 +1,18 @@
 # System Architecture and Control Flow
 
-This document defines the architectural layers, component contracts, and runtime control flow of `agent-stack` v2.0.
-Every unit listed below maps directly to executable scripts or configuration files in this repository.
+This document defines the architectural layers, component contracts, and runtime control flow of `agent-stack` v2.1.
+Every unit listed below maps directly to executable scripts, CI workflows, or configuration files in this repository.
 
 ---
 
 ## 1. Architectural Principles
 
-1. **Single Source of Truth:** All global agent instructions, skills, subagents, and Antigravity model tiers originate from `agent-stack` and sync identically to Host `agy` and OpenBot Sandbox via [scripts/install.sh](scripts/install.sh).
-2. **Unmodified Upstream Invariant:** Files inside `pstack/` mirror [`backnotprop/pstack`](https://github.com/backnotprop/pstack) verbatim with zero local edits so upstream updates drop in cleanly via `rsync`.
-3. **One Continuous Engineering Context + One Fresh-Context Reviewer:** Following Lauren Tan's real `pstack` design, `@poteto` owns the full `/poteto-mode` lifecycle while `@interrogator` provides independent cross-family review (`gemini-4-neon-xhigh` vs Claude builder).
-4. **Static Append-Only Global Prefix:** [config/GLOBAL_AGENTS.md](config/GLOBAL_AGENTS.md) stays `<= 60` lines with zero timestamps or volatile session state to keep prompt caches warm.
-5. **Deterministic Hygiene Before Handoff:** [scripts/verify-hygiene.sh](scripts/verify-hygiene.sh) enforces anti-cheat and secret checks via exit codes rather than prose reminders alone.
+1. **Single Source of Truth:** All global agent instructions, skills (`pstack/` + `custom-skills/`), subagents, and Antigravity model tiers originate from `agent-stack` and sync identically to Host `agy` and OpenBot Sandbox via [scripts/install.sh](scripts/install.sh).
+2. **Unmodified Upstream + Own Set of Knives:** Files inside `pstack/` mirror [`backnotprop/pstack`](https://github.com/backnotprop/pstack) verbatim with zero local edits, while personal workflow skills live separately under `custom-skills/`.
+3. **Hard Enforcement > Soft Rules:** `AGENTS.md` and skills are secondary guidance; primary enforcement lives in GitHub Actions CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)), Git `pre-commit` hygiene hooks, strict types/linters, and deterministic CLIs.
+4. **One Continuous Engineering Context + One Fresh-Context Reviewer:** Following Lauren Tan's real `pstack` design, `@poteto` owns the full `/poteto-mode` lifecycle while `@interrogator` provides independent cross-family review (`gemini-4-neon-xhigh` vs Claude builder).
+5. **Static Append-Only Global Prefix:** [config/GLOBAL_AGENTS.md](config/GLOBAL_AGENTS.md) stays `<= 60` lines with zero timestamps or volatile session state to keep prompt caches warm.
+6. **Trust Ladder & One-Way Door Discipline:** Autonomy scales incrementally with programmatic verifiability; irreversible `One-Way Door` work always stops at a human gate.
 
 ---
 
@@ -19,11 +20,11 @@ Every unit listed below maps directly to executable scripts or configuration fil
 
 | Layer | Name | Owned Files | Runtime Targets | Invariants |
 |---|---|---|---|---|
-| **L0** | **Runtime & Containment** | [openbot/openbot-sandbox](openbot/openbot-sandbox) | `mise` `agy` binary + `systemd-run --user --scope` | Single CLI (`agy`); `MemoryHigh=5G`, `MemoryMax=6G`, `TasksMax=512`; sequential turn-taking under 15 GiB RAM ceiling |
+| **L0** | **Runtime, CI & Containment** | [openbot/openbot-sandbox](openbot/openbot-sandbox), [.github/workflows/ci.yml](.github/workflows/ci.yml) | `mise` `agy` binary + `systemd-run --user --scope` + GitHub Actions | Single CLI (`agy`); `MemoryHigh=5G`, `MemoryMax=6G`, `TasksMax=512`; CI validates scripts, hygiene, and smoke benchmark on every push/PR |
 | **L1** | **Global Rules** | [config/GLOBAL_AGENTS.md](config/GLOBAL_AGENTS.md) | `~/.gemini/AGENTS.md`, `~/Work/openbot-sandbox/home/.gemini/AGENTS.md` | Identical symlink in Host and Sandbox; replaces legacy Nix store symlinks |
-| **L2** | **Skills, Subagents & Model Tiers** | `pstack/skills/*`, `pstack/agents/comment-sicko.md`, [config/pstack-models.md](config/pstack-models.md) | `~/.agents/skills/`, `~/.gemini/config/agents/`, `~/.agents/pstack-models.md`, `OpenBot/Agents/agent-*/.agents/skills/` | 60 unmodified `pstack` skills; `0` overlapping legacy Nix skills; `0` duplicate `omarchy*` symlinks; Antigravity-only tiers (`inherit-parent`, `pro`, `flash`) |
-| **L3** | **Tools & Plugins** | External `agy` MCP config and `~/.gemini/config/plugins/` | Host & Sandbox `agy` sessions | Preserved untouched by `install.sh`; domain plugins remain decoupled from `pstack` |
-| **L4** | **Project Workspace Contract** | [openbot/WORKSPACE_AGENTS_TEMPLATE.md](openbot/WORKSPACE_AGENTS_TEMPLATE.md), [openbot/BRIEF_TEMPLATE.md](openbot/BRIEF_TEMPLATE.md), [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace>/AGENTS.md`, `<workspace>/handoff/BRIEF.md`, `<workspace>/handoff/REVIEW.md` | Explicit Strategic Layer qualification before `@poteto` implementation |
+| **L2** | **Skills, Subagents & Model Tiers** | `pstack/skills/*`, `custom-skills/*`, `pstack/agents/comment-sicko.md`, [config/pstack-models.md](config/pstack-models.md) | `~/.agents/skills/`, `~/.gemini/config/agents/`, `~/.agents/pstack-models.md`, `OpenBot/Agents/agent-*/.agents/skills/` | `60` unmodified `pstack` skills + custom skills (`0` name collisions); `0` overlapping legacy Nix skills; `0` duplicate `omarchy*` symlinks; Antigravity-only tiers |
+| **L3** | **Tools, Plugins & Telemetry Mining** | External `agy` MCP config, `~/.gemini/config/plugins/`, [scripts/mine-transcripts.py](scripts/mine-transcripts.py), [scripts/eval-sandbox.sh](scripts/eval-sandbox.sh) | Host & Sandbox `agy` sessions + `/tmp/work-task-*` | Secret-redacted transcript mining feeds `/reflect` & `/correct`; anti-bias neutral eval sandboxes prevent eval-awareness |
+| **L4** | **Project Contract & Hard Hooks** | [openbot/WORKSPACE_AGENTS_TEMPLATE.md](openbot/WORKSPACE_AGENTS_TEMPLATE.md), [openbot/BRIEF_TEMPLATE.md](openbot/BRIEF_TEMPLATE.md), [openbot/FEATURE_MAP_TEMPLATE.md](openbot/FEATURE_MAP_TEMPLATE.md), [openbot/GARDENING_QUEUE_TEMPLATE.md](openbot/GARDENING_QUEUE_TEMPLATE.md), [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, `.git/hooks/pre-commit` | Trust Ladder + Door Type explicit; Feature Map ready day 1; deterministic Git `pre-commit` hygiene hook installed automatically |
 
 ---
 
@@ -31,10 +32,12 @@ Every unit listed below maps directly to executable scripts or configuration fil
 
 | Component | Path | Inputs | Outputs / Side Effects | Failure Mode |
 |---|---|---|---|---|
-| **Symmetrical Installer** | [scripts/install.sh](scripts/install.sh) | `config/`, `pstack/` | Symlinks `GLOBAL_AGENTS.md`, `60` skills, `comment-sicko.md`; writes `skills.json` and `pstack-models.md`; removes legacy overlapping symlinks | Non-zero exit (`set -euo pipefail`) |
-| **Workspace Scaffolder** | [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace-path>` | Creates `AGENTS.md` and `handoff/BRIEF.md` without overwriting existing files | Exit `1` if path argument is omitted |
-| **Hygiene Gate** | [scripts/verify-hygiene.sh](scripts/verify-hygiene.sh) | `<git-repo-path>` | Checks `git diff --check` (excluding vendored `pstack/`), sensitive filenames, anti-cheat markers, and raw secret patterns | Exit `2` on any violation; exit `0` on `PASS` |
-| **Smoke Benchmark** | [scripts/smoke-test-benchmark.sh](scripts/smoke-test-benchmark.sh) | Live Host, Sandbox, and ephemeral `/tmp` repo | Runs 17 weighted checks across 4 categories and prints `BENCHMARK SCORE: X / 100` | Exit `1` if score `< 100` |
+| **Symmetrical Installer** | [scripts/install.sh](scripts/install.sh) | `config/`, `pstack/`, `custom-skills/` | Symlinks `GLOBAL_AGENTS.md`, `60` pstack + custom skills, `comment-sicko.md`; writes `skills.json` and `pstack-models.md`; cleans legacy overlaps | Non-zero exit (`set -euo pipefail`) or custom/upstream name collision |
+| **Workspace Scaffolder** | [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace-path>` | Creates `AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, and managed Git `pre-commit` hygiene hook (when Git repo) | Exit `1` if path argument is omitted |
+| **Hygiene Gate** | [scripts/verify-hygiene.sh](scripts/verify-hygiene.sh) | `<git-repo-path>` | Checks `git diff --check` (excluding vendored `pstack/`), sensitive filenames, code anti-cheat markers, and raw secret patterns | Exit `2` on any violation; exit `0` on `PASS` |
+| **Transcript Miner** | [scripts/mine-transcripts.py](scripts/mine-transcripts.py) | `--dir <brain-dir>` (read-only) | Secret-redacted Markdown or JSON summary of recurring failures, non-zero exits, sandbox blocks, and user corrections | Exit `1` if target directory does not exist |
+| **Anti-Bias Eval Sandbox** | [scripts/eval-sandbox.sh](scripts/eval-sandbox.sh) | Optional `<fixture-dir>` | Creates `/tmp/work-task-XXXXXX` Git repo with neutral naming (no `eval`/`test`/`grade` words) to prevent agent eval-awareness | Exit `1` if fixture directory is missing |
+| **Smoke Benchmark** | [scripts/smoke-test-benchmark.sh](scripts/smoke-test-benchmark.sh) | Live Host, Sandbox, and ephemeral `/tmp` fixtures | Runs 20 weighted checks (`100` points) across 5 categories and prints `BENCHMARK SCORE: X / 100` | Exit `1` if score `< 100` |
 | **OpenBot Launcher** | [openbot/openbot-sandbox](openbot/openbot-sandbox) | Latest `~/Applications/OpenBot-*-x86_64.AppImage` | Isolates `HOME` and XDG paths under `~/Work/openbot-sandbox/home` inside a `systemd-run` memory-capped scope | Exit `1` if AppImage is missing |
 
 ---
@@ -44,12 +47,12 @@ Every unit listed below maps directly to executable scripts or configuration fil
 ### 4.1 GUI vs CLI Automation Boundary in OpenBot
 
 - **OpenBot Desktop GUI owns:** Bot creation, deletion, model slug selection, and system prompt binding inside `openbot.db` (event-sourced SQLite).
-- **CLI (`scripts/install.sh`) owns:** Filesystem synchronization of `GLOBAL_AGENTS.md`, `skills.json`, `comment-sicko.md`, `pstack-models.md`, and all `60` `pstack` skills into every `OpenBot/Agents/agent-*/.agents/skills/` directory.
+- **CLI (`scripts/install.sh`) owns:** Filesystem synchronization of `GLOBAL_AGENTS.md`, `skills.json`, `comment-sicko.md`, `pstack-models.md`, all `60` `pstack` skills, and `custom-skills/` into Host, Sandbox, and every `OpenBot/Agents/agent-*/.agents/skills/` directory.
 
-### 4.2 Delivery and Review Loop
+### 4.2 Delivery, Gardening & Review Loop
 
-1. Human qualifies scope in `second-brain` and fills `handoff/BRIEF.md`.
-2. `@poteto` runs `/poteto-mode`, executes implementation and real runtime verification (`principle-prove-it-works`), runs `/no-comments` via `comment-sicko`, and passes `scripts/verify-hygiene.sh`.
+1. Human qualifies scope, Trust Ladder Rung, and Door Type (`Two-Way` vs `One-Way`) in `handoff/BRIEF.md` and populates `docs/FEATURE_MAP.md`.
+2. `@poteto` runs `/poteto-mode`, executes atomic changes and live verification (`principle-prove-it-works`), runs `/no-comments` via `comment-sicko`, and passes `scripts/verify-hygiene.sh` (also enforced on `git commit` via `pre-commit` hook).
 3. `@poteto` mentions `@interrogator` with diff scope and exact verification commands.
-4. `@interrogator` audits in fresh context on Gemini 4 Neon (`xhigh`) and writes `PASS` or `NEEDS_FIX` to `handoff/REVIEW.md`.
-5. If any gate fails `3` consecutive times (`MAX_RETRIES=3`), execution stops and raw error evidence escalates to the human.
+4. `@interrogator` audits in fresh context on Gemini 4 Neon (`xhigh`), writes `PASS` or `NEEDS_FIX` to `handoff/REVIEW.md`, and appends systemic anti-patterns to `handoff/GARDENING_QUEUE.md`.
+5. Periodically, run `python3 scripts/mine-transcripts.py`, promote repeated patterns (`Count >= 2`) into hard lint/CI rules or `custom-skills/`, and validate skill edits inside `scripts/eval-sandbox.sh`.
