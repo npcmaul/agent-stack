@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.1 - 2026-12-08
+
+- Embedded Lauren Tan's strict conversational discipline (`principle-attack-the-premise`, `principle-subtract-before-you-add`, Inverse Pyramid anti-meta-work, codebase vs `second-brain` memory boundary) into `config/GLOBAL_AGENTS.md` (`37` lines, `<= 60` budget) and `docs/PERSONAL_PREFERENCES.md`.
+- Upgraded core CLIs to satisfy X1's agent-friendly CLI contract: added `--help` and `--dry-run` to `scripts/install.sh` and `scripts/init-workspace.sh`, and `--help` + machine-readable `--json` to `scripts/verify-hygiene.sh`.
+- Added `DX Foundations & Deterministic Bootstrap` and `Gotchas & Error Recovery` sections to `openbot/FEATURE_MAP_TEMPLATE.md`.
+- Expanded `scripts/smoke-test-benchmark.sh` to `24` checks (`100` pts) verifying zero-side-effect `--dry-run` and valid `--json` output, entering HARD FREEZE on `agent-stack` pending real application-repo execution.
+
 ## 2.2.0 - 2026-12-08
 
 - Upgraded `scripts/verify-hygiene.sh` with actionable root-cause error messages and deterministic blocking of added lint/type suppressions (`@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `# type: ignore`, `# noqa`, `#[allow(`) in code diffs (Lauren Tan V5 Inverse Pyramid).

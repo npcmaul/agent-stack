@@ -2,48 +2,89 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: bash scripts/init-workspace.sh <workspace-path> [--stack python|ts]" >&2
-  exit 1
+  cat <<'EOF'
+Usage: bash scripts/init-workspace.sh <workspace-path> [OPTIONS]
+
+Scaffolds a project workspace with agent-stack Layer 4 contracts and hard hooks:
+  - AGENTS.md (project contract)
+  - handoff/BRIEF.md (Strategic Brief with Trust Ladder & Door Type)
+  - handoff/GARDENING_QUEUE.md (Pattern Buffer Queue: OPEN -> LINT_BLOCKED -> WEEDED)
+  - docs/FEATURE_MAP.md (Materialized technical memory, DX Foundations & Gotchas)
+  - Optional day-1 stack hard-constraint starter (--stack python|ts)
+  - Managed Git pre-commit hygiene hook (if workspace is a Git repository)
+
+Options:
+  --stack <python|ts>  Copy day-1 strict linter/type/boundary starter for Python or TypeScript.
+  --dry-run            Preview planned file creations and hook install without modifying disk.
+  -h, --help           Show this help message and exit.
+EOF
 }
 
-if [[ $# -lt 1 ]]; then
-  usage
-fi
-
-TARGET_DIR="$1"
-shift
+TARGET_DIR=""
 STACK=""
+DRY_RUN=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --dry-run)
+      DRY_RUN=1
+      shift
+      ;;
     --stack)
-      [[ $# -ge 2 ]] || usage
+      if [[ $# -lt 2 ]]; then
+        echo "Error: --stack requires a value (python or ts). Actionable fix: pass '--stack python' or '--stack ts'." >&2
+        exit 1
+      fi
       STACK="$2"
       shift 2
       ;;
+    -*)
+      echo "Error: unknown option '$1'. Actionable fix: run 'bash scripts/init-workspace.sh --help' for valid options." >&2
+      exit 1
+      ;;
     *)
-      echo "Error: unknown argument '$1'" >&2
-      usage
+      if [[ -z "$TARGET_DIR" ]]; then
+        TARGET_DIR="$1"
+        shift
+      else
+        echo "Error: unexpected positional argument '$1'. Actionable fix: pass a single <workspace-path>." >&2
+        exit 1
+      fi
       ;;
   esac
 done
 
+if [[ -z "$TARGET_DIR" ]]; then
+  echo "Error: missing <workspace-path>. Actionable fix: run 'bash scripts/init-workspace.sh <path> [--stack python|ts]'." >&2
+  exit 1
+fi
+
 if [[ -n "$STACK" && "$STACK" != "python" && "$STACK" != "ts" ]]; then
-  echo "Error: unsupported --stack '$STACK' (allowed: python, ts)" >&2
+  echo "Error: unsupported --stack '$STACK'. Actionable fix: use '--stack python' or '--stack ts'." >&2
   exit 1
 fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HYGIENE_SCRIPT="$REPO_ROOT/scripts/verify-hygiene.sh"
 
-mkdir -p "$TARGET_DIR/handoff" "$TARGET_DIR/docs"
+if [[ "$DRY_RUN" -eq 0 ]]; then
+  mkdir -p "$TARGET_DIR/handoff" "$TARGET_DIR/docs"
+fi
 
 copy_if_missing() {
   local src="$1"
   local dest="$2"
   if [[ ! -f "$dest" ]]; then
-    cp "$src" "$dest"
-    echo "Created $dest"
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+      echo "[dry-run] Would create $dest"
+    else
+      cp "$src" "$dest"
+      echo "Created $dest"
+    fi
   else
     echo "Kept existing $dest"
   fi
@@ -61,23 +102,31 @@ elif [[ "$STACK" == "ts" ]]; then
 fi
 
 # Install deterministic Git pre-commit hygiene hook if target is a Git repository
-if git -C "$TARGET_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+if [[ -d "$TARGET_DIR" ]] && git -C "$TARGET_DIR" rev-parse --git-dir >/dev/null 2>&1; then
   GIT_ABS_DIR="$(git -C "$TARGET_DIR" rev-parse --path-format=absolute --git-dir)"
   GIT_HOOKS_DIR="$GIT_ABS_DIR/hooks"
-  mkdir -p "$GIT_HOOKS_DIR"
   PRE_COMMIT="$GIT_HOOKS_DIR/pre-commit"
   if [[ ! -f "$PRE_COMMIT" ]] || grep -q "agent-stack-managed-hygiene-hook" "$PRE_COMMIT"; then
-    cat > "$PRE_COMMIT" <<EOF
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+      echo "[dry-run] Would install Git pre-commit hygiene hook -> $PRE_COMMIT"
+    else
+      mkdir -p "$GIT_HOOKS_DIR"
+      cat > "$PRE_COMMIT" <<EOF
 #!/usr/bin/env bash
 # agent-stack-managed-hygiene-hook
 set -euo pipefail
 exec bash "$HYGIENE_SCRIPT" "\$(git rev-parse --show-toplevel)"
 EOF
-    chmod +x "$PRE_COMMIT"
-    echo "Installed Git pre-commit hygiene hook -> $PRE_COMMIT"
+      chmod +x "$PRE_COMMIT"
+      echo "Installed Git pre-commit hygiene hook -> $PRE_COMMIT"
+    fi
   else
     echo "Kept existing custom Git pre-commit hook -> $PRE_COMMIT"
   fi
 fi
 
-echo "Workspace ready: $TARGET_DIR${STACK:+ (stack: $STACK)}"
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  echo "[dry-run] Workspace preview complete: $TARGET_DIR${STACK:+ (stack: $STACK)}"
+else
+  echo "Workspace ready: $TARGET_DIR${STACK:+ (stack: $STACK)}"
+fi

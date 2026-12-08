@@ -1,6 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  cat <<'EOF'
+Usage: bash scripts/smoke-test-benchmark.sh
+
+Runs the 24-check (100-point) agent-stack verification suite across:
+  1. Upstream backnotprop/pstack integrity & CI workflow (20 pts)
+  2. Host & OpenBot Sandbox single-track symmetry (24 pts)
+  3. OpenBot 2-bot roster & Antigravity tier config (16 pts)
+  4. E2E CLI contracts (--help, --dry-run, --json), --stack starters & pre-commit hook (28 pts)
+  5. Transcript mining (secret redaction) & anti-bias neutral eval sandbox (12 pts)
+
+Exit code: 0 on 100/100 PASS, 1 otherwise.
+EOF
+  exit 0
+fi
+
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HOST_HOME="${AGENT_STACK_HOME:-$HOME}"
 OPENBOT_HOME="${OPENBOT_SANDBOX_HOME:-$HOST_HOME/Work/openbot-sandbox/home}"
@@ -21,7 +37,7 @@ check() {
   fi
 }
 
-echo "=== agent-stack v2.2 Smoke Test & Benchmark ==="
+echo "=== agent-stack v2.2.1 Smoke Test & Benchmark ==="
 
 # 1. Upstream Integrity & CI (20 pts: 5 x 4)
 check 4 "Upstream backnotprop/pstack has 60 skills" test "$(ls -1 "$REPO_ROOT/pstack/skills" | wc -l)" -eq 60
@@ -47,33 +63,38 @@ check 4 "Only 2 OpenBot prompt files exist (poteto.md, interrogator.md)" bash -c
 check 4 "All OpenBot per-agent dirs have >= 60 skills and zero broken symlinks" bash -c "for d in '$OPENBOT_HOME/OpenBot/Agents'/agent-*; do test -d \"\$d\" || continue; test \$(ls -1 \"\$d/.agents/skills\" | wc -l) -ge 60 || exit 1; find \"\$d/.agents/skills\" -xtype l | grep -q . && exit 1 || true; done"
 check 4 "Model config uses only valid Antigravity tiers (zero raw vendor slugs)" bash -c "! grep -Eq 'claude-|gemini-|gpt-|grok-' '$HOST_HOME/.agents/pstack-models.md' && test -f '$OPENBOT_HOME/.agents/pstack-models.md'"
 
-# 4. E2E Workspace, Stack Starters & Actionable Hygiene Hook (28 pts: 5 + 5 + 6 + 6 + 6)
+# 4. E2E CLI Contracts (--help/--dry-run/--json), Stack Starters & Actionable Hygiene Hook (28 pts: 7 x 4)
+TMP_DRY_HOME="$(mktemp -d /tmp/agent-stack-dryhome-XXXXXX)"
+TMP_DRY_WS="$(mktemp -d /tmp/agent-stack-dryws-XXXXXX)"
 TMP_PY="$(mktemp -d /tmp/agent-stack-py-XXXXXX)"
 TMP_TS="$(mktemp -d /tmp/agent-stack-ts-XXXXXX)"
 TMP_BRAIN="$(mktemp -d /tmp/agent-stack-brain-XXXXXX)"
 EVAL_DIR=""
 cleanup() {
-  rm -rf "$TMP_PY" "$TMP_TS" "$TMP_BRAIN"
+  rm -rf "$TMP_DRY_HOME" "$TMP_DRY_WS" "$TMP_PY" "$TMP_TS" "$TMP_BRAIN"
   if [[ -n "$EVAL_DIR" && -d "$EVAL_DIR" ]]; then
     rm -rf "$EVAL_DIR"
   fi
 }
 trap cleanup EXIT
 
+check 4 "install.sh --help & --dry-run make zero filesystem modifications" bash -c "bash '$REPO_ROOT/scripts/install.sh' --help | grep -q -- '--dry-run' && AGENT_STACK_HOME='$TMP_DRY_HOME' bash '$REPO_ROOT/scripts/install.sh' --dry-run | grep -q 'dry-run' && test -z \"\$(ls -A '$TMP_DRY_HOME')\""
+check 4 "init-workspace.sh --help & --dry-run make zero filesystem modifications" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' --help | grep -q -- '--dry-run' && bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_DRY_WS' --stack python --dry-run | grep -q 'dry-run' && test -z \"\$(ls -A '$TMP_DRY_WS')\""
+
 git -C "$TMP_PY" init -q
 git -C "$TMP_PY" config user.email "test@local.invalid"
 git -C "$TMP_PY" config user.name "Test"
 
-check 5 "init-workspace.sh --stack python scaffolds AGENTS, BRIEF, FEATURE_MAP, GARDENING_QUEUE, valid pyproject.toml + pre-commit hook" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_PY' --stack python && test -f '$TMP_PY/AGENTS.md' && test -f '$TMP_PY/handoff/BRIEF.md' && test -f '$TMP_PY/handoff/GARDENING_QUEUE.md' && test -f '$TMP_PY/docs/FEATURE_MAP.md' && python3 -c \"import tomllib; tomllib.load(open('$TMP_PY/pyproject.toml', 'rb'))\" && test -x '$TMP_PY/.git/hooks/pre-commit'"
-check 5 "init-workspace.sh --stack ts scaffolds eslint.boundaries.mjs and rejects invalid stack" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_TS' --stack ts && test -f '$TMP_TS/eslint.boundaries.mjs' && ! bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_TS' --stack bogus"
-check 6 "Clean commit succeeds through managed Git pre-commit hygiene hook" bash -c "git -C '$TMP_PY' add . && git -C '$TMP_PY' commit -q -m init && bash '$REPO_ROOT/scripts/verify-hygiene.sh' '$TMP_PY'"
+check 4 "init-workspace.sh --stack python scaffolds AGENTS, BRIEF, FEATURE_MAP (DX + Gotchas), GARDENING_QUEUE, valid pyproject.toml + pre-commit hook" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_PY' --stack python && test -f '$TMP_PY/AGENTS.md' && test -f '$TMP_PY/handoff/BRIEF.md' && test -f '$TMP_PY/handoff/GARDENING_QUEUE.md' && grep -q 'DX Foundations' '$TMP_PY/docs/FEATURE_MAP.md' && grep -q 'Gotchas' '$TMP_PY/docs/FEATURE_MAP.md' && python3 -c \"import tomllib; tomllib.load(open('$TMP_PY/pyproject.toml', 'rb'))\" && test -x '$TMP_PY/.git/hooks/pre-commit'"
+check 4 "init-workspace.sh --stack ts scaffolds eslint.boundaries.mjs and rejects invalid stack" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_TS' --stack ts && test -f '$TMP_TS/eslint.boundaries.mjs' && ! bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_TS' --stack bogus"
+check 4 "Clean commit passes pre-commit hook and verify-hygiene.sh --help & --json emit valid PASS JSON" bash -c "git -C '$TMP_PY' add . && git -C '$TMP_PY' commit -q -m init && bash '$REPO_ROOT/scripts/verify-hygiene.sh' --help | grep -q -- '--json' && bash '$REPO_ROOT/scripts/verify-hygiene.sh' --json '$TMP_PY' | jq -e '.verdict == \"PASS\" and (.checks | length) == 5'"
 
 SYNTH_MARKER="@$(printf '%s.%s.%s' 'pytest' 'mark' 'skip')"
 SYNTH_BODY="$(printf '%s %s' 'assert' 'True')"
-check 6 "Managed Git pre-commit hook BLOCKS anti-cheat skip + tautological assertion commit (negative test)" bash -c "printf 'import pytest\n%s\ndef test_x(): %s\n' '$SYNTH_MARKER' '$SYNTH_BODY' > '$TMP_PY/test_cheat.py' && git -C '$TMP_PY' add test_cheat.py && ! git -C '$TMP_PY' commit -q -m cheat && git -C '$TMP_PY' reset -q HEAD test_cheat.py && rm -f '$TMP_PY/test_cheat.py'"
+check 4 "Managed Git pre-commit hook BLOCKS anti-cheat skip + tautological assertion commit (negative test)" bash -c "printf 'import pytest\n%s\ndef test_x(): %s\n' '$SYNTH_MARKER' '$SYNTH_BODY' > '$TMP_PY/test_cheat.py' && git -C '$TMP_PY' add test_cheat.py && ! git -C '$TMP_PY' commit -q -m cheat && git -C '$TMP_PY' reset -q HEAD test_cheat.py && rm -f '$TMP_PY/test_cheat.py'"
 
 SYNTH_SUPP="# $(printf '%s: %s' 'type' 'ignore')"
-check 6 "Managed Git pre-commit hook BLOCKS lint/type suppression with actionable fix message (negative test)" bash -c "printf 'x: int = \"bad\"  %s\n' '$SYNTH_SUPP' > '$TMP_PY/bad.py' && git -C '$TMP_PY' add bad.py && OUT=\$(git -C '$TMP_PY' commit -q -m supp 2>&1 || true) && echo \"\$OUT\" | grep -q 'Actionable fix:' && git -C '$TMP_PY' reset -q HEAD bad.py && rm -f '$TMP_PY/bad.py'"
+check 4 "Managed Git pre-commit hook BLOCKS lint/type suppression with actionable fix message (negative test)" bash -c "printf 'x: int = \"bad\"  %s\n' '$SYNTH_SUPP' > '$TMP_PY/bad.py' && git -C '$TMP_PY' add bad.py && OUT=\$(git -C '$TMP_PY' commit -q -m supp 2>&1 || true) && echo \"\$OUT\" | grep -q 'Actionable fix:' && git -C '$TMP_PY' reset -q HEAD bad.py && rm -f '$TMP_PY/bad.py'"
 
 # 5. Transcript Mining & Anti-Bias Eval Sandbox (12 pts: 6 + 6)
 mkdir -p "$TMP_BRAIN/conv-1/.system_generated/logs"

@@ -1,4 +1,4 @@
-# Global Agent Instructions (`@npcmaul` / `agent-stack` v2.0)
+# Global Agent Instructions (`@npcmaul` / `agent-stack` v2.2)
 
 Static append-only global rules for all `agy` (`antigravity-cli`) sessions across Host and OpenBot Sandbox (never inject timestamps or volatile session state).
 Overridden only by stricter security boundaries, active human decisions, or project `AGENTS.md`.
@@ -11,23 +11,23 @@ Full permanent preferences and GitHub documentation standards live in `~/Project
 - `invoke_subagent` accepts only `inherit`, `flash_lite`, `flash`, or `pro` (`~/.agents/pstack-models.md`); never pass raw `agy models` slugs to `invoke_subagent`.
 - For true cross-family adversarial review in OpenBot, hand off from `@poteto` (Claude) to `@interrogator` (`gemini-4-neon-xhigh`).
 - `comment-sicko` is registered globally at `~/.gemini/config/agents/comment-sicko.md` for `/no-comments`.
+- Memory boundary: `second-brain` holds strategic pre-code decisions; the codebase (`docs/FEATURE_MAP.md`, types, lints, tests) is the single source of truth for technical memory.
 
-## 2. Deterministic Verification, Circuit Breaker & Anti-Cheating
+## 2. Conversational & Engineering Discipline (Lauren Tan Principles Always On)
 
-- Verify against the real artifact after the final edit (`principle-prove-it-works`); report `PASS`, `FAIL`, or `BLOCKED` honestly.
-- **Circuit Breaker (`MAX_RETRIES=3`):** stop after 3 consecutive failed attempts on the same gate and escalate raw error evidence.
-- **Anti-Cheating:** never delete tests, inject skip/xfail/ignore markers, or dilute assertions (`assert True`) to force green checks.
+- Apply Lauren Tan's principles in **every** conversational turn, not only while coding: always stay strict, brutally honest, and zero-sycophancy.
+- **`principle-attack-the-premise`:** challenge weak premises, meta-work procrastination, or vanity metrics immediately instead of rubber-stamping requests.
+- **`principle-subtract-before-you-add` & Inverse Pyramid:** default to deleting/simplifying before adding tools or docs; invest in Codebase -> Static Checks -> Verification -> Prose (smallest).
+- **Deterministic Verification & Anti-Cheating:** verify against the real artifact (`principle-prove-it-works`); report `PASS`, `FAIL`, or `BLOCKED` honestly; never delete tests, add skip/xfail markers, dilute assertions, or add lint/type suppressions; stop at `MAX_RETRIES=3`.
 - Run `~/Projects/github/npcmaul/agent-stack/scripts/verify-hygiene.sh` before review handoff in Git repositories.
 
-## 3. Writing, Git, Docs & Communication Taste
+## 3. Writing, Git & Communication Taste
 
 - `dll` means **"dan lain-lain"** (Indonesian "etc."), not Dynamic Link Library, unless in a Windows binary context.
 - Use plain dashes (`-`, never em dashes) and put one sentence per line in long Markdown files.
-- Be blunt, concise, and critical; zero empty praise; treat `ASPIRING` as `ASPIRING` and `UNKNOWN` as `UNKNOWN`.
-- Correct English grammar mistakes when spotted, and correct "neurology" to "neuroscience" when brain science is intended.
-- Follow the GitHub documentation standard in `PERSONAL_PREFERENCES.md` for public repos (architecture, workflow, structure, empirical validation, zero personal `/home/<user>` path leaks).
-- Keep commits clean (no agent names or `Co-Authored-By` trailers); name commits/branches after actual changes; never edit auto-generated files or `agent-stack/pstack/`.
-- Prioritize quality, simplicity, robustness, scalability, and maintainability; filter CLI outputs (`rg`, `fd`, `jq`) to guard context.
+- Treat `ASPIRING` as `ASPIRING` and `UNKNOWN` as `UNKNOWN`; correct English grammar mistakes when spotted and "neurology" to "neuroscience" when brain science is intended.
+- Follow the GitHub documentation standard in `PERSONAL_PREFERENCES.md` for public repos (zero personal `/home/<user>` path leaks).
+- Keep commits clean (no agent names or `Co-Authored-By` trailers); never edit auto-generated files or `agent-stack/pstack/`; filter CLI outputs (`rg`, `fd`, `jq`).
 
 ## 4. Host, Security & Approval Gates (Omarchy Linux)
 
