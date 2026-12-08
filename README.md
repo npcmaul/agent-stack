@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/hero-five-layer-stack.svg" alt="agent-stack five-layer architecture: runtime, global rules, skills and models, tools and plugins, project contract — synced by install.sh to Host and Sandbox, smoke benchmark 100/100" width="100%">
+<img src="docs/assets/hero-five-layer-stack.svg" alt="agent-stack five-layer architecture: runtime, global rules, skills and models, tools and plugins, project contract - synced by install.sh to Host and Sandbox, smoke benchmark 100/100" width="100%">
 
 # agent-stack
 
@@ -99,7 +99,7 @@ agent-stack/
 ├── .github/workflows/ci.yml          # Automated CI: syntax, hygiene, portable smoke benchmark, privacy
 ├── AGENTS.md                         # Repository-local agent instructions
 ├── ARCHITECTURE.md                   # Five-layer architecture, component contracts, and control flow
-├── CHANGELOG.md                      # Version history (v1.0.0 -> v2.1.0)
+├── CHANGELOG.md                      # Version history (v1.0.0 -> v2.2.0)
 ├── README.md                         # System overview, workflow, validation, quickstart
 ├── config/
 │   ├── GLOBAL_AGENTS.md              # Single-track global rules (Host + Sandbox, <= 60 lines)
@@ -119,9 +119,12 @@ agent-stack/
 │   ├── WORKSPACE_AGENTS_TEMPLATE.md  # Project-level AGENTS.md template (Hard > Soft, Atomic PRs)
 │   ├── bots.json                     # Canonical 2-bot OpenBot roster definition
 │   ├── openbot-sandbox               # Portable systemd-run memory-capped OpenBot launcher
-│   └── prompts/
-│       ├── poteto.md                 # System prompt for @poteto
-│       └── interrogator.md           # System prompt for @interrogator
+│   ├── prompts/
+│   │   ├── poteto.md                 # System prompt for @poteto (Verification Artifacts first)
+│   │   └── interrogator.md           # System prompt for @interrogator (cross-family audit)
+│   └── stacks/
+│       ├── python/pyproject.toml     # Day-1 strict ruff/mypy/hypothesis/import-linter starter
+│       └── ts/eslint.boundaries.mjs  # Day-1 actionable ESLint ban (useEffect, timers, boundaries)
 ├── pstack/                           # Verbatim unmodified upstream backnotprop/pstack (60 skills)
 │   ├── agents/                       # comment-sicko.md, poteto-agent.md
 │   ├── docs/harness/antigravity.md   # Official Cursor-to-Antigravity mapping
@@ -146,12 +149,12 @@ Run `bash scripts/smoke-test-benchmark.sh` and `bash scripts/verify-hygiene.sh .
 | **1. Upstream Integrity & CI** | 60 `backnotprop/pstack` skills, 4 key new skills, `antigravity.md`, `comment-sicko.md`, `.github/workflows/ci.yml`, `custom-skills/` | `20 / 20` | **PASS** |
 | **2. Host & Sandbox Symmetry** | Non-Nix `GLOBAL_AGENTS.md` on Host & Sandbox, stale `~/AGENTS.md` removed, valid `skills.json`, global `comment-sicko`, 60 `pstack` + custom + `grilling` (`0` overlaps/dupes) | `24 / 24` | **PASS** |
 | **3. OpenBot 2-Bot & Tier Config** | Valid 2-bot `bots.json`, 2 prompt files, all `OpenBot/Agents/agent-*` dirs synced (`>= 60` skills, `0` broken symlinks), Antigravity-only tiers | `16 / 16` | **PASS** |
-| **4. E2E Workspace & Hygiene Hook** | `init-workspace.sh` scaffolds `AGENTS.md`, `BRIEF.md`, `FEATURE_MAP.md`, `GARDENING_QUEUE.md`, and installs working Git `pre-commit` hook; `verify-hygiene.sh` PASS on clean + BLOCK on skip/`assert True` | `25 / 25` | **PASS** |
-| **5. Transcript Mining & Anti-Bias Eval** | `mine-transcripts.py` detects failures & redacts secrets on synthetic JSONL; `eval-sandbox.sh` creates neutral `/tmp/work-task-*` Git sandbox free of `eval`/`test`/`grade` tokens | `15 / 15` | **PASS** |
-| **Total Smoke Benchmark** | `bash scripts/smoke-test-benchmark.sh` | **`100 / 100 (100%)`** | **VERIFIED** |
-| **Repository Hygiene Gate** | `bash scripts/verify-hygiene.sh .` (whitespace, sensitive files, code anti-cheat diff, raw secrets) | **`4 / 4`** | **PASS** |
+| **4. E2E Workspace, Stack Starters & Actionable Hygiene Hook** | `init-workspace.sh --stack python|ts` scaffolds templates, valid `pyproject.toml`/`eslint.boundaries.mjs`, and managed Git `pre-commit` hook; blocks anti-cheat skip/`assert True` and lint/type suppressions with actionable fix message | `28 / 28` | **PASS** |
+| **5. Transcript Mining & Anti-Bias Eval** | `mine-transcripts.py` detects failures & redacts secrets on synthetic JSONL; `eval-sandbox.sh` creates neutral `/tmp/work-task-*` Git sandbox free of `eval`/`test`/`grade` tokens | `12 / 12` | **PASS** |
+| **Total Smoke Benchmark** | `bash scripts/smoke-test-benchmark.sh` (`22` checks) | **`100 / 100 (100%)`** | **VERIFIED** |
+| **Repository Hygiene Gate** | `bash scripts/verify-hygiene.sh .` (whitespace, sensitive files, code anti-cheat diff, actionable suppression block, raw secrets) | **`5 / 5`** | **PASS** |
 
-<img src="docs/assets/benchmark-scoreboard.svg" alt="Smoke benchmark scoreboard: upstream integrity 20/20, host and sandbox symmetry 30/30, OpenBot 2-bot and tier config 20/20, E2E functional and negative tests 30/30 — total 100/100, hygiene gate 4/4 PASS" width="100%">
+<img src="docs/assets/benchmark-scoreboard.svg" alt="Smoke benchmark scoreboard: upstream integrity, host and sandbox symmetry, OpenBot 2-bot and tier config, E2E workspace and hygiene checks - total 100/100, hygiene gate 5/5 PASS" width="100%">
 
 <img src="docs/assets/hygiene-and-safety-gates.svg" alt="Hygiene and safety gates: verify-hygiene.sh checks whitespace, sensitive files, anti-cheat markers and secret patterns; negative test blocks dirty work; sandbox capped at MemoryHigh 5G, MemoryMax 6G, TasksMax 512" width="100%">
 
@@ -166,8 +169,8 @@ bash scripts/install.sh
 # 2. Verify full installation symmetry and all E2E tools (expects 100/100)
 bash scripts/smoke-test-benchmark.sh
 
-# 3. Scaffold a new project workspace (AGENTS.md, BRIEF.md, FEATURE_MAP.md, GARDENING_QUEUE.md + Git pre-commit hook)
-bash scripts/init-workspace.sh ~/Work/openbot-sandbox/workspaces/<project-name>
+# 3. Scaffold a new project workspace (add --stack python or --stack ts for day-1 hard-check starters)
+bash scripts/init-workspace.sh ~/Work/openbot-sandbox/workspaces/<project-name> --stack python
 
 # 4. Run deterministic hygiene gate manually before handing off a diff to @interrogator
 bash scripts/verify-hygiene.sh ~/Work/openbot-sandbox/workspaces/<project-name>

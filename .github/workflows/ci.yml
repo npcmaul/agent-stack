@@ -24,11 +24,12 @@ jobs:
           bash -n scripts/eval-sandbox.sh
           bash -n openbot/openbot-sandbox
 
-      - name: Validate Python syntax
-        run: python3 -m py_compile scripts/mine-transcripts.py
-
-      - name: Validate JSON configs
-        run: jq empty openbot/bots.json
+      - name: Validate Python, TOML, JS, and JSON configs
+        run: |
+          python3 -m py_compile scripts/mine-transcripts.py
+          python3 -c "import tomllib; tomllib.load(open('openbot/stacks/python/pyproject.toml', 'rb'))"
+          node --check openbot/stacks/ts/eslint.boundaries.mjs
+          jq empty openbot/bots.json
 
       - name: Run repository hygiene gate
         run: bash scripts/verify-hygiene.sh .

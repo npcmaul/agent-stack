@@ -21,7 +21,7 @@ check() {
   fi
 }
 
-echo "=== agent-stack v2.1 Smoke Test & Benchmark ==="
+echo "=== agent-stack v2.2 Smoke Test & Benchmark ==="
 
 # 1. Upstream Integrity & CI (20 pts: 5 x 4)
 check 4 "Upstream backnotprop/pstack has 60 skills" test "$(ls -1 "$REPO_ROOT/pstack/skills" | wc -l)" -eq 60
@@ -47,39 +47,44 @@ check 4 "Only 2 OpenBot prompt files exist (poteto.md, interrogator.md)" bash -c
 check 4 "All OpenBot per-agent dirs have >= 60 skills and zero broken symlinks" bash -c "for d in '$OPENBOT_HOME/OpenBot/Agents'/agent-*; do test -d \"\$d\" || continue; test \$(ls -1 \"\$d/.agents/skills\" | wc -l) -ge 60 || exit 1; find \"\$d/.agents/skills\" -xtype l | grep -q . && exit 1 || true; done"
 check 4 "Model config uses only valid Antigravity tiers (zero raw vendor slugs)" bash -c "! grep -Eq 'claude-|gemini-|gpt-|grok-' '$HOST_HOME/.agents/pstack-models.md' && test -f '$OPENBOT_HOME/.agents/pstack-models.md'"
 
-# 4. E2E Workspace, Feature Map, Gardening Queue & Git Pre-Commit Hook (25 pts: 8 + 8 + 9)
-TMP_WS="$(mktemp -d /tmp/agent-stack-smoke-XXXXXX)"
+# 4. E2E Workspace, Stack Starters & Actionable Hygiene Hook (28 pts: 5 + 5 + 6 + 6 + 6)
+TMP_PY="$(mktemp -d /tmp/agent-stack-py-XXXXXX)"
+TMP_TS="$(mktemp -d /tmp/agent-stack-ts-XXXXXX)"
 TMP_BRAIN="$(mktemp -d /tmp/agent-stack-brain-XXXXXX)"
 EVAL_DIR=""
 cleanup() {
-  rm -rf "$TMP_WS" "$TMP_BRAIN"
+  rm -rf "$TMP_PY" "$TMP_TS" "$TMP_BRAIN"
   if [[ -n "$EVAL_DIR" && -d "$EVAL_DIR" ]]; then
     rm -rf "$EVAL_DIR"
   fi
 }
 trap cleanup EXIT
 
-git -C "$TMP_WS" init -q
-git -C "$TMP_WS" config user.email "test@local.invalid"
-git -C "$TMP_WS" config user.name "Test"
+git -C "$TMP_PY" init -q
+git -C "$TMP_PY" config user.email "test@local.invalid"
+git -C "$TMP_PY" config user.name "Test"
 
-check 8 "init-workspace.sh scaffolds AGENTS, BRIEF, FEATURE_MAP, GARDENING_QUEUE + pre-commit hook" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_WS' && test -f '$TMP_WS/AGENTS.md' && test -f '$TMP_WS/handoff/BRIEF.md' && test -f '$TMP_WS/handoff/GARDENING_QUEUE.md' && test -f '$TMP_WS/docs/FEATURE_MAP.md' && test -x '$TMP_WS/.git/hooks/pre-commit'"
-check 8 "Clean commit succeeds through managed Git pre-commit hygiene hook" bash -c "git -C '$TMP_WS' add . && git -C '$TMP_WS' commit -q -m init && bash '$REPO_ROOT/scripts/verify-hygiene.sh' '$TMP_WS'"
+check 5 "init-workspace.sh --stack python scaffolds AGENTS, BRIEF, FEATURE_MAP, GARDENING_QUEUE, valid pyproject.toml + pre-commit hook" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_PY' --stack python && test -f '$TMP_PY/AGENTS.md' && test -f '$TMP_PY/handoff/BRIEF.md' && test -f '$TMP_PY/handoff/GARDENING_QUEUE.md' && test -f '$TMP_PY/docs/FEATURE_MAP.md' && python3 -c \"import tomllib; tomllib.load(open('$TMP_PY/pyproject.toml', 'rb'))\" && test -x '$TMP_PY/.git/hooks/pre-commit'"
+check 5 "init-workspace.sh --stack ts scaffolds eslint.boundaries.mjs and rejects invalid stack" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_TS' --stack ts && test -f '$TMP_TS/eslint.boundaries.mjs' && ! bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_TS' --stack bogus"
+check 6 "Clean commit succeeds through managed Git pre-commit hygiene hook" bash -c "git -C '$TMP_PY' add . && git -C '$TMP_PY' commit -q -m init && bash '$REPO_ROOT/scripts/verify-hygiene.sh' '$TMP_PY'"
 
 SYNTH_MARKER="@$(printf '%s.%s.%s' 'pytest' 'mark' 'skip')"
 SYNTH_BODY="$(printf '%s %s' 'assert' 'True')"
-check 9 "Managed Git pre-commit hook BLOCKS anti-cheat skip + tautological assertion commit (negative test)" bash -c "printf 'import pytest\n%s\ndef test_x(): %s\n' '$SYNTH_MARKER' '$SYNTH_BODY' > '$TMP_WS/test_cheat.py' && git -C '$TMP_WS' add test_cheat.py && ! git -C '$TMP_WS' commit -q -m cheat"
+check 6 "Managed Git pre-commit hook BLOCKS anti-cheat skip + tautological assertion commit (negative test)" bash -c "printf 'import pytest\n%s\ndef test_x(): %s\n' '$SYNTH_MARKER' '$SYNTH_BODY' > '$TMP_PY/test_cheat.py' && git -C '$TMP_PY' add test_cheat.py && ! git -C '$TMP_PY' commit -q -m cheat && git -C '$TMP_PY' reset -q HEAD test_cheat.py && rm -f '$TMP_PY/test_cheat.py'"
 
-# 5. Transcript Mining & Anti-Bias Eval Sandbox (15 pts: 8 + 7)
+SYNTH_SUPP="# $(printf '%s: %s' 'type' 'ignore')"
+check 6 "Managed Git pre-commit hook BLOCKS lint/type suppression with actionable fix message (negative test)" bash -c "printf 'x: int = \"bad\"  %s\n' '$SYNTH_SUPP' > '$TMP_PY/bad.py' && git -C '$TMP_PY' add bad.py && OUT=\$(git -C '$TMP_PY' commit -q -m supp 2>&1 || true) && echo \"\$OUT\" | grep -q 'Actionable fix:' && git -C '$TMP_PY' reset -q HEAD bad.py && rm -f '$TMP_PY/bad.py'"
+
+# 5. Transcript Mining & Anti-Bias Eval Sandbox (12 pts: 6 + 6)
 mkdir -p "$TMP_BRAIN/conv-1/.system_generated/logs"
 SYNTH_TOK="ghp_$(printf '1%.0s' {1..36})"
 printf '{"message":"Command exited with code 2 HYGIENE GATE: FAIL token=%s"}\n{"message":"User: jangan lakukan itu lagi"}\n' "$SYNTH_TOK" > "$TMP_BRAIN/conv-1/.system_generated/logs/transcript.jsonl"
 
-check 8 "mine-transcripts.py detects failure/correction signals and redacts secrets" bash -c "OUT=\$(python3 '$REPO_ROOT/scripts/mine-transcripts.py' --dir '$TMP_BRAIN' --json) && echo \"\$OUT\" | jq -e '.signal_counts.gate_failure >= 1 and .signal_counts.user_correction >= 1' && ! echo \"\$OUT\" | grep -q '1111111111'"
+check 6 "mine-transcripts.py detects failure/correction signals and redacts secrets" bash -c "OUT=\$(python3 '$REPO_ROOT/scripts/mine-transcripts.py' --dir '$TMP_BRAIN' --json) && echo \"\$OUT\" | jq -e '.signal_counts.gate_failure >= 1 and .signal_counts.user_correction >= 1' && ! echo \"\$OUT\" | grep -q '1111111111'"
 
 EVAL_OUT="$(bash "$REPO_ROOT/scripts/eval-sandbox.sh" 2>/dev/null || true)"
 EVAL_DIR="$(printf '%s\n' "$EVAL_OUT" | sed -n 's/^SANDBOX_DIR=//p' | head -n 1)"
-check 7 "eval-sandbox.sh creates neutral /tmp/work-task-* Git sandbox free of eval/test/grade tokens" bash -c "test -n '$EVAL_DIR' && test -d '$EVAL_DIR/.git' && ! basename '$EVAL_DIR' | grep -Eiq 'eval|test|bench|grade|pstack'"
+check 6 "eval-sandbox.sh creates neutral /tmp/work-task-* Git sandbox free of eval/test/grade tokens" bash -c "test -n '$EVAL_DIR' && test -d '$EVAL_DIR/.git' && ! basename '$EVAL_DIR' | grep -Eiq 'eval|test|bench|grade|pstack'"
 
 echo "----------------------------------------------"
 PCT=$(( SCORE * 100 / MAX_SCORE ))

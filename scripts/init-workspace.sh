@@ -1,13 +1,39 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+usage() {
+  echo "Usage: bash scripts/init-workspace.sh <workspace-path> [--stack python|ts]" >&2
+  exit 1
+}
+
 if [[ $# -lt 1 ]]; then
-  echo "Usage: bash scripts/init-workspace.sh <workspace-path>" >&2
+  usage
+fi
+
+TARGET_DIR="$1"
+shift
+STACK=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --stack)
+      [[ $# -ge 2 ]] || usage
+      STACK="$2"
+      shift 2
+      ;;
+    *)
+      echo "Error: unknown argument '$1'" >&2
+      usage
+      ;;
+  esac
+done
+
+if [[ -n "$STACK" && "$STACK" != "python" && "$STACK" != "ts" ]]; then
+  echo "Error: unsupported --stack '$STACK' (allowed: python, ts)" >&2
   exit 1
 fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TARGET_DIR="$1"
 HYGIENE_SCRIPT="$REPO_ROOT/scripts/verify-hygiene.sh"
 
 mkdir -p "$TARGET_DIR/handoff" "$TARGET_DIR/docs"
@@ -27,6 +53,12 @@ copy_if_missing "$REPO_ROOT/openbot/WORKSPACE_AGENTS_TEMPLATE.md" "$TARGET_DIR/A
 copy_if_missing "$REPO_ROOT/openbot/BRIEF_TEMPLATE.md" "$TARGET_DIR/handoff/BRIEF.md"
 copy_if_missing "$REPO_ROOT/openbot/GARDENING_QUEUE_TEMPLATE.md" "$TARGET_DIR/handoff/GARDENING_QUEUE.md"
 copy_if_missing "$REPO_ROOT/openbot/FEATURE_MAP_TEMPLATE.md" "$TARGET_DIR/docs/FEATURE_MAP.md"
+
+if [[ "$STACK" == "python" ]]; then
+  copy_if_missing "$REPO_ROOT/openbot/stacks/python/pyproject.toml" "$TARGET_DIR/pyproject.toml"
+elif [[ "$STACK" == "ts" ]]; then
+  copy_if_missing "$REPO_ROOT/openbot/stacks/ts/eslint.boundaries.mjs" "$TARGET_DIR/eslint.boundaries.mjs"
+fi
 
 # Install deterministic Git pre-commit hygiene hook if target is a Git repository
 if git -C "$TARGET_DIR" rev-parse --git-dir >/dev/null 2>&1; then
@@ -48,4 +80,4 @@ EOF
   fi
 fi
 
-echo "Workspace ready: $TARGET_DIR"
+echo "Workspace ready: $TARGET_DIR${STACK:+ (stack: $STACK)}"

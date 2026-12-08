@@ -1,0 +1,34 @@
+# Day-1 Hard Constraints Starter for Python (agent-stack v2.2 / Inverse Pyramid Layer 2-3)
+# Enforce strict lint, strict types, dependency boundaries, and property-based testing (Hypothesis).
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# Includes PGH003/PGH004 to ban blanket `type: ignore` and `noqa` suppressions.
+select = ["E", "F", "I", "B", "UP", "SIM", "ARG", "PGH003", "PGH004"]
+
+[tool.mypy]
+strict = true
+warn_unused_ignores = true
+warn_unreachable = true
+disallow_any_generics = true
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers"
+testpaths = ["tests"]
+
+# Optional dependency-graph enforcement via `import-linter` (customize module names):
+# [tool.importlinter]
+# root_package = "app"
+#
+# [[tool.importlinter.contracts]]
+# name = "Domain core must not import I/O or UI adapters"
+# type = "forbidden"
+# source_modules = ["app.domain"]
+# forbidden_modules = ["app.adapters", "app.ui"]
+#
+# Verification Layer 3 reminder:
+# Pair unit/integration tests with `hypothesis` property-based tests for invariants,
+# and maintain `docs/FEATURE_MAP.md` for live CLI/app verification.

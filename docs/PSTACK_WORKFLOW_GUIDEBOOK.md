@@ -303,6 +303,14 @@ Berikut pemetaan jujur bagaimana setiap pilar diterjemahkan ke `agent-stack` v2.
 | **Codebase Gardening + Pattern Buffer Queue** | Jangan tambal anti-pattern satu-satu secara reaktif; kumpulkan di buffer queue lalu bunuh seluruh kelas error sekali jalan lewat lint/CI. | `handoff/GARDENING_QUEUE.md` (scaffolded otomatis); pola dengan `Count >= 2` dipromosikan ke cek deterministik. |
 | **One-Way Door & Programmatic Verifiability** | Otonomi penuh hanya sah pada *Two-Way Door* yang dapat diverifikasi secara programatik; *One-Way Door* wajib gerbang manusia / formal proof. | Field wajib `Door Type` dan `Programmatic Verifiability` di `handoff/BRIEF.md` + larangan auto-merge pada *One-Way Door*. |
 
+### 9.1 Delta Konferensi V5 (*"All Code Is Slop (Except Mine)"*): Inverse Pyramid & 4-Layer Verification
+
+V5 memformalkan alokasi waktu engineering dalam **Inverse Pyramid** (effort terbesar di atas, terkecil di bawah):
+1. **Codebase (Terbesar - deterministik):** desain API bersih, pemisahan direktori/runtime boundary, melarang API *nuanced* di product code, dan aturan 2-tahap **`LINT_BLOCKED` -> `WEEDED`** (blokir pelanggaran baru lalu sapu bersih gulma lama di gelombang yang sama agar agent berikutnya tidak menirunya).
+2. **Static & Automated Checks (Deterministik):** lint rules dengan **pesan error actionable** yang memaksa perbaikan root cause, typecheck ketat, dependency-graph blocking, dan larangan suppressions (`@ts-ignore`, `eslint-disable`, `# type: ignore`, `# noqa`) yang ditegakkan oleh `scripts/verify-hygiene.sh` + starter `--stack python|ts` di `scripts/init-workspace.sh`.
+3. **4-Layer Verification (~70% budget token):** (a) Runtime execution + `docs/FEATURE_MAP.md` + custom CLI, (b) Formal verification (TLA+/Lean via `/create-formal-verification-skill`, bukan silver bullet tapi lapisan ekstra), (c) Property-based testing (`Hypothesis` / `fast-check` / UI fuzzing), dan (d) Visualisasi state machine (`/statechart`). Review manusia dan `@interrogator` bergeser dari baca diff teks ke audit **Verification Artifacts**.
+4. **Prose (Terkecil - non-deterministik):** `AGENTS.md`, rules, dan skills hanya untuk judgment call yang tidak bisa di-encode ke kode. Hindari jebakan *meta-prose*: setelah harness bersih, investasikan mayoritas effort di codebase proyek nyata, bukan terus memoles dokumen meta-repo.
+
 ---
 
 ## 10. Audit Celah Residu dan Blindspot (Jujur + Mitigasi)

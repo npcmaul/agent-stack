@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0 - 2026-12-08
+
+- Upgraded `scripts/verify-hygiene.sh` with actionable root-cause error messages and deterministic blocking of added lint/type suppressions (`@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `# type: ignore`, `# noqa`, `#[allow(`) in code diffs (Lauren Tan V5 Inverse Pyramid).
+- Added day-1 stack hard-constraint starters (`openbot/stacks/python/pyproject.toml` for strict `ruff`/`mypy`/`hypothesis`/`import-linter` and `openbot/stacks/ts/eslint.boundaries.mjs` for actionable `useEffect`/timer/boundary bans) wired via `scripts/init-workspace.sh <dir> --stack python|ts`.
+- Upgraded `openbot/GARDENING_QUEUE_TEMPLATE.md` to the two-step `OPEN -> LINT_BLOCKED -> WEEDED` lifecycle so old anti-patterns are swept after blocking new ones.
+- Updated `openbot/prompts/poteto.md` and `openbot/prompts/interrogator.md` to require Verification Artifact review first (runtime proof, property-based tests, `statechart`, or formal checks) and updated `docs/PSTACK_WORKFLOW_GUIDEBOOK.md` with V5's Inverse Pyramid and 4-Layer Verification model.
+- Expanded `scripts/smoke-test-benchmark.sh` and `.github/workflows/ci.yml` to verify actionable suppression blocking and `--stack python|ts` scaffolding end-to-end.
+
 ## 2.1.0 - 2026-12-08
 
 - Added GitHub Actions CI workflow (`.github/workflows/ci.yml`) enforcing shell/Python/JSON syntax, `verify-hygiene.sh`, isolated CI `smoke-test-benchmark.sh`, `GLOBAL_AGENTS.md <= 60` lines, and zero personal path leaks on every push and PR.
