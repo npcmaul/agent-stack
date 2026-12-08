@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/hero-five-layer-stack.svg" alt="agent-stack five-layer architecture: runtime, global rules, skills and models, tools and plugins, project contract — synced by install.sh to Host and Sandbox, smoke benchmark 100/100" width="100%">
+<img src="docs/assets/hero-five-layer-stack.svg" alt="agent-stack five-layer architecture: runtime and CI, global rules, skills agents and models, tools plugins and telemetry, project contract and hooks — synced by install.sh to Host and Sandbox, smoke benchmark 100/100" width="100%">
 
 # agent-stack
 
@@ -53,7 +53,7 @@ Full architectural decomposition and control flow live in [ARCHITECTURE.md](ARCH
 
 <img src="docs/assets/five-layer-architecture.svg" alt="Five-layer architecture: each layer with its source of truth, sync target and responsibility" width="100%">
 
-<img src="docs/assets/sync-and-symmetry.svg" alt="install.sh sync: GLOBAL_AGENTS.md, pstack skills, comment-sicko, model tiers and grilling synced identically to Host, OpenBot Sandbox and per-agent OpenBot directories" width="100%">
+<img src="docs/assets/sync-and-symmetry.svg" alt="install.sh sync: GLOBAL_AGENTS.md, pstack skills, custom-skills, comment-sicko, model tiers and grilling synced identically to Host, OpenBot Sandbox and per-agent OpenBot directories" width="100%">
 
 ---
 
@@ -151,9 +151,9 @@ Run `bash scripts/smoke-test-benchmark.sh` and `bash scripts/verify-hygiene.sh .
 | **Total Smoke Benchmark** | `bash scripts/smoke-test-benchmark.sh` | **`100 / 100 (100%)`** | **VERIFIED** |
 | **Repository Hygiene Gate** | `bash scripts/verify-hygiene.sh .` (whitespace, sensitive files, code anti-cheat diff, raw secrets) | **`4 / 4`** | **PASS** |
 
-<img src="docs/assets/benchmark-scoreboard.svg" alt="Smoke benchmark scoreboard: upstream integrity 20/20, host and sandbox symmetry 30/30, OpenBot 2-bot and tier config 20/20, E2E functional and negative tests 30/30 — total 100/100, hygiene gate 4/4 PASS" width="100%">
+<img src="docs/assets/benchmark-scoreboard.svg" alt="Smoke benchmark scoreboard: upstream integrity and CI 20/20, host and sandbox symmetry 24/24, OpenBot 2-bot and tier config 16/16, E2E workspace and hygiene hook 25/25, transcript mining and anti-bias eval 15/15 — total 100/100, hygiene gate 4/4 PASS" width="100%">
 
-<img src="docs/assets/hygiene-and-safety-gates.svg" alt="Hygiene and safety gates: verify-hygiene.sh checks whitespace, sensitive files, anti-cheat markers and secret patterns; negative test blocks dirty work; sandbox capped at MemoryHigh 5G, MemoryMax 6G, TasksMax 512" width="100%">
+<img src="docs/assets/hygiene-and-safety-gates.svg" alt="Hygiene and safety gates: verify-hygiene.sh checks whitespace, sensitive files, anti-cheat markers and secret patterns, enforced by a managed pre-commit hook and GitHub Actions CI; negative test blocks dirty commits; sandbox capped at MemoryHigh 5G, MemoryMax 6G, TasksMax 512" width="100%">
 
 ---
 

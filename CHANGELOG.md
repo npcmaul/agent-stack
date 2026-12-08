@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Refreshed the Visual Explainer figure set for v2.1.0: hero, five-layer architecture, sync and symmetry, hygiene and safety gates, and benchmark scoreboard now reflect the CI gate, `custom-skills/` layer, telemetry tools, project hooks (Feature Map, Gardening Queue, pre-commit), and the 5-suite / 20-check benchmark (20/24/16/25/15). README alt texts updated to match.
+
 ## 2.1.0 - 2026-12-08
 
 - Added GitHub Actions CI workflow (`.github/workflows/ci.yml`) enforcing shell/Python/JSON syntax, `verify-hygiene.sh`, isolated CI `smoke-test-benchmark.sh`, `GLOBAL_AGENTS.md <= 60` lines, and zero personal path leaks on every push and PR.
