@@ -27,7 +27,7 @@ Full permanent preferences and GitHub documentation standards live in `~/Project
 - Use plain dashes (`-`, never em dashes) and put one sentence per line in long Markdown files.
 - Treat `ASPIRING` as `ASPIRING` and `UNKNOWN` as `UNKNOWN`; correct English grammar mistakes when spotted and "neurology" to "neuroscience" when brain science is intended.
 - Follow the GitHub documentation standard in `PERSONAL_PREFERENCES.md` for public repos (zero personal `/home/<user>` path leaks).
-- Keep commits clean (no agent names or `Co-Authored-By` trailers); never edit auto-generated files or `agent-stack/pstack/`; filter CLI outputs (`rg`, `fd`, `jq`).
+- Format commits as `<emoji> <type>(<scope>): <concise ASD-STE100 imperative action + purpose>` using the refined palette in `PERSONAL_PREFERENCES.md` (no agent names or `Co-Authored-By` trailers); never edit auto-generated files or `agent-stack/pstack/`; filter CLI outputs (`rg`, `fd`, `jq`).
 
 ## 4. Host, Security & Approval Gates (Omarchy Linux)
 

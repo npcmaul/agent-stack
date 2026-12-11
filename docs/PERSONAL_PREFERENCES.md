@@ -37,7 +37,9 @@ Every engineering repository published to GitHub follows a structured, evidence-
 
 - **Static global prefix:** keep global `AGENTS.md <= 60` lines with zero timestamps or volatile session state so prompt caches stay warm.
 - **Deterministic enforcement before prose:** prefer static types, strict linters, automated tests, and executable hygiene scripts (`scripts/verify-hygiene.sh`) over prose-only reminders.
-- **Clean commits:** never auto-add agent names or `Co-Authored-By` trailers; name commits and branches after actual changes.
+- **Clean commits (refined emoji + ASD-STE100):** prefix every commit subject with one understated contextual emoji followed by `<type>(<scope>): <concise ASD-STE100 imperative action + purpose>`, with zero agent names or `Co-Authored-By` trailers.
+  Use short active imperative verbs and plain words (`<= 72` chars when practical), naming commits and branches after actual changes.
+  Refined emoji palette: `💠 feat` (new capability), `🔧 fix` (root-cause bug fix), `📐 refactor` (structure cleanup), `🎨 ui` (layout/visual polish), `📄 docs` (specs/docs/memory), `🧪 test` (tests/verification), `🛡️ security` (privacy/hygiene/guardrails), `⚡ perf` (latency/RAM optimization), `⚙️ chore` (CI/tooling/deps).
 - **Branching discipline:** push directly to `main`/`master` only in single-owner config/profile repos after checks pass; otherwise use feature branches or Git worktrees.
 - **Long-term engineering taste:** prioritize quality, simplicity, robustness, scalability, and maintainability over short-term dev cost.
 - **Anti-cheating & Circuit Breaker:** never ignore or work around lint, test, or flaky failures; never delete tests or weaken assertions; stop after `MAX_RETRIES=3` consecutive failed attempts on the same gate and escalate raw error evidence.
