@@ -120,7 +120,7 @@ else
 fi
 
 # 2. Sensitive files staged or tracked
-SENSITIVE_FILES="$(git -C "$TARGET_DIR" ls-files --cached --others --exclude-standard | grep -E '(^|/)\.env(\.|$)|\.pem$|\.key$|id_rsa|id_ed25519|credentials\.json|openbot\.db$' || true)"
+SENSITIVE_FILES="$(git -C "$TARGET_DIR" ls-files --cached --others --exclude-standard | grep -E '(^|/)\.env(\.|$)|\.pem$|\.key$|id_rsa|id_ed25519|credentials\.json|openbot\.db$' | grep -vE '(^|/)\.env\.(example|sample|template)$' || true)"
 if [[ -z "$SENSITIVE_FILES" ]]; then
   record_check "sensitive_files" "PASS" "No sensitive credential/key/env files tracked or untracked"
 else
