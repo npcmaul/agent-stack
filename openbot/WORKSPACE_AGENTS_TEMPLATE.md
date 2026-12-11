@@ -24,5 +24,5 @@
 
 - **15 GiB RAM Turn-Taking:** Only one bot runs heavy builds or test suites at a time; hand off sequentially via `@mention`.
 - **Circuit Breaker (`MAX_RETRIES=3`):** After 2 failures with the same premise, apply `principle-attack-the-premise`; after 3 failures on the same gate, stop and escalate raw error evidence.
-- **Anti-Cheating:** Never delete tests, inject skip/xfail markers, or weaken assertions.
+- **Anti-Cheating:** Never delete tests, inject skip/xfail markers, weaken assertions, or add lint/type suppressions (`@ts-ignore`, `eslint-disable`, `# type: ignore`, `# noqa`).
 - **Strict Sandbox:** Stay inside this project workspace; never read or print `.env` secrets or host credentials.
