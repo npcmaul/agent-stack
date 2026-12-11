@@ -9,8 +9,8 @@ This guide documents how OpenBot (`~/Work/openbot-sandbox/home/`) is configured 
   - `~/.gemini/AGENTS.md` and `~/Work/openbot-sandbox/home/.gemini/AGENTS.md` -> symlinked to [config/GLOBAL_AGENTS.md](../config/GLOBAL_AGENTS.md).
   - `~/.gemini/config/skills.json` and `~/Work/openbot-sandbox/home/.gemini/config/skills.json` -> pointing cleanly to `.agents/skills`.
   - `~/.gemini/config/agents/comment-sicko.md` and `~/Work/openbot-sandbox/home/.gemini/config/agents/comment-sicko.md` -> symlinked to `pstack/agents/comment-sicko.md`.
-  - `~/.agents/skills/` and `~/Work/openbot-sandbox/home/.agents/skills/` -> symlinked to all 60 skills in `agent-stack/pstack/skills/` (preserving `grilling` on host if present, and removing legacy overlapping Nix symlinks).
-  - `~/Work/openbot-sandbox/home/OpenBot/Agents/agent-*/.agents/skills/` -> symlinked to all 60 skills in `agent-stack/pstack/skills/` (preserving OpenBot built-in skills).
+  - `~/.agents/skills/` and `~/Work/openbot-sandbox/home/.agents/skills/` -> symlinked to all 60 skills in `agent-stack/pstack/skills/` plus valid `agent-stack/custom-skills/` (preserving `grilling` on host if present, and removing legacy overlapping Nix symlinks).
+  - `~/Work/openbot-sandbox/home/OpenBot/Agents/agent-*/.agents/skills/` -> symlinked to all 60 skills in `agent-stack/pstack/skills/` plus `custom-skills/` (preserving OpenBot built-in skills).
   - `~/.agents/pstack-models.md` and `~/Work/openbot-sandbox/home/.agents/pstack-models.md` (plus legacy `~/.pstack/models.md` compatibility symlink) -> synced from [config/pstack-models.md](../config/pstack-models.md).
 - Re-run `bash scripts/install.sh` any time you create a new bot in the OpenBot GUI so the new bot's workspace immediately inherits all 60 `pstack` skills.
 - `~/Work/openbot-sandbox/home/.config/OpenBot/openbot-setup-v2.json` -> `"preferredProvider": "antigravity"`.
@@ -28,7 +28,7 @@ In OpenBot + `agy`, we use **2 bots** solely to get true cross-family fresh-cont
 
 ## 3. Wiring New Project Workspaces
 
-1. Run `bash scripts/init-workspace.sh <workspace-path>` to scaffold `AGENTS.md` and `handoff/BRIEF.md`.
+1. Run `bash scripts/init-workspace.sh <workspace-path> [--stack python|ts]` to scaffold `AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, optional stack hard-check starter, and the managed Git `pre-commit` hygiene hook.
 2. Ensure `bash scripts/install.sh` has been run so host and sandbox share identical `AGENTS.md`, skills, `comment-sicko`, and `pstack-models.md`.
 3. Before handing off a slice to `@interrogator`, `@poteto` runs `bash ~/Projects/github/npcmaul/agent-stack/scripts/verify-hygiene.sh <workspace-path>`.
 4. Keep OpenBot turn-taking sequential (`@poteto` -> `@interrogator`) to respect the 15 GiB RAM ceiling.

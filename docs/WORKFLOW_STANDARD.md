@@ -1,4 +1,4 @@
-# Workflow Standard (`agent-stack` v2.1.0)
+# Workflow Standard (`agent-stack` v2.2.1)
 
 This document defines the canonical engineering and agentic operating standard for `@npcmaul` starting December 2026.
 It streamlines all `agy` sessions (Host and OpenBot Sandbox) into one single source of truth built on unmodified [`backnotprop/pstack`](https://github.com/backnotprop/pstack) plus Lauren Tan's verified engineering-environment principles (Trust Ladder, Verification-First, Hard Enforcement > Soft Rules, Anti-Bias Evals, and One-Way Door boundaries).
@@ -39,8 +39,8 @@ Once inside a repository, all engineering execution follows unmodified [`backnot
 - **Layer 0 (Runtime):** `agy` (`antigravity-cli`) via `mise` + `openbot-sandbox` (`systemd-run` 6 GiB cap) + GitHub Actions CI.
 - **Layer 1 (Global Rules):** [config/GLOBAL_AGENTS.md](../config/GLOBAL_AGENTS.md) synced identically to `~/.gemini/AGENTS.md` and `~/Work/openbot-sandbox/home/.gemini/AGENTS.md`.
 - **Layer 2 (Skills, Subagents & Model Tiers):** `60` unmodified `pstack` skills + `custom-skills/` + `comment-sicko` agent + Antigravity tier config ([config/pstack-models.md](../config/pstack-models.md)) synced identically to host and sandbox.
-- **Layer 3 (Tools & Plugins):** Always-on MCP (`second-brain`, `graphify`) and host plugins (`~/.gemini/config/plugins/`).
-- **Layer 4 (Project Contract & Hard Hooks):** `<project>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, and managed Git `pre-commit` hygiene hook via `scripts/init-workspace.sh`.
+- **Layer 3 (Tools, Plugins & Telemetry):** Always-on MCP (`second-brain`, `graphify`), host plugins (`~/.gemini/config/plugins/`), `scripts/mine-transcripts.py`, and `scripts/eval-sandbox.sh`.
+- **Layer 4 (Project Contract & Hard Hooks):** `<project>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, optional `--stack python|ts` hard-check starter, and managed Git `pre-commit` hygiene hook via `scripts/init-workspace.sh`.
 
 ## 3. Runtime Standard: 100% `agy` + 2-Bot OpenBot
 

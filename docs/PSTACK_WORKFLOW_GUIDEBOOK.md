@@ -1,13 +1,13 @@
-# Panduan Lengkap Workflow `pstack` dan Komparasi `agent-stack` v2.1
+# Panduan Lengkap Workflow `pstack` dan Komparasi `agent-stack` v2.2.1
 
-Dokumen ini adalah guidebook operasional end-to-end untuk menjalankan [`backnotprop/pstack`](../pstack/README.md) (mirror resmi dari `pstack` karya Lauren Tan / `@poteto`) di atas `agent-stack` v2.1 dengan runtime 100% Antigravity CLI (`agy`) dan OpenBot 2-Bot.
-Guidebook ini ditulis secara jujur dan kritis: membedakan secara tegas mana yang **100% asli Lauren Tan**, mana yang **adaptasi teknis untuk `agy` + OpenBot**, bagaimana prinsip operasional Lauren Tan dari sesi publik V1-V4 diterjemahkan untuk workstation solo 15 GiB RAM, mana **celah residu yang masih ada**, dan bagaimana menangani skenario sulit lewat QnA anti-kritik.
+Dokumen ini adalah guidebook operasional end-to-end untuk menjalankan [`backnotprop/pstack`](../pstack/README.md) (mirror resmi dari `pstack` karya Lauren Tan / `@poteto`) di atas `agent-stack` v2.2.1 dengan runtime 100% Antigravity CLI (`agy`) dan OpenBot 2-Bot.
+Guidebook ini ditulis secara jujur dan kritis: membedakan secara tegas mana yang **100% asli Lauren Tan**, mana yang **adaptasi teknis untuk `agy` + OpenBot**, bagaimana prinsip operasional Lauren Tan dari sesi publik V1-V5 diterjemahkan untuk workstation solo 15 GiB RAM, mana **celah residu yang masih ada**, dan bagaimana menangani skenario sulit lewat QnA anti-kritik.
 
 ---
 
 ## Daftar Isi
 
-1. [Kebenaran Arsitektur: Real `pstack` vs `agent-stack` v2.1](#1-kebenaran-arsitektur-real-pstack-vs-agent-stack-v21)
+1. [Kebenaran Arsitektur: Real `pstack` vs `agent-stack` v2.2.1](#1-kebenaran-arsitektur-real-pstack-vs-agent-stack-v221)
 2. [Matriks Komparasi 3 Mode Eksekusi](#2-matriks-komparasi-3-mode-eksekusi)
 3. [Customer Journey End-to-End (Tahap 0 sampai Tahap 7)](#3-customer-journey-end-to-end-tahap-0-sampai-tahap-7)
 4. [Katalog Lengkap 22 Playbooks `/poteto-mode`](#4-katalog-lengkap-22-playbooks-poteto-mode)
@@ -15,13 +15,13 @@ Guidebook ini ditulis secara jujur dan kritis: membedakan secara tegas mana yang
 6. [Katalog Lengkap 36 Action Skills, 2 Agents, dan 1 Host Extra](#6-katalog-lengkap-36-action-skills-2-agents-dan-1-host-extra)
 7. [Pemetaan Teknis Antigravity (`agy`) dan Batas Runtime](#7-pemetaan-teknis-antigravity-agy-dan-batas-runtime)
 8. [Protokol Operasional OpenBot 2-Bot dan Guardrails Host](#8-protokol-operasional-openbot-2-bot-dan-guardrails-host)
-9. [Prinsip Inti Lauren Tan (Sintesis V1-V4) dan Penerapannya di `agent-stack` v2.1](#9-prinsip-inti-lauren-tan-sintesis-v1-v4-dan-penerapannya-di-agent-stack-v21)
+9. [Prinsip Inti Lauren Tan (Sintesis V1-V5) dan Penerapannya di `agent-stack` v2.2.1](#9-prinsip-inti-lauren-tan-sintesis-v1-v5-dan-penerapannya-di-agent-stack-v221)
 10. [Audit Celah Residu dan Blindspot (Jujur + Mitigasi)](#10-audit-celah-residu-dan-blindspot-jujur--mitigasi)
 11. [QnA Skenario Anti-Kritik (18 Skenario Nyata & Edge Cases)](#11-qna-skenario-anti-kritik-18-skenario-nyata--edge-cases)
 
 ---
 
-## 1. Kebenaran Arsitektur: Real `pstack` vs `agent-stack` v2.1
+## 1. Kebenaran Arsitektur: Real `pstack` vs `agent-stack` v2.2.1
 
 Sebelum masuk ke workflow, pahami 4 fakta struktural ini agar tidak ada ilusi atau salah kaprah:
 
@@ -288,12 +288,12 @@ Ringkasan operasional yang wajib diingat setiap sesi:
 
 ---
 
-## 9. Prinsip Inti Lauren Tan (Sintesis V1-V4) dan Penerapannya di `agent-stack` v2.1
+## 9. Prinsip Inti Lauren Tan (Sintesis V1-V5) dan Penerapannya di `agent-stack` v2.2.1
 
-Berdasarkan sintesis presentasi dan Q&A Lauren Tan (V1 Matt Pocock, V2-V4 sesi SpaceX/xAI), `pstack` hanyalah satu bagian dari sistem yang lebih besar.
-Berikut pemetaan jujur bagaimana setiap pilar diterjemahkan ke `agent-stack` v2.1 untuk workstation solo `15 GiB` RAM + zero-billing:
+Berdasarkan sintesis presentasi dan Q&A Lauren Tan (V1 Matt Pocock, V2-V4 sesi SpaceX/xAI, dan V5 konferensi AI Engineer), `pstack` hanyalah satu bagian dari sistem yang lebih besar.
+Berikut pemetaan jujur bagaimana setiap pilar diterjemahkan ke `agent-stack` v2.2.1 untuk workstation solo `15 GiB` RAM + zero-billing:
 
-| Pilar Lauren Tan (V1-V4) | Esensi Prinsip | Implementasi Nyata di `agent-stack` v2.1 |
+| Pilar Lauren Tan (V1-V4) | Esensi Prinsip | Implementasi Nyata di `agent-stack` v2.2.1 |
 |---|---|---|
 | **Trust Ladder & Michelin Kitchen** | Jangan lompat ke 100 cloud agents sebelum 1 agent lokal bisa dipercaya; engineer adalah Head Chef yang merawat kualitas lingkungan, bukan pabrik slop. | Klasifikasi eksplisit **Trust Ladder Rung (1-4)** di `handoff/BRIEF.md`; 2-bot ramping (`@poteto` + `@interrogator`) alih-alih cloud swarm mahal. |
 | **Stop Being the Meat Proxy + Feature Map** | Beri agent "mata dan tangan" di app nyata sebelum investasi skill lain; sertakan Feature Map agar agent tidak asal klik. | `scripts/init-workspace.sh` men-scaffold `docs/FEATURE_MAP.md` hari pertama untuk dipakai `/create-verification-skill` dan `/maintain-verification-skill`. |
@@ -315,7 +315,7 @@ V5 memformalkan alokasi waktu engineering dalam **Inverse Pyramid** (effort terb
 
 ## 10. Audit Celah Residu dan Blindspot (Jujur + Mitigasi)
 
-Setup v2.1 sudah menutup 6 celah utama (CI workflow, Git `pre-commit` hook, `FEATURE_MAP.md`, `GARDENING_QUEUE.md`, `custom-skills/`, `mine-transcripts.py`, `eval-sandbox.sh`, dan One-Way Door boundaries), namun secara jujur masih ada **4 celah residu** yang harus disadari:
+Setup v2.2.1 sudah menutup celah utama (CI workflow, Git `pre-commit` hook dengan 5 cek termasuk actionable suppression blocking, `--stack python|ts`, `--help`/`--dry-run`/`--json`, `FEATURE_MAP.md` DX + Gotchas, `GARDENING_QUEUE.md`, `custom-skills/`, `mine-transcripts.py`, `eval-sandbox.sh`, dan One-Way Door boundaries), namun secara jujur masih ada **4 celah residu** yang harus disadari:
 
 | # | Celah Residu | Kenapa Terjadi | Mitigasi Praktis Saat Ini |
 |---|---|---|---|

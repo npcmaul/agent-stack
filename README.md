@@ -29,7 +29,7 @@ It synchronizes identical global rules, `60` unmodified `backnotprop/pstack` ski
 1. **Multi-Source Instruction Drift:** Separate `AGENTS.md` files across Nix Home Manager, `$HOME`, and OpenBot Sandbox caused conflicting rules between Host and Sandbox sessions. `agent-stack` enforces one single source of truth ([config/GLOBAL_AGENTS.md](config/GLOBAL_AGENTS.md)) synced symmetrically to both environments.
 2. **Skill Overlap and Context Bloat:** Legacy skills duplicated `pstack` workflows (`tdd`, debugging, verification) and Omarchy symlinks were registered twice. `scripts/install.sh` removes overlapping legacy symlinks while keeping `60` unmodified `pstack` skills, personal `custom-skills/`, and preserved non-overlapping skills (`grilling`).
 3. **Antigravity Runtime Mismatch:** Cursor-oriented `pstack` instructions assume raw model slugs in subagent calls and custom subagents not registered by default. `agent-stack` wires upstream [pstack/docs/harness/antigravity.md](pstack/docs/harness/antigravity.md), registers `comment-sicko` globally, and maps `invoke_subagent` strictly to Antigravity tiers (`inherit-parent`, `pro`, `flash`).
-4. **Soft-Rule Degradation & Meat-Proxy Verification:** Relying only on prose rules lets greenfield codebases decay while humans act as manual verifiers. `agent-stack` v2.1 adds red GitHub CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)), automatic Git `pre-commit` hygiene hooks, day-1 `docs/FEATURE_MAP.md`, `handoff/GARDENING_QUEUE.md`, Trust Ladder / One-Way Door boundaries, `scripts/mine-transcripts.py`, and `scripts/eval-sandbox.sh`.
+4. **Soft-Rule Degradation & Meat-Proxy Verification:** Relying only on prose rules lets greenfield codebases decay while humans act as manual verifiers. `agent-stack` v2.2.1 adds red GitHub CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)), automatic Git `pre-commit` hygiene hooks (5 checks including actionable suppression blocking), `--stack python|ts` hard-check starters, day-1 `docs/FEATURE_MAP.md`, `handoff/GARDENING_QUEUE.md`, Trust Ladder / One-Way Door boundaries, `scripts/mine-transcripts.py`, and `scripts/eval-sandbox.sh`.
 5. **Multi-Bot Bureaucracy vs Cross-Family Review:** Splitting one engineering loop across 4 bots broke context continuity and violated `pstack`'s single-agent design. OpenBot is streamlined to **2 bots**: `@poteto` (continuous Claude builder/architect) and `@interrogator` (fresh-context Gemini `xhigh` adversarial reviewer).
 
 ### 1.2 System Boundaries
@@ -99,7 +99,7 @@ agent-stack/
 ├── .github/workflows/ci.yml          # Automated CI: syntax, hygiene, portable smoke benchmark, privacy
 ├── AGENTS.md                         # Repository-local agent instructions
 ├── ARCHITECTURE.md                   # Five-layer architecture, component contracts, and control flow
-├── CHANGELOG.md                      # Version history (v1.0.0 -> v2.2.0)
+├── CHANGELOG.md                      # Version history (v1.0.0 -> v2.2.1)
 ├── README.md                         # System overview, workflow, validation, quickstart
 ├── config/
 │   ├── GLOBAL_AGENTS.md              # Single-track global rules (Host + Sandbox, <= 60 lines)
@@ -110,7 +110,7 @@ agent-stack/
 │   ├── assets/                       # Visual Explainer SVG figures (architecture, workflow, scoreboard)
 │   ├── OPENBOT_SETUP.md              # OpenBot sandbox layout and 2-bot GUI/CLI boundary
 │   ├── PERSONAL_PREFERENCES.md       # Curated permanent taste and GitHub doc standards
-│   ├── PSTACK_WORKFLOW_GUIDEBOOK.md  # Complete pstack + Lauren Tan V1-V4 guidebook and 18 QnAs
+│   ├── PSTACK_WORKFLOW_GUIDEBOOK.md  # Complete pstack + Lauren Tan V1-V5 guidebook and 18 QnAs
 │   └── WORKFLOW_STANDARD.md          # Strategic + Execution two-layer operating standard
 ├── openbot/
 │   ├── BRIEF_TEMPLATE.md             # Strategic Brief with Trust Ladder, Door Type & Scorecard
@@ -135,7 +135,7 @@ agent-stack/
     ├── verify-hygiene.sh             # Deterministic anti-cheat and secret hygiene gate
     ├── mine-transcripts.py           # Secret-redacted Antigravity transcript.jsonl failure miner
     ├── eval-sandbox.sh               # Anti-bias neutrally named /tmp/work-task-* eval launcher
-    └── smoke-test-benchmark.sh       # Automated 20-check / 100-point verification suite
+    └── smoke-test-benchmark.sh       # Automated 24-check / 100-point verification suite
 ```
 
 ---
@@ -188,7 +188,7 @@ bash scripts/eval-sandbox.sh
 
 1. [README.md](README.md) - System overview, architecture summary, validation scoreboard, and quickstart.
 2. [ARCHITECTURE.md](ARCHITECTURE.md) - Five-layer architectural decomposition, component contracts, and control flow.
-3. [docs/PSTACK_WORKFLOW_GUIDEBOOK.md](docs/PSTACK_WORKFLOW_GUIDEBOOK.md) - Complete `pstack` customer journey, Lauren Tan V1-V4 principles, full catalogs (22 playbooks, 24 principles, 60 skills), residual gaps, and 18 anti-critique QnAs.
+3. [docs/PSTACK_WORKFLOW_GUIDEBOOK.md](docs/PSTACK_WORKFLOW_GUIDEBOOK.md) - Complete `pstack` customer journey, Lauren Tan V1-V5 principles, full catalogs (22 playbooks, 24 principles, 60 skills), residual gaps, and 18 anti-critique QnAs.
 4. [docs/WORKFLOW_STANDARD.md](docs/WORKFLOW_STANDARD.md) - Two-layer Strategic-to-Execution workflow, Trust Ladder, One-Way Door boundaries, and guardrails.
 5. [docs/OPENBOT_SETUP.md](docs/OPENBOT_SETUP.md) - OpenBot GUI vs CLI automation boundary and 2-bot setup.
 6. [docs/PERSONAL_PREFERENCES.md](docs/PERSONAL_PREFERENCES.md) - Permanent writing, epistemic, GitHub documentation, and host preferences.

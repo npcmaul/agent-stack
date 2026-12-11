@@ -1,6 +1,6 @@
 # System Architecture and Control Flow
 
-This document defines the architectural layers, component contracts, and runtime control flow of `agent-stack` v2.1.
+This document defines the architectural layers, component contracts, and runtime control flow of `agent-stack` v2.2.1.
 Every unit listed below maps directly to executable scripts, CI workflows, or configuration files in this repository.
 
 ---
@@ -32,12 +32,12 @@ Every unit listed below maps directly to executable scripts, CI workflows, or co
 
 | Component | Path | Inputs | Outputs / Side Effects | Failure Mode |
 |---|---|---|---|---|
-| **Symmetrical Installer** | [scripts/install.sh](scripts/install.sh) | `config/`, `pstack/`, `custom-skills/` | Symlinks `GLOBAL_AGENTS.md`, `60` pstack + custom skills, `comment-sicko.md`; writes `skills.json` and `pstack-models.md`; cleans legacy overlaps | Non-zero exit (`set -euo pipefail`) or custom/upstream name collision |
-| **Workspace Scaffolder** | [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace-path>` | Creates `AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, and managed Git `pre-commit` hygiene hook (when Git repo) | Exit `1` if path argument is omitted |
-| **Hygiene Gate** | [scripts/verify-hygiene.sh](scripts/verify-hygiene.sh) | `<git-repo-path>` | Checks `git diff --check` (excluding vendored `pstack/`), sensitive filenames, code anti-cheat markers, and raw secret patterns | Exit `2` on any violation; exit `0` on `PASS` |
+| **Symmetrical Installer** | [scripts/install.sh](scripts/install.sh) | `config/`, `pstack/`, `custom-skills/` (`--help`, `--dry-run`) | Symlinks `GLOBAL_AGENTS.md`, `60` pstack + custom skills, `comment-sicko.md`; writes `skills.json` and `pstack-models.md`; cleans legacy overlaps | Non-zero exit (`set -euo pipefail`) or custom/upstream name collision |
+| **Workspace Scaffolder** | [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace-path> [--stack python\|ts]` (`--help`, `--dry-run`) | Creates `AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, optional stack starter, and managed Git `pre-commit` hygiene hook | Exit `1` if path argument is omitted or stack is unsupported |
+| **Hygiene Gate** | [scripts/verify-hygiene.sh](scripts/verify-hygiene.sh) | `<git-repo-path>` (`--help`, `--json`) | Runs 5 checks: `git diff --check` (excluding `pstack/`), sensitive filenames, code anti-cheat markers, actionable lint/type suppression blocking, and raw secret patterns | Exit `2` on any violation; exit `0` on `PASS` |
 | **Transcript Miner** | [scripts/mine-transcripts.py](scripts/mine-transcripts.py) | `--dir <brain-dir>` (read-only) | Secret-redacted Markdown or JSON summary of recurring failures, non-zero exits, sandbox blocks, and user corrections | Exit `1` if target directory does not exist |
 | **Anti-Bias Eval Sandbox** | [scripts/eval-sandbox.sh](scripts/eval-sandbox.sh) | Optional `<fixture-dir>` | Creates `/tmp/work-task-XXXXXX` Git repo with neutral naming (no `eval`/`test`/`grade` words) to prevent agent eval-awareness | Exit `1` if fixture directory is missing |
-| **Smoke Benchmark** | [scripts/smoke-test-benchmark.sh](scripts/smoke-test-benchmark.sh) | Live Host, Sandbox, and ephemeral `/tmp` fixtures | Runs 20 weighted checks (`100` points) across 5 categories and prints `BENCHMARK SCORE: X / 100` | Exit `1` if score `< 100` |
+| **Smoke Benchmark** | [scripts/smoke-test-benchmark.sh](scripts/smoke-test-benchmark.sh) | Live Host, Sandbox, and ephemeral `/tmp` fixtures (`--help`) | Runs 24 weighted checks (`100` points) across 5 categories and prints `BENCHMARK SCORE: X / 100` | Exit `1` if score `< 100` |
 | **OpenBot Launcher** | [openbot/openbot-sandbox](openbot/openbot-sandbox) | Latest `~/Applications/OpenBot-*-x86_64.AppImage` | Isolates `HOME` and XDG paths under `~/Work/openbot-sandbox/home` inside a `systemd-run` memory-capped scope | Exit `1` if AppImage is missing |
 
 ---
