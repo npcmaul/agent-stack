@@ -7,7 +7,7 @@ SANDBOX_ROOT="$HOST_HOME/Work/openbot-sandbox"
 SANDBOX_HOME="$SANDBOX_ROOT/home"
 SANDBOX_WORKSPACES="$SANDBOX_ROOT/workspaces"
 
-APPIMAGE="$(ls -1t "$APP_DIR"/OpenBot-*-x86_64.AppImage 2>/dev/null | head -n 1 || true)"
+APPIMAGE="$(ls -1 "$APP_DIR"/OpenBot-*-x86_64.AppImage 2>/dev/null | sort -V | tail -n 1 || true)"
 if [[ -z "$APPIMAGE" || ! -x "$APPIMAGE" ]]; then
   echo "Error: OpenBot x86_64 AppImage not found or not executable in $APP_DIR" >&2
   exit 1
