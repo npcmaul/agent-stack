@@ -12,7 +12,7 @@ Scaffolds a project workspace with agent-stack Layer 4 contracts and hard hooks:
   - docs/FEATURE_MAP.md (Materialized technical memory, DX Foundations & Gotchas)
   - .github/PULL_REQUEST_TEMPLATE.md (Human Merge Gate & Active Mastery PR template)
   - Optional day-1 stack hard-constraint starter (--stack python|ts)
-  - Managed Git pre-commit hygiene hook (if workspace is a Git repository)
+  - Managed Git pre-commit and pre-push hygiene hooks (if workspace is a Git repository)
 
 Options:
   --stack <python|ts>  Copy day-1 strict linter/type/boundary starter for Python or TypeScript.
@@ -103,11 +103,12 @@ elif [[ "$STACK" == "ts" ]]; then
   copy_if_missing "$REPO_ROOT/openbot/stacks/ts/eslint.boundaries.mjs" "$TARGET_DIR/eslint.boundaries.mjs"
 fi
 
-# Install deterministic Git pre-commit hygiene hook if target is a Git repository
+# Install deterministic Git pre-commit and pre-push hygiene hooks if target is a Git repository
 if [[ -d "$TARGET_DIR" ]] && git -C "$TARGET_DIR" rev-parse --git-dir >/dev/null 2>&1; then
   GIT_ABS_DIR="$(git -C "$TARGET_DIR" rev-parse --path-format=absolute --git-dir)"
   GIT_HOOKS_DIR="$GIT_ABS_DIR/hooks"
   PRE_COMMIT="$GIT_HOOKS_DIR/pre-commit"
+  PRE_PUSH="$GIT_HOOKS_DIR/pre-push"
   if [[ ! -f "$PRE_COMMIT" ]] || grep -q "agent-stack-managed-hygiene-hook" "$PRE_COMMIT"; then
     if [[ "$DRY_RUN" -eq 1 ]]; then
       echo "[dry-run] Would install Git pre-commit hygiene hook -> $PRE_COMMIT"
@@ -124,6 +125,67 @@ EOF
     fi
   else
     echo "Kept existing custom Git pre-commit hook -> $PRE_COMMIT"
+  fi
+  if [[ ! -f "$PRE_PUSH" ]] || grep -q "agent-stack-managed-pre-push-hook" "$PRE_PUSH"; then
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+      echo "[dry-run] Would install Git pre-push hygiene hook -> $PRE_PUSH"
+    else
+      mkdir -p "$GIT_HOOKS_DIR"
+      {
+        printf '#!/usr/bin/env bash\n'
+        printf '# agent-stack-managed-pre-push-hook\n'
+        printf 'set -euo pipefail\n'
+        printf 'HYGIENE_SCRIPT=%q\n' "$HYGIENE_SCRIPT"
+        cat <<'EOF'
+REMOTE_NAME="${1:-}"
+if [[ "$REMOTE_NAME" != "origin" ]]; then
+  echo "[HYGIENE pre-push BLOCK] Pushing to non-origin remote '$REMOTE_NAME' is forbidden. Actionable fix: push feature branches only to 'origin'." >&2
+  exit 2
+fi
+
+REPO_TOP="$(git rev-parse --show-toplevel)"
+ZERO_SHA="0000000000000000000000000000000000000000"
+PUSHED_SHAS=()
+
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+  [[ -z "${remote_ref:-}" ]] && continue
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "[HYGIENE pre-push BLOCK] Direct push to protected branch '$remote_ref' is forbidden. Actionable fix: push a feature branch (feat/<slice> or fix/<slug>) and open a PR." >&2
+      exit 2
+      ;;
+  esac
+  if [[ "$local_sha" != "$ZERO_SHA" ]]; then
+    PUSHED_SHAS+=("$local_sha")
+  fi
+done
+
+if [[ "${#PUSHED_SHAS[@]}" -eq 0 ]]; then
+  exit 0
+fi
+
+BASE_REF=""
+for candidate in origin/main origin/master main master; do
+  if git -C "$REPO_TOP" rev-parse --verify "${candidate}^{commit}" >/dev/null 2>&1; then
+    BASE_REF="$candidate"
+    break
+  fi
+done
+
+if [[ -n "$BASE_REF" ]]; then
+  for sha in "${PUSHED_SHAS[@]}"; do
+    bash "$HYGIENE_SCRIPT" --base "$BASE_REF" --head "$sha" "$REPO_TOP"
+  done
+else
+  bash "$HYGIENE_SCRIPT" "$REPO_TOP"
+fi
+EOF
+      } > "$PRE_PUSH"
+      chmod +x "$PRE_PUSH"
+      echo "Installed Git pre-push hygiene hook -> $PRE_PUSH"
+    fi
+  else
+    echo "Kept existing custom Git pre-push hook -> $PRE_PUSH"
   fi
 fi
 

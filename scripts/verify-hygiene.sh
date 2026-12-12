@@ -13,8 +13,10 @@ Runs 5 deterministic pre-handoff hygiene checks on a Git repository:
   5. High-confidence raw secret patterns in all added lines
 
 Options:
-  --json      Emit machine-readable JSON verdict to stdout.
-  -h, --help  Show this help message and exit.
+  --base <ref>  Also scan committed branch diff (<ref>...HEAD or <ref>...<head>).
+  --head <ref>  Head commit/ref to compare against --base (default: HEAD).
+  --json        Emit machine-readable JSON verdict to stdout.
+  -h, --help    Show this help message and exit.
 
 Exit codes:
   0  HYGIENE GATE: PASS (or non-Git directory skipped)
@@ -23,10 +25,28 @@ EOF
 }
 
 JSON_MODE=0
+BASE_REF=""
+HEAD_REF=""
 TARGET_DIR=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --base)
+      if [[ $# -lt 2 ]]; then
+        echo "Error: --base requires a git ref (e.g. origin/main). Actionable fix: pass '--base origin/main'." >&2
+        exit 1
+      fi
+      BASE_REF="$2"
+      shift 2
+      ;;
+    --head)
+      if [[ $# -lt 2 ]]; then
+        echo "Error: --head requires a git ref or SHA. Actionable fix: pass '--head HEAD' or a commit SHA." >&2
+        exit 1
+      fi
+      HEAD_REF="$2"
+      shift 2
+      ;;
     --json)
       JSON_MODE=1
       shift
@@ -112,15 +132,49 @@ if ! git -C "$TARGET_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 0
 fi
 
+DIFF_RANGE=""
+if [[ -n "$BASE_REF" ]]; then
+  HEAD_REF="${HEAD_REF:-HEAD}"
+  if ! git -C "$TARGET_DIR" rev-parse --verify "${BASE_REF}^{commit}" >/dev/null 2>&1; then
+    echo "Error: invalid --base ref '$BASE_REF'. Actionable fix: pass an existing commit/branch ref (e.g. origin/main)." >&2
+    exit 1
+  fi
+  if ! git -C "$TARGET_DIR" rev-parse --verify "${HEAD_REF}^{commit}" >/dev/null 2>&1; then
+    echo "Error: invalid --head ref '$HEAD_REF'. Actionable fix: pass an existing commit/branch ref or SHA." >&2
+    exit 1
+  fi
+  if git -C "$TARGET_DIR" merge-base "$BASE_REF" "$HEAD_REF" >/dev/null 2>&1; then
+    DIFF_RANGE="${BASE_REF}...${HEAD_REF}"
+  else
+    DIFF_RANGE="${BASE_REF}..${HEAD_REF}"
+  fi
+elif [[ -n "$HEAD_REF" ]]; then
+  echo "Error: --head requires --base <ref>. Actionable fix: pass '--base origin/main --head $HEAD_REF'." >&2
+  exit 1
+fi
+
 # 1. Whitespace and conflict markers (exclude vendored unmodified pstack/ if present)
-if git -C "$TARGET_DIR" diff --check -- . ':!pstack' >/dev/null 2>&1 && git -C "$TARGET_DIR" diff --cached --check -- . ':!pstack' >/dev/null 2>&1; then
+WS_OK=1
+if ! git -C "$TARGET_DIR" diff --check -- . ':!pstack' >/dev/null 2>&1 \
+  || ! git -C "$TARGET_DIR" diff --cached --check -- . ':!pstack' >/dev/null 2>&1; then
+  WS_OK=0
+fi
+if [[ -n "$DIFF_RANGE" ]] && ! git -C "$TARGET_DIR" diff --check "$DIFF_RANGE" -- . ':!pstack' >/dev/null 2>&1; then
+  WS_OK=0
+fi
+if [[ "$WS_OK" -eq 1 ]]; then
   record_check "whitespace_conflicts" "PASS" "No whitespace errors or merge conflict markers"
 else
   record_check "whitespace_conflicts" "FAIL" "Whitespace errors or merge conflict markers found in git diff. Actionable fix: resolve conflict markers and strip trailing whitespace."
 fi
 
-# 2. Sensitive files staged or tracked
-SENSITIVE_FILES="$(git -C "$TARGET_DIR" ls-files --cached --others --exclude-standard | grep -E '(^|/)\.env(\.|$)|\.pem$|\.key$|id_rsa|id_ed25519|credentials\.json|openbot\.db$' | grep -vE '(^|/)\.env\.(example|sample|template)$' || true)"
+# 2. Sensitive files staged, tracked, untracked, or added in branch range
+SENSITIVE_FILES="$( (
+  git -C "$TARGET_DIR" ls-files --cached --others --exclude-standard
+  if [[ -n "$DIFF_RANGE" ]]; then
+    git -C "$TARGET_DIR" diff --name-only --diff-filter=AM "$DIFF_RANGE"
+  fi
+) | sort -u | grep -E '(^|/)\.env(\.|$)|\.pem$|\.key$|id_rsa|id_ed25519|credentials\.json|openbot\.db$' | grep -vE '(^|/)\.env\.(example|sample|template)$' || true)"
 if [[ -z "$SENSITIVE_FILES" ]]; then
   record_check "sensitive_files" "PASS" "No sensitive credential/key/env files tracked or untracked"
 else
@@ -128,9 +182,15 @@ else
 fi
 
 # Collect added code lines (exclude Markdown/SVG docs, vendored pstack/, and this gate script itself)
-CODE_DIFF_ADDED="$( (git -C "$TARGET_DIR" diff -U0 -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'; git -C "$TARGET_DIR" diff --cached -U0 -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh') | grep -E '^\+[^+]' || true )"
+CODE_DIFF_ADDED="$( (
+  git -C "$TARGET_DIR" diff -U0 -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
+  git -C "$TARGET_DIR" diff --cached -U0 -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
+  if [[ -n "$DIFF_RANGE" ]]; then
+    git -C "$TARGET_DIR" diff -U0 "$DIFF_RANGE" -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
+  fi
+) | grep -E '^\+[^+]' || true )"
 
-# 3. Anti-cheating check on working tree + staged code diffs (test skips/xfail/assert True)
+# 3. Anti-cheating check on working tree + staged + branch code diffs (test skips/xfail/assert True)
 CHEAT_HITS="$(printf '%s\n' "$CODE_DIFF_ADDED" | grep -E 'pytest\.mark\.(skip|xfail)|@unittest\.skip|it\.skip\(|test\.skip\(|describe\.skip\(|assert\s+True\b|ALLOW_GUARD_CHANGE' || true)"
 if [[ -z "$CHEAT_HITS" ]]; then
   record_check "anti_cheating" "PASS" "No anti-cheating markers (skip/xfail/assert True) added in code diff"
@@ -147,8 +207,14 @@ else
 fi
 
 # 5. High-confidence raw secret patterns in all added lines (excluding vendored pstack/)
-ALL_DIFF_ADDED="$( (git -C "$TARGET_DIR" diff -U0 -- . ':!pstack'; git -C "$TARGET_DIR" diff --cached -U0 -- . ':!pstack') | grep -E '^\+[^+]' || true )"
-SECRET_HITS="$(printf '%s\n' "$ALL_DIFF_ADDED" | grep -E '(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|sk-[A-Za-z0-9]{20,}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY)' || true)"
+ALL_DIFF_ADDED="$( (
+  git -C "$TARGET_DIR" diff -U0 -- . ':!pstack'
+  git -C "$TARGET_DIR" diff --cached -U0 -- . ':!pstack'
+  if [[ -n "$DIFF_RANGE" ]]; then
+    git -C "$TARGET_DIR" diff -U0 "$DIFF_RANGE" -- . ':!pstack'
+  fi
+) | grep -E '^\+[^+]' || true )"
+SECRET_HITS="$(printf '%s\n' "$ALL_DIFF_ADDED" | grep -E '(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY)' || true)"
 if [[ -z "$SECRET_HITS" ]]; then
   record_check "raw_secrets" "PASS" "No raw secret/key patterns added in diff"
 else

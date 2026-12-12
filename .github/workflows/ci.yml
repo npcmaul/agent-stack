@@ -24,10 +24,11 @@ jobs:
           bash -n scripts/eval-sandbox.sh
           bash -n openbot/openbot-sandbox
 
-      - name: Validate Python, TOML, JS, and JSON configs
+      - name: Validate Python, TOML, YAML, JS, and JSON configs
         run: |
           python3 -m py_compile scripts/mine-transcripts.py
           python3 -c "import tomllib; tomllib.load(open('openbot/stacks/python/pyproject.toml', 'rb'))"
+          python3 -c "import yaml; assert isinstance(yaml.safe_load(open('openbot/prompts/poteto.md')), dict)"
           node --check openbot/stacks/ts/eslint.boundaries.mjs
           jq empty openbot/bots.json
 

@@ -28,14 +28,15 @@ In OpenBot + `agy`, we use **2 bots** solely to get true cross-family fresh-cont
 
 ## 3. Wiring New Project Workspaces
 
-1. Run `bash scripts/init-workspace.sh <workspace-path> [--stack python|ts]` to scaffold `AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, optional stack hard-check starter, and the managed Git `pre-commit` hygiene hook.
+1. Run `bash scripts/init-workspace.sh <workspace-path> [--stack python|ts]` to scaffold `AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, `.github/PULL_REQUEST_TEMPLATE.md`, optional stack hard-check starter, and managed Git `pre-commit` + `pre-push` hygiene hooks.
 2. Ensure `bash scripts/install.sh` has been run so host and sandbox share identical `AGENTS.md`, skills, `comment-sicko`, and `pstack-models.md`.
-3. Before handing off a slice to `@interrogator`, `@poteto` runs `bash ~/Projects/github/npcmaul/agent-stack/scripts/verify-hygiene.sh <workspace-path>`.
-4. Keep OpenBot turn-taking sequential (`@poteto` -> `@interrogator`) to respect the 15 GiB RAM ceiling.
+3. Before handing off a slice to `@interrogator`, `@poteto` runs `bash ~/Projects/github/npcmaul/agent-stack/scripts/verify-hygiene.sh --base origin/main <workspace-path>`.
+4. The managed `pre-push` hook deterministically blocks direct pushes to `main`/`master`, rejects non-`origin` remotes, and runs `verify-hygiene.sh --base` across pushed branch commits.
+5. Keep OpenBot turn-taking sequential (`@poteto` -> `@interrogator`) to respect the 15 GiB RAM ceiling.
 
 ## 4. Model 2 Seamless PR Delivery (Repo-Scoped PAT + Protected `main`)
 
-OpenBot Sandbox intentionally isolates `HOME` (`~/Work/openbot-sandbox/home`) so agents never inherit broad host GitHub credentials (`~/.config/gh` or `~/.ssh`).
+OpenBot Sandbox isolates `HOME`/`XDG_CONFIG_HOME` (`~/Work/openbot-sandbox/home`) and applies `systemd-run` memory/task cgroups rather than a Linux container (`bwrap`/Docker), so agents do not inherit host `~/.config/gh` or `~/.ssh` by default, while server-side GitHub controls remain the authoritative non-bypassable boundary.
 To let `@poteto` push feature branches, open PRs, and watch GitHub Actions CI without weakening `One-Way Door` safety:
 
 1. **Protect `main` on GitHub (`Settings -> Rules -> Rulesets`):**
