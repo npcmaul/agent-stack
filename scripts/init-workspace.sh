@@ -10,6 +10,7 @@ Scaffolds a project workspace with agent-stack Layer 4 contracts and hard hooks:
   - handoff/BRIEF.md (Strategic Brief with Trust Ladder & Door Type)
   - handoff/GARDENING_QUEUE.md (Pattern Buffer Queue: OPEN -> LINT_BLOCKED -> WEEDED)
   - docs/FEATURE_MAP.md (Materialized technical memory, DX Foundations & Gotchas)
+  - .github/PULL_REQUEST_TEMPLATE.md (Human Merge Gate & Active Mastery PR template)
   - Optional day-1 stack hard-constraint starter (--stack python|ts)
   - Managed Git pre-commit hygiene hook (if workspace is a Git repository)
 
@@ -72,7 +73,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HYGIENE_SCRIPT="$REPO_ROOT/scripts/verify-hygiene.sh"
 
 if [[ "$DRY_RUN" -eq 0 ]]; then
-  mkdir -p "$TARGET_DIR/handoff" "$TARGET_DIR/docs"
+  mkdir -p "$TARGET_DIR/handoff" "$TARGET_DIR/docs" "$TARGET_DIR/.github"
 fi
 
 copy_if_missing() {
@@ -94,6 +95,7 @@ copy_if_missing "$REPO_ROOT/openbot/WORKSPACE_AGENTS_TEMPLATE.md" "$TARGET_DIR/A
 copy_if_missing "$REPO_ROOT/openbot/BRIEF_TEMPLATE.md" "$TARGET_DIR/handoff/BRIEF.md"
 copy_if_missing "$REPO_ROOT/openbot/GARDENING_QUEUE_TEMPLATE.md" "$TARGET_DIR/handoff/GARDENING_QUEUE.md"
 copy_if_missing "$REPO_ROOT/openbot/FEATURE_MAP_TEMPLATE.md" "$TARGET_DIR/docs/FEATURE_MAP.md"
+copy_if_missing "$REPO_ROOT/openbot/PULL_REQUEST_TEMPLATE.md" "$TARGET_DIR/.github/PULL_REQUEST_TEMPLATE.md"
 
 if [[ "$STACK" == "python" ]]; then
   copy_if_missing "$REPO_ROOT/openbot/stacks/python/pyproject.toml" "$TARGET_DIR/pyproject.toml"

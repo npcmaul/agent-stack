@@ -55,4 +55,4 @@ To let `@poteto` push feature branches, open PRs, and watch GitHub Actions CI wi
    HOME=~/Work/openbot-sandbox/home git config --global user.email "<your-email>"
    ```
 4. **Never symlink host `~/.config/gh` or `~/.ssh` into `~/Work/openbot-sandbox/home`:** keep blast radius strictly confined to explicitly selected repositories.
-5. **Runtime loop:** `@poteto` creates `feat/<slice>` -> verifies locally -> `@interrogator` writes `PASS` in `handoff/REVIEW.md` -> `@poteto` runs `git push -u origin <branch>`, `gh pr create` (with Verification Artifacts + Learning Summary), and `gh run watch` -> human inspects PR diff and merges to `main`.
+5. **Runtime loop:** `@poteto` creates `feat/<slice>` (`<= 400` net logic LoC) -> verifies locally -> `@interrogator` writes `PASS` in `handoff/REVIEW.md` -> `@poteto` runs `git push -u origin <branch>`, opens a PR using `.github/PULL_REQUEST_TEMPLATE.md`, and runs `gh run watch` -> human completes the 4-Step Active Review Loop in [HUMAN_MERGE_GATE.md](HUMAN_MERGE_GATE.md) before merging to `main`.

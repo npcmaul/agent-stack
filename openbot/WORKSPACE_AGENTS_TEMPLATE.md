@@ -17,9 +17,9 @@
 
 ## 3. OpenBot 2-Bot Pipeline (100% `agy`, Cross-Family)
 
-- `@poteto` (`claude-sonnet-5-5-high` / `claude-opus-5-5-high`): primary `poteto-agent` owning research, architecture, implementation on a feature branch (`feat/<slice>` / `fix/<slug>`), live verification, `/no-comments`, `verify-hygiene.sh`, and post-review PR delivery (`git push -u origin <branch>`, `gh pr create` with Verification Artifacts + 3-bullet Learning Summary, `gh run watch`).
+- `@poteto` (`claude-sonnet-5-5-high` / `claude-opus-5-5-high`): primary `poteto-agent` owning research, architecture, implementation on a feature branch (`feat/<slice>` / `fix/<slug>`, target `<= 400` net logic LoC per PR), live verification, `/no-comments`, `verify-hygiene.sh`, and post-review PR delivery (`git push -u origin <branch>`, `gh pr create` via `.github/PULL_REQUEST_TEMPLATE.md` with Verification Artifacts + Review Focus boundary files and 1 invariant/failure question, `gh run watch`).
 - `@interrogator` (`gemini-4-neon-xhigh`): fresh-context cross-family adversarial reviewer running `/interrogate`, `/blast-radius`, `/correct`, `comment-sicko`, and `/unslop`, writing `PASS` or `NEEDS_FIX` to `handoff/REVIEW.md` and appending systemic patterns to `handoff/GARDENING_QUEUE.md`.
-- **Human Merge Gate (Model 2):** Never push directly to `main`, never force-push, and never merge PRs autonomously; the human reviews the PR diff + Learning Summary and clicks Merge once CI is green.
+- **Human Merge Gate (Model 2):** Never push directly to `main`, never force-push, and never merge PRs autonomously; the human executes `~/Projects/github/npcmaul/agent-stack/docs/HUMAN_MERGE_GATE.md` (4-Step Active Review Loop) before merging to `main`.
 
 ## 4. Host Guardrails
 

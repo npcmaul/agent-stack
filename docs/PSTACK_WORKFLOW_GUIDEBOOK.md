@@ -279,9 +279,9 @@ Ringkasan operasional yang wajib diingat setiap sesi:
 4. **Handoff ke `@interrogator` (`gemini-4-neon-xhigh`):**
    - `@poteto` selesai dulu (turn-taking ketat agar RAM tetap aman di bawah 15 GiB).
    - `@interrogator` mengaudit diff + bukti runtime di context bersih, menulis `PASS` atau `NEEDS_FIX` ke `handoff/REVIEW.md`.
-5. **Pengiriman PR Seamless (Model 2 - Repo-Scoped PAT + Protected `main`):**
-   - Setelah `handoff/REVIEW.md` berstatus `PASS`, `@poteto` melakukan `git push -u origin <branch>`, membuka PR (`gh pr create`) lengkap dengan Verification Artifacts + **Learning Summary** 3-5 poin, dan memantau CI (`gh run watch`).
-   - Manusia mereview PR diff + Learning Summary di GitHub lalu melakukan **Merge** ke `main` (gerbang `One-Way Door`). Lihat [docs/OPENBOT_SETUP.md](OPENBOT_SETUP.md) untuk setup PAT 1-repo tanpa akses `Workflows`.
+5. **Pengiriman PR Seamless & Human Merge Gate (Model 2 - Repo-Scoped PAT + Protected `main`):**
+   - Setelah `handoff/REVIEW.md` berstatus `PASS`, `@poteto` melakukan `git push -u origin <branch>`, membuka PR via `.github/PULL_REQUEST_TEMPLATE.md` (berisi Verification Artifacts + `Review Focus` 2-3 file boundary + 1 pertanyaan invariant/kegagalan), dan memantau CI (`gh run watch`).
+   - Sebelum klik **Merge** ke `main` (`One-Way Door`), manusia menjalankan 4-Step Active Review Loop di [docs/HUMAN_MERGE_GATE.md](HUMAN_MERGE_GATE.md): (1) cek temuan Round 1 `handoff/REVIEW.md`, (2) telusuri 2-3 file boundary + 1 regression test, (3) live smoke 60 detik mencoba merusak fitur, (4) jawab pertanyaan invariant & lulus Tes Kepemilikan 2 Kalimat. Lihat [docs/OPENBOT_SETUP.md](OPENBOT_SETUP.md) untuk setup PAT 1-repo tanpa akses `Workflows`.
 6. **Circuit Breaker (`MAX_RETRIES=3`):**
    - Jika gate atau test yang sama gagal 3 kali berturut-turut, hentikan loop dan eskalasi raw error ke manusia.
 

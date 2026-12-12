@@ -44,7 +44,9 @@ jobs:
           AGENT_STACK_HOME="$CI_HOME" bash scripts/install.sh
           AGENT_STACK_HOME="$CI_HOME" bash scripts/smoke-test-benchmark.sh
 
-      - name: Check zero personal path leaks and GLOBAL_AGENTS line budget
+      - name: Check zero personal path leaks, GLOBAL_AGENTS line budget, and OpenBot prompt char cap
         run: |
           test "$(wc -l < config/GLOBAL_AGENTS.md)" -le 60
+          test "$(wc -m < openbot/prompts/poteto.md)" -le 2000
+          test "$(wc -m < openbot/prompts/interrogator.md)" -le 2000
           ! grep -rnE '(^|[^a-zA-Z0-9_.-])/home/[a-zA-Z0-9_-]+' --exclude-dir=.git --exclude-dir=pstack .

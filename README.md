@@ -49,7 +49,7 @@ Full architectural decomposition and control flow live in [ARCHITECTURE.md](ARCH
 | **Layer 1: Global Rules** | [config/GLOBAL_AGENTS.md](config/GLOBAL_AGENTS.md) | `~/.gemini/AGENTS.md` and `~/Work/openbot-sandbox/home/.gemini/AGENTS.md` | Static append-only global prefix (`<= 60` lines), permanent taste, host guardrails, and `agy` adapter pointer |
 | **Layer 2: Skills, Agents & Models** | `pstack/skills/` (`60`), `custom-skills/`, `pstack/agents/comment-sicko.md`, [config/pstack-models.md](config/pstack-models.md) | `~/.agents/skills/`, `~/.gemini/config/agents/`, `~/.agents/pstack-models.md` (Host + Sandbox + per-agent OpenBot dirs) | Unmodified `backnotprop/pstack` + personal skills ("own set of knives"), global `comment-sicko`, valid Antigravity `invoke_subagent` tiers |
 | **Layer 3: Tools, Plugins & Telemetry** | `agy` MCP servers, `~/.gemini/config/plugins/`, [scripts/mine-transcripts.py](scripts/mine-transcripts.py), [scripts/eval-sandbox.sh](scripts/eval-sandbox.sh) | Host & Sandbox | Always-on MCP (`second-brain`, `graphify`), secret-redacted transcript mining, and anti-bias skill evaluation sandboxes |
-| **Layer 4: Project Contract & Hooks** | [openbot/WORKSPACE_AGENTS_TEMPLATE.md](openbot/WORKSPACE_AGENTS_TEMPLATE.md), [openbot/BRIEF_TEMPLATE.md](openbot/BRIEF_TEMPLATE.md), [openbot/FEATURE_MAP_TEMPLATE.md](openbot/FEATURE_MAP_TEMPLATE.md), [openbot/GARDENING_QUEUE_TEMPLATE.md](openbot/GARDENING_QUEUE_TEMPLATE.md) | `<workspace>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, `.git/hooks/pre-commit` | Trust Ladder + One-Way Door boundaries, Feature Map day-1, Pattern Buffer Queue, and Git `pre-commit` hygiene hook |
+| **Layer 4: Project Contract & Hooks** | [openbot/WORKSPACE_AGENTS_TEMPLATE.md](openbot/WORKSPACE_AGENTS_TEMPLATE.md), [openbot/BRIEF_TEMPLATE.md](openbot/BRIEF_TEMPLATE.md), [openbot/FEATURE_MAP_TEMPLATE.md](openbot/FEATURE_MAP_TEMPLATE.md), [openbot/GARDENING_QUEUE_TEMPLATE.md](openbot/GARDENING_QUEUE_TEMPLATE.md), [openbot/PULL_REQUEST_TEMPLATE.md](openbot/PULL_REQUEST_TEMPLATE.md) | `<workspace>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.git/hooks/pre-commit` | Trust Ladder + One-Way Door boundaries, Feature Map day-1, Pattern Buffer Queue, Human Merge Gate PR template, and Git `pre-commit` hygiene hook |
 
 <img src="docs/assets/five-layer-architecture.svg" alt="Five-layer architecture: each layer with its source of truth, sync target and responsibility" width="100%">
 
@@ -108,7 +108,8 @@ agent-stack/
 │   └── README.md                     # Authoring, collision protection, and anti-bias eval guide
 ├── docs/
 │   ├── assets/                       # Visual Explainer SVG figures (architecture, workflow, scoreboard)
-│   ├── OPENBOT_SETUP.md              # OpenBot sandbox layout and 2-bot GUI/CLI boundary
+│   ├── HUMAN_MERGE_GATE.md           # Size-bounded active PR review & anti-atrophy merge protocol (Model 2)
+│   ├── OPENBOT_SETUP.md              # OpenBot sandbox layout, 2-bot GUI/CLI boundary, and repo-scoped PAT setup
 │   ├── PERSONAL_PREFERENCES.md       # Curated permanent taste and GitHub doc standards
 │   ├── PSTACK_WORKFLOW_GUIDEBOOK.md  # Complete pstack + Lauren Tan V1-V5 guidebook and 18 QnAs
 │   └── WORKFLOW_STANDARD.md          # Strategic + Execution two-layer operating standard
@@ -116,6 +117,7 @@ agent-stack/
 │   ├── BRIEF_TEMPLATE.md             # Strategic Brief with Trust Ladder, Door Type & Scorecard
 │   ├── FEATURE_MAP_TEMPLATE.md       # Day-1 Feature Map template for live verification skills
 │   ├── GARDENING_QUEUE_TEMPLATE.md   # Pattern Buffer Queue for systemic lint/CI promotion
+│   ├── PULL_REQUEST_TEMPLATE.md      # Executable Human Merge Gate & Active Mastery PR template
 │   ├── WORKSPACE_AGENTS_TEMPLATE.md  # Project-level AGENTS.md template (Hard > Soft, Atomic PRs)
 │   ├── bots.json                     # Canonical 2-bot OpenBot roster definition
 │   ├── openbot-sandbox               # Portable systemd-run memory-capped OpenBot launcher
@@ -190,10 +192,11 @@ bash scripts/eval-sandbox.sh
 2. [ARCHITECTURE.md](ARCHITECTURE.md) - Five-layer architectural decomposition, component contracts, and control flow.
 3. [docs/PSTACK_WORKFLOW_GUIDEBOOK.md](docs/PSTACK_WORKFLOW_GUIDEBOOK.md) - Complete `pstack` customer journey, Lauren Tan V1-V5 principles, full catalogs (22 playbooks, 24 principles, 60 skills), residual gaps, and 18 anti-critique QnAs.
 4. [docs/WORKFLOW_STANDARD.md](docs/WORKFLOW_STANDARD.md) - Two-layer Strategic-to-Execution workflow, Trust Ladder, One-Way Door boundaries, and guardrails.
-5. [docs/OPENBOT_SETUP.md](docs/OPENBOT_SETUP.md) - OpenBot GUI vs CLI automation boundary and 2-bot setup.
-6. [docs/PERSONAL_PREFERENCES.md](docs/PERSONAL_PREFERENCES.md) - Permanent writing, epistemic, GitHub documentation, and host preferences.
-7. [pstack/docs/harness/antigravity.md](pstack/docs/harness/antigravity.md) - Official Antigravity (`agy`) harness mapping for `pstack`.
-8. [CHANGELOG.md](CHANGELOG.md) - Release history.
+5. [docs/HUMAN_MERGE_GATE.md](docs/HUMAN_MERGE_GATE.md) - Size-bounded 4-Step Active Review Loop, anti-atrophy cadence, and PR merge triggers for Model 2.
+6. [docs/OPENBOT_SETUP.md](docs/OPENBOT_SETUP.md) - OpenBot GUI vs CLI automation boundary, 2-bot setup, and repo-scoped PAT PR delivery.
+7. [docs/PERSONAL_PREFERENCES.md](docs/PERSONAL_PREFERENCES.md) - Permanent writing, epistemic, commit style, GitHub documentation, and host preferences.
+8. [pstack/docs/harness/antigravity.md](pstack/docs/harness/antigravity.md) - Official Antigravity (`agy`) harness mapping for `pstack`.
+9. [CHANGELOG.md](CHANGELOG.md) - Release history.
 
 ---
 

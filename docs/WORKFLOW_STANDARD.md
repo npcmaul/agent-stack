@@ -40,13 +40,13 @@ Once inside a repository, all engineering execution follows unmodified [`backnot
 - **Layer 1 (Global Rules):** [config/GLOBAL_AGENTS.md](../config/GLOBAL_AGENTS.md) synced identically to `~/.gemini/AGENTS.md` and `~/Work/openbot-sandbox/home/.gemini/AGENTS.md`.
 - **Layer 2 (Skills, Subagents & Model Tiers):** `60` unmodified `pstack` skills + `custom-skills/` + `comment-sicko` agent + Antigravity tier config ([config/pstack-models.md](../config/pstack-models.md)) synced identically to host and sandbox.
 - **Layer 3 (Tools, Plugins & Telemetry):** Always-on MCP (`second-brain`, `graphify`), host plugins (`~/.gemini/config/plugins/`), `scripts/mine-transcripts.py`, and `scripts/eval-sandbox.sh`.
-- **Layer 4 (Project Contract & Hard Hooks):** `<project>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, optional `--stack python|ts` hard-check starter, and managed Git `pre-commit` hygiene hook via `scripts/init-workspace.sh`.
+- **Layer 4 (Project Contract & Hard Hooks):** `<project>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, `.github/PULL_REQUEST_TEMPLATE.md`, optional `--stack python|ts` hard-check starter, and managed Git `pre-commit` hygiene hook via `scripts/init-workspace.sh`.
 
 ## 3. Runtime Standard: 100% `agy` + 2-Bot OpenBot
 
 - **Single CLI runtime:** `agy` only (`codex` retired; zero paid external API billing).
 - **2 Standard OpenBot Roles** (defined in [openbot/bots.json](../openbot/bots.json)):
-  1. `@poteto` (`claude-sonnet-5-5-high`, or `claude-opus-5-5-high` for heavy design): owns the continuous `/poteto-mode` engineering loop on a feature branch (`feat/<slice>`) from investigation to live runtime proof, then pushes the branch, opens a PR (`gh pr create`) with Verification Artifacts + Learning Summary, and watches CI (`gh run watch`) after `@interrogator PASS` (via repo-scoped PAT; never merges to protected `main`).
+  1. `@poteto` (`claude-sonnet-5-5-high`, or `claude-opus-5-5-high` for heavy design): owns the continuous `/poteto-mode` engineering loop on a feature branch (`feat/<slice>`, target `<= 400` net logic LoC) from investigation to live runtime proof, then pushes the branch, opens a PR via `.github/PULL_REQUEST_TEMPLATE.md`, and watches CI (`gh run watch`) after `@interrogator PASS` (via repo-scoped PAT; human completes [HUMAN_MERGE_GATE.md](HUMAN_MERGE_GATE.md) before merging to protected `main`).
   2. `@interrogator` (`gemini-4-neon-xhigh`): fresh-context cross-family adversarial reviewer running `/interrogate`, `/blast-radius`, `/correct`, `comment-sicko`, and `/unslop`, emitting `PASS` or `NEEDS_FIX` to `handoff/REVIEW.md`.
 
 ## 4. Host Guardrails & Non-Negotiable Invariants
