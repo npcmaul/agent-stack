@@ -32,3 +32,27 @@ In OpenBot + `agy`, we use **2 bots** solely to get true cross-family fresh-cont
 2. Ensure `bash scripts/install.sh` has been run so host and sandbox share identical `AGENTS.md`, skills, `comment-sicko`, and `pstack-models.md`.
 3. Before handing off a slice to `@interrogator`, `@poteto` runs `bash ~/Projects/github/npcmaul/agent-stack/scripts/verify-hygiene.sh <workspace-path>`.
 4. Keep OpenBot turn-taking sequential (`@poteto` -> `@interrogator`) to respect the 15 GiB RAM ceiling.
+
+## 4. Model 2 Seamless PR Delivery (Repo-Scoped PAT + Protected `main`)
+
+OpenBot Sandbox intentionally isolates `HOME` (`~/Work/openbot-sandbox/home`) so agents never inherit broad host GitHub credentials (`~/.config/gh` or `~/.ssh`).
+To let `@poteto` push feature branches, open PRs, and watch GitHub Actions CI without weakening `One-Way Door` safety:
+
+1. **Protect `main` on GitHub (`Settings -> Rules -> Rulesets`):**
+   - Target default branch (`main`).
+   - Enable **Require a pull request before merging**, **Require status checks to pass** (add all CI job names), **Restrict deletions**, and **Block force pushes**.
+2. **Create a 1-repo Fine-Grained PAT on GitHub (`Settings -> Developer settings -> Fine-grained tokens`):**
+   - **Repository access:** Only select repositories -> target project repo only (e.g., `npcmaul/jamovai`).
+   - **Permissions:** `Contents: Read and write`, `Pull requests: Read and write`, `Actions: Read-only`.
+   - **Explicitly keep OFF:** `Workflows` (prevents agents from weakening CI) and `Administration`.
+3. **Authenticate `gh` inside the sandbox `HOME` from your host terminal (never pass tokens through agent chat):**
+   ```bash
+   HOME=~/Work/openbot-sandbox/home XDG_CONFIG_HOME=~/Work/openbot-sandbox/home/.config \
+     gh auth login --hostname github.com --git-protocol https --with-token
+   HOME=~/Work/openbot-sandbox/home XDG_CONFIG_HOME=~/Work/openbot-sandbox/home/.config \
+     gh auth setup-git
+   HOME=~/Work/openbot-sandbox/home git config --global user.name "<your-name>"
+   HOME=~/Work/openbot-sandbox/home git config --global user.email "<your-email>"
+   ```
+4. **Never symlink host `~/.config/gh` or `~/.ssh` into `~/Work/openbot-sandbox/home`:** keep blast radius strictly confined to explicitly selected repositories.
+5. **Runtime loop:** `@poteto` creates `feat/<slice>` -> verifies locally -> `@interrogator` writes `PASS` in `handoff/REVIEW.md` -> `@poteto` runs `git push -u origin <branch>`, `gh pr create` (with Verification Artifacts + Learning Summary), and `gh run watch` -> human inspects PR diff and merges to `main`.

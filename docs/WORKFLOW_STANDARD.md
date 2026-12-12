@@ -17,7 +17,7 @@ Before opening a code repository or starting major feature work, qualify the pro
    - What is the measurable outcome metric (baseline -> target) and explicit **kill criterion**?
 2. **Trust Ladder, Door Type & Programmatic Verifiability:**
    - **Trust Ladder Rung:** declare the project's earned rung (`Rung 1` In-the-Loop -> `Rung 2` Local Verification + Feature Map -> `Rung 3` Hard CI + Anti-Bias Evals -> `Rung 4` Overnight + Daily Sampling). Never jump rungs before verification earns trust.
-   - **Door Type:** classify as `Two-Way Door` (cheaply reversible) or `One-Way Door` (irreversible/high-stakes: data drops, billing, auth, production deploys). **Hard rule:** `One-Way Door` changes always require explicit human approval and never auto-merge.
+   - **Door Type:** classify as `Two-Way Door` (cheaply reversible, including pushing a verified feature branch `feat/<slice>` and opening a PR after `@interrogator PASS`) or `One-Way Door` (irreversible/high-stakes: merging to protected `main`, pushing directly to `main`, editing CI workflows, data drops, billing, auth, production deploys). **Hard rule:** `One-Way Door` changes always require explicit human approval and never auto-merge.
    - **Programmatic Verifiability:** declare `High` (CLI/tests/live app/formal proof) vs `Low` (human judgment required).
 3. **Alexandr Wang 4-Step Framework & Health Scorecard (Gates A-H):**
    - **Wang 4-Step:** Memo (1 real user) -> Fast PoC -> Harden (`launch-blocking` vs `good-enough`) -> Make It Memorable.
@@ -46,7 +46,7 @@ Once inside a repository, all engineering execution follows unmodified [`backnot
 
 - **Single CLI runtime:** `agy` only (`codex` retired; zero paid external API billing).
 - **2 Standard OpenBot Roles** (defined in [openbot/bots.json](../openbot/bots.json)):
-  1. `@poteto` (`claude-sonnet-5-5-high`, or `claude-opus-5-5-high` for heavy design): owns the continuous `/poteto-mode` engineering loop from investigation to live runtime proof.
+  1. `@poteto` (`claude-sonnet-5-5-high`, or `claude-opus-5-5-high` for heavy design): owns the continuous `/poteto-mode` engineering loop on a feature branch (`feat/<slice>`) from investigation to live runtime proof, then pushes the branch, opens a PR (`gh pr create`) with Verification Artifacts + Learning Summary, and watches CI (`gh run watch`) after `@interrogator PASS` (via repo-scoped PAT; never merges to protected `main`).
   2. `@interrogator` (`gemini-4-neon-xhigh`): fresh-context cross-family adversarial reviewer running `/interrogate`, `/blast-radius`, `/correct`, `comment-sicko`, and `/unslop`, emitting `PASS` or `NEEDS_FIX` to `handoff/REVIEW.md`.
 
 ## 4. Host Guardrails & Non-Negotiable Invariants

@@ -32,6 +32,6 @@ Full permanent preferences and GitHub documentation standards live in `~/Project
 ## 4. Host, Security & Approval Gates (Omarchy Linux)
 
 - Host is Arch-based Omarchy Linux (`15 GiB` RAM, RTX 2050 `4 GB` VRAM), solo, strict zero-billing first; enforce sequential turn-taking for heavy builds/tests.
-- **Approval Gate:** present a concrete masterplan and wait for explicit approval before editing global skills/rules/dotfiles, committing, or pushing.
+- **Approval Gate:** present a concrete masterplan and wait for explicit approval before editing global skills/rules/dotfiles, pushing directly to `main`, or merging PRs; feature-branch push + PR after `@interrogator PASS` is allowed on protected-`main` repos configured with a repo-scoped PAT.
 - **Hard Restrictions:** never read, print, or commit `.env` secrets, private keys, credentials, or session DBs; never run `git reset --hard`, `git clean -f`, force-push, or history rewrites without approval.
 - Never modify `/usr/share/omarchy`, `/etc/mise`, `/etc/systemd`, `/boot`, kernel, GPU drivers, display manager, or desktop environment without approval; never run bare `pacman -Sy` (without `-u`) or `pacman -Rdd`.

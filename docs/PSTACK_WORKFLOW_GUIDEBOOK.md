@@ -275,11 +275,14 @@ Ringkasan operasional yang wajib diingat setiap sesi:
    bash ~/Projects/github/npcmaul/agent-stack/scripts/init-workspace.sh ~/Work/openbot-sandbox/workspaces/<project>
    ```
 3. **Eksekusi di `@poteto` (`claude-sonnet-5-5-high` atau `claude-opus-5-5-high`):**
-   - Terima `handoff/BRIEF.md` -> jalankan `/poteto-mode` -> bukti runtime nyata -> `/no-comments` -> jalankan `scripts/verify-hygiene.sh`.
+   - Terima `handoff/BRIEF.md` -> buat branch fitur (`feat/<slice>`) -> jalankan `/poteto-mode` -> bukti runtime nyata -> `/no-comments` -> jalankan `scripts/verify-hygiene.sh`.
 4. **Handoff ke `@interrogator` (`gemini-4-neon-xhigh`):**
    - `@poteto` selesai dulu (turn-taking ketat agar RAM tetap aman di bawah 15 GiB).
    - `@interrogator` mengaudit diff + bukti runtime di context bersih, menulis `PASS` atau `NEEDS_FIX` ke `handoff/REVIEW.md`.
-5. **Circuit Breaker (`MAX_RETRIES=3`):**
+5. **Pengiriman PR Seamless (Model 2 - Repo-Scoped PAT + Protected `main`):**
+   - Setelah `handoff/REVIEW.md` berstatus `PASS`, `@poteto` melakukan `git push -u origin <branch>`, membuka PR (`gh pr create`) lengkap dengan Verification Artifacts + **Learning Summary** 3-5 poin, dan memantau CI (`gh run watch`).
+   - Manusia mereview PR diff + Learning Summary di GitHub lalu melakukan **Merge** ke `main` (gerbang `One-Way Door`). Lihat [docs/OPENBOT_SETUP.md](OPENBOT_SETUP.md) untuk setup PAT 1-repo tanpa akses `Workflows`.
+6. **Circuit Breaker (`MAX_RETRIES=3`):**
    - Jika gate atau test yang sama gagal 3 kali berturut-turut, hentikan loop dan eskalasi raw error ke manusia.
 
 ### Batas GUI vs CLI di OpenBot
