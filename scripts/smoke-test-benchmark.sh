@@ -37,14 +37,14 @@ check() {
   fi
 }
 
-echo "=== agent-stack v2.2.1 Smoke Test & Benchmark ==="
+echo "=== agent-stack v2.3.0 Smoke Test & Benchmark ==="
 
 # 1. Upstream Integrity & CI (20 pts: 5 x 4)
 check 4 "Upstream backnotprop/pstack has 60 skills" test "$(ls -1 "$REPO_ROOT/pstack/skills" | wc -l)" -eq 60
 check 4 "New upstream skills present (correct, statechart, create-formal-verification-skill, poteto-help)" bash -c "test -f '$REPO_ROOT/pstack/skills/correct/SKILL.md' && test -f '$REPO_ROOT/pstack/skills/statechart/SKILL.md' && test -f '$REPO_ROOT/pstack/skills/create-formal-verification-skill/SKILL.md' && test -f '$REPO_ROOT/pstack/skills/poteto-help/SKILL.md'"
 check 4 "Official Antigravity adapter & comment-sicko exist" bash -c "test -f '$REPO_ROOT/pstack/docs/harness/antigravity.md' && test -f '$REPO_ROOT/pstack/agents/comment-sicko.md'"
 check 4 "GitHub Actions CI workflow exists (.github/workflows/ci.yml)" test -f "$REPO_ROOT/.github/workflows/ci.yml"
-check 4 "Personal custom-skills/ layer exists with README" test -f "$REPO_ROOT/custom-skills/README.md"
+check 4 "Personal custom-skills/ layer exists with README and slice-grill skill" bash -c "test -f '$REPO_ROOT/custom-skills/README.md' && test -f '$REPO_ROOT/custom-skills/slice-grill/SKILL.md'"
 
 # 2. Host & Sandbox Symmetry (24 pts: 6 x 4)
 CUSTOM_COUNT="$(find "$REPO_ROOT/custom-skills" -mindepth 2 -maxdepth 2 -name SKILL.md 2>/dev/null | wc -l)"
@@ -87,7 +87,7 @@ git -C "$TMP_PY" init -q
 git -C "$TMP_PY" config user.email "test@local.invalid"
 git -C "$TMP_PY" config user.name "Test"
 
-check 4 "init-workspace.sh --stack python scaffolds templates, valid pyproject.toml, pre-commit & pre-push hooks" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_PY' --stack python && test -f '$TMP_PY/AGENTS.md' && test -f '$TMP_PY/handoff/BRIEF.md' && test -f '$TMP_PY/handoff/GARDENING_QUEUE.md' && test -f '$TMP_PY/.github/PULL_REQUEST_TEMPLATE.md' && grep -q 'DX Foundations' '$TMP_PY/docs/FEATURE_MAP.md' && grep -q 'Gotchas' '$TMP_PY/docs/FEATURE_MAP.md' && python3 -c \"import tomllib; tomllib.load(open('$TMP_PY/pyproject.toml', 'rb'))\" && test -x '$TMP_PY/.git/hooks/pre-commit' && test -x '$TMP_PY/.git/hooks/pre-push'"
+check 4 "init-workspace.sh --stack python scaffolds templates, ROADMAP.md, valid pyproject.toml, pre-commit & pre-push hooks" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_PY' --stack python && test -f '$TMP_PY/AGENTS.md' && test -f '$TMP_PY/handoff/BRIEF.md' && test -f '$TMP_PY/handoff/GARDENING_QUEUE.md' && test -f '$TMP_PY/docs/ROADMAP.md' && test -f '$TMP_PY/.github/PULL_REQUEST_TEMPLATE.md' && grep -q 'DX Foundations' '$TMP_PY/docs/FEATURE_MAP.md' && grep -q 'Gotchas' '$TMP_PY/docs/FEATURE_MAP.md' && python3 -c \"import tomllib; tomllib.load(open('$TMP_PY/pyproject.toml', 'rb'))\" && test -x '$TMP_PY/.git/hooks/pre-commit' && test -x '$TMP_PY/.git/hooks/pre-push'"
 check 4 "init-workspace.sh --stack ts scaffolds eslint.boundaries.mjs and rejects invalid stack" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_TS' --stack ts && test -f '$TMP_TS/eslint.boundaries.mjs' && ! bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_TS' --stack bogus"
 check 4 "Clean commit passes pre-commit hook and verify-hygiene.sh --help & --json emit valid PASS JSON" bash -c "git -C '$TMP_PY' add . && git -C '$TMP_PY' commit -q -m init && bash '$REPO_ROOT/scripts/verify-hygiene.sh' --help | grep -q -- '--base' && bash '$REPO_ROOT/scripts/verify-hygiene.sh' --json '$TMP_PY' | jq -e '.verdict == \"PASS\" and (.checks | length) == 5'"
 

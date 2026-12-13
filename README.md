@@ -49,7 +49,7 @@ Full architectural decomposition and control flow live in [ARCHITECTURE.md](ARCH
 | **Layer 1: Global Rules** | [config/GLOBAL_AGENTS.md](config/GLOBAL_AGENTS.md) | `~/.gemini/AGENTS.md` and `~/Work/openbot-sandbox/home/.gemini/AGENTS.md` | Static append-only global prefix (`<= 60` lines), permanent taste, host guardrails, and `agy` adapter pointer |
 | **Layer 2: Skills, Agents & Models** | `pstack/skills/` (`60`), `custom-skills/`, `pstack/agents/comment-sicko.md`, [config/pstack-models.md](config/pstack-models.md) | `~/.agents/skills/`, `~/.gemini/config/agents/`, `~/.agents/pstack-models.md` (Host + Sandbox + per-agent OpenBot dirs) | Unmodified `backnotprop/pstack` + personal skills ("own set of knives"), global `comment-sicko`, valid Antigravity `invoke_subagent` tiers |
 | **Layer 3: Tools, Plugins & Telemetry** | `agy` MCP servers, `~/.gemini/config/plugins/`, [scripts/mine-transcripts.py](scripts/mine-transcripts.py), [scripts/eval-sandbox.sh](scripts/eval-sandbox.sh) | Host & Sandbox | Always-on MCP (`second-brain`, `graphify`), secret-redacted transcript mining, and anti-bias skill evaluation sandboxes |
-| **Layer 4: Project Contract & Hooks** | [openbot/WORKSPACE_AGENTS_TEMPLATE.md](openbot/WORKSPACE_AGENTS_TEMPLATE.md), [openbot/BRIEF_TEMPLATE.md](openbot/BRIEF_TEMPLATE.md), [openbot/FEATURE_MAP_TEMPLATE.md](openbot/FEATURE_MAP_TEMPLATE.md), [openbot/GARDENING_QUEUE_TEMPLATE.md](openbot/GARDENING_QUEUE_TEMPLATE.md), [openbot/PULL_REQUEST_TEMPLATE.md](openbot/PULL_REQUEST_TEMPLATE.md) | `<workspace>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.git/hooks/pre-commit` | Trust Ladder + One-Way Door boundaries, Feature Map day-1, Pattern Buffer Queue, Human Merge Gate PR template, and Git `pre-commit` hygiene hook |
+| **Layer 4: Project Contract & Hooks** | [openbot/WORKSPACE_AGENTS_TEMPLATE.md](openbot/WORKSPACE_AGENTS_TEMPLATE.md), [openbot/BRIEF_TEMPLATE.md](openbot/BRIEF_TEMPLATE.md), [openbot/ROADMAP_TEMPLATE.md](openbot/ROADMAP_TEMPLATE.md), [openbot/FEATURE_MAP_TEMPLATE.md](openbot/FEATURE_MAP_TEMPLATE.md), [openbot/GARDENING_QUEUE_TEMPLATE.md](openbot/GARDENING_QUEUE_TEMPLATE.md), [openbot/PULL_REQUEST_TEMPLATE.md](openbot/PULL_REQUEST_TEMPLATE.md) | `<workspace>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/ROADMAP.md`, `docs/FEATURE_MAP.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.git/hooks/pre-commit`, `.git/hooks/pre-push` | Wang 4-Step + Prototyping, interruptible Slice Roadmap, Feature Map day-1, Pattern Buffer Queue, and managed Git `pre-commit`/`pre-push` hygiene hooks |
 
 <img src="docs/assets/five-layer-architecture.svg" alt="Five-layer architecture: each layer with its source of truth, sync target and responsibility" width="100%">
 
@@ -60,23 +60,26 @@ Full architectural decomposition and control flow live in [ARCHITECTURE.md](ARCH
 ## 3. End-to-End Execution Workflow
 
 ```text
-[Layer 1: Strategic Layer (second-brain)]
-  One-Line Sanity Check -> Trust Ladder & Door Type -> Wang 4-Step -> Scorecard Gates A-H
+[Layer 1: Strategic & Discovery Layer (Alexandr Wang 4-Step + Integrated Prototyping)]
+  One-Line Sanity Check -> /slice-grill (/reframe + /sharpen polished Design Tree, real-world defaults)
+  -> Throwaway playbooks/prototype.md (for novel 0->1 forks) -> docs/ROADMAP.md (multi-phase-plan.md) -> Walking Skeleton
                                |
-                               v  handoff/BRIEF.md + docs/FEATURE_MAP.md (scripts/init-workspace.sh)
-[Layer 2: Execution Layer (In-Repo, Unmodified backnotprop/pstack + Hard Constraints)]
-  @poteto (Claude Sonnet/Opus 5.5 High, continuous /poteto-mode context)
-    -> /how, /why, /blast-radius, /architect
-    -> /tdd, /correct, /statechart, /create-verification-skill (live proof via FEATURE_MAP.md)
-    -> /no-comments (comment-sicko) + Git pre-commit / scripts/verify-hygiene.sh
+                               v  handoff/BRIEF.md + docs/ROADMAP.md + docs/FEATURE_MAP.md (scripts/init-workspace.sh)
+[Layer 2: Seamless OpenBot 2-Touchpoint Execution Loop (Unmodified pstack + /slice-grill)]
+  Touchpoint 1: Pre-Slice /slice-grill (1 frontier round, real-world defaults -> reply "yes", override, or interrupt ROADMAP)
                                |
-                               v  @mention (atomic diff + fresh runtime evidence)
+                               v
+  @poteto (Claude Sonnet/Opus 5.5 High, continuous /poteto-mode context, feat/<slice> <= 400 LoC)
+    -> /how, /why, /blast-radius, /architect -> /tdd, /correct, /statechart, live proof
+    -> /no-comments (comment-sicko) + scripts/verify-hygiene.sh --base origin/main
+                               |
+                               v  @mention (atomic diff + HEAD SHA + Verification Artifacts)
   @interrogator (Gemini 4 Neon XHigh, fresh context cross-family audit)
     -> /interrogate, /blast-radius, /correct, comment-sicko, /unslop
-    -> handoff/REVIEW.md (PASS | NEEDS_FIX) + handoff/GARDENING_QUEUE.md
+    -> handoff/REVIEW.md (PASS | NEEDS_FIX + Top Finding Fixed) + updates ROADMAP.md & FEATURE_MAP.md on PASS
                                |
-                               v  Periodic evolution loop
-  scripts/mine-transcripts.py -> custom-skills/ or lint rule -> scripts/eval-sandbox.sh
+                               v
+  Touchpoint 2: 1-Screen Evidence Report in OpenBot -> 1-Click Push Approval -> Auto Next-Slice /slice-grill
 ```
 
 <img src="docs/assets/end-to-end-workflow.svg" alt="End-to-end workflow: strategic layer in second-brain (sanity check, Wang 4-step, scorecard gates A-H) hands BRIEF.md to @poteto executing unmodified pstack, gated by verify-hygiene.sh, reviewed cross-family by @interrogator into REVIEW.md PASS or NEEDS_FIX" width="100%">
@@ -99,26 +102,28 @@ agent-stack/
 ├── .github/workflows/ci.yml          # Automated CI: syntax, hygiene, portable smoke benchmark, privacy
 ├── AGENTS.md                         # Repository-local agent instructions
 ├── ARCHITECTURE.md                   # Five-layer architecture, component contracts, and control flow
-├── CHANGELOG.md                      # Version history (v1.0.0 -> v2.2.1)
+├── CHANGELOG.md                      # Version history (v1.0.0 -> v2.3.0)
 ├── README.md                         # System overview, workflow, validation, quickstart
 ├── config/
 │   ├── GLOBAL_AGENTS.md              # Single-track global rules (Host + Sandbox, <= 60 lines)
 │   └── pstack-models.md              # Antigravity invoke_subagent tier config
 ├── custom-skills/                    # Personal skills ("your own set of knives", synced by install.sh)
-│   └── README.md                     # Authoring, collision protection, and anti-bias eval guide
+│   ├── README.md                     # Authoring, collision protection, and anti-bias eval guide
+│   └── slice-grill/SKILL.md          # Pre-polished /reframe + /sharpen + Design-Tree /slice-grill skill
 ├── docs/
 │   ├── assets/                       # Visual Explainer SVG figures (architecture, workflow, scoreboard)
-│   ├── HUMAN_MERGE_GATE.md           # Size-bounded active PR review & anti-atrophy merge protocol (Model 2)
+│   ├── HUMAN_MERGE_GATE.md           # Solo Evidence Gate & Seamless OpenBot 2-Touchpoint protocol
 │   ├── OPENBOT_SETUP.md              # OpenBot sandbox layout, 2-bot GUI/CLI boundary, and repo-scoped PAT setup
 │   ├── PERSONAL_PREFERENCES.md       # Curated permanent taste and GitHub doc standards
 │   ├── PSTACK_WORKFLOW_GUIDEBOOK.md  # Complete pstack + Lauren Tan V1-V5 guidebook and 18 QnAs
 │   └── WORKFLOW_STANDARD.md          # Strategic + Execution two-layer operating standard
 ├── openbot/
-│   ├── BRIEF_TEMPLATE.md             # Strategic Brief with Trust Ladder, Door Type & Scorecard
+│   ├── BRIEF_TEMPLATE.md             # Compact Strategic Brief with Wang 4-Step + Integrated Prototyping
 │   ├── FEATURE_MAP_TEMPLATE.md       # Day-1 Feature Map template for live verification skills
 │   ├── GARDENING_QUEUE_TEMPLATE.md   # Pattern Buffer Queue for systemic lint/CI promotion
-│   ├── PULL_REQUEST_TEMPLATE.md      # Executable Human Merge Gate & Active Mastery PR template
-│   ├── WORKSPACE_AGENTS_TEMPLATE.md  # Project-level AGENTS.md template (Hard > Soft, Atomic PRs)
+│   ├── PULL_REQUEST_TEMPLATE.md      # Optional PR template for branch pushes
+│   ├── ROADMAP_TEMPLATE.md           # Interruptible <= 60-line Slice Roadmap template (multi-phase-plan)
+│   ├── WORKSPACE_AGENTS_TEMPLATE.md  # Project-level AGENTS.md template (Seamless 2-Touchpoint, Atomic Slices)
 │   ├── bots.json                     # Canonical 2-bot OpenBot roster definition
 │   ├── openbot-sandbox               # Portable systemd-run memory-capped OpenBot launcher
 │   ├── prompts/
@@ -133,11 +138,11 @@ agent-stack/
 │   └── skills/                       # 60 upstream skills and 24 engineering principles
 └── scripts/
     ├── install.sh                    # Symmetrical Host + Sandbox + per-agent OpenBot sync
-    ├── init-workspace.sh             # Scaffolds AGENTS/BRIEF/FEATURE_MAP/GARDENING + pre-commit hook
+    ├── init-workspace.sh             # Scaffolds AGENTS/BRIEF/ROADMAP/FEATURE_MAP/GARDENING + pre-commit/pre-push hooks
     ├── verify-hygiene.sh             # Deterministic anti-cheat and secret hygiene gate
     ├── mine-transcripts.py           # Secret-redacted Antigravity transcript.jsonl failure miner
     ├── eval-sandbox.sh               # Anti-bias neutrally named /tmp/work-task-* eval launcher
-    └── smoke-test-benchmark.sh       # Automated 24-check / 100-point verification suite
+    └── smoke-test-benchmark.sh       # Automated 25-check / 100-point verification suite
 ```
 
 ---

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0 - 2026-12-13
+
+- Added personal custom skill `custom-skills/slice-grill/SKILL.md` (`/slice-grill`), combining a silent `/reframe` + `/sharpen` pre-polish pass with `grilling`'s Design-Tree frontier format so every option meets a high real-world quality floor and replying `yes` selects proven real-world best references immediately.
+- Integrated throwaway greenfield prototyping (`playbooks/prototype.md` + `principle-exhaust-the-design-space`) and interruptible slice roadmapping (`openbot/ROADMAP_TEMPLATE.md` via `playbooks/multi-phase-plan.md`, scaffolded automatically by `scripts/init-workspace.sh`) directly inside Alexandr Wang's 4-Step framework in `openbot/BRIEF_TEMPLATE.md` and `docs/WORKFLOW_STANDARD.md`.
+- Shifted Solo Evidence delivery from the heavy external 15-minute GitHub PR merge ceremony to a **Seamless OpenBot 2-Touchpoint Loop** (`Pre-Slice /slice-grill` -> `@poteto` build + hygiene gate -> `@interrogator PASS` directly updating `docs/ROADMAP.md` & `docs/FEATURE_MAP.md` -> `1-Screen Evidence Report + 1-Click OpenBot Push` -> `Auto Next-Slice /slice-grill`) across `openbot/prompts/poteto.md` (valid YAML, `<= 2000` chars), `openbot/prompts/interrogator.md` (`<= 2000` chars), `openbot/WORKSPACE_AGENTS_TEMPLATE.md`, `docs/HUMAN_MERGE_GATE.md`, and `docs/OPENBOT_SETUP.md`.
+- Updated `scripts/smoke-test-benchmark.sh` (`25` checks / `100` pts) to verify `custom-skills/slice-grill/SKILL.md` and `docs/ROADMAP.md` scaffolding end-to-end.
+
 ## 2.2.1 - 2026-12-08
 
 - Embedded Lauren Tan's strict conversational discipline (`principle-attack-the-premise`, `principle-subtract-before-you-add`, Inverse Pyramid anti-meta-work, codebase vs `second-brain` memory boundary) into `config/GLOBAL_AGENTS.md` (`37` lines, `<= 60` budget) and `docs/PERSONAL_PREFERENCES.md`.

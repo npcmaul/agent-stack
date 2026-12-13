@@ -7,10 +7,11 @@ Usage: bash scripts/init-workspace.sh <workspace-path> [OPTIONS]
 
 Scaffolds a project workspace with agent-stack Layer 4 contracts and hard hooks:
   - AGENTS.md (project contract)
-  - handoff/BRIEF.md (Strategic Brief with Trust Ladder & Door Type)
+  - handoff/BRIEF.md (Strategic Brief with Wang 4-Step + Prototyping)
   - handoff/GARDENING_QUEUE.md (Pattern Buffer Queue: OPEN -> LINT_BLOCKED -> WEEDED)
+  - docs/ROADMAP.md (Interruptible Slice Roadmap <= 60 lines)
   - docs/FEATURE_MAP.md (Materialized technical memory, DX Foundations & Gotchas)
-  - .github/PULL_REQUEST_TEMPLATE.md (Human Merge Gate & Active Mastery PR template)
+  - .github/PULL_REQUEST_TEMPLATE.md (Optional PR template for branch pushes)
   - Optional day-1 stack hard-constraint starter (--stack python|ts)
   - Managed Git pre-commit and pre-push hygiene hooks (if workspace is a Git repository)
 
@@ -94,6 +95,7 @@ copy_if_missing() {
 copy_if_missing "$REPO_ROOT/openbot/WORKSPACE_AGENTS_TEMPLATE.md" "$TARGET_DIR/AGENTS.md"
 copy_if_missing "$REPO_ROOT/openbot/BRIEF_TEMPLATE.md" "$TARGET_DIR/handoff/BRIEF.md"
 copy_if_missing "$REPO_ROOT/openbot/GARDENING_QUEUE_TEMPLATE.md" "$TARGET_DIR/handoff/GARDENING_QUEUE.md"
+copy_if_missing "$REPO_ROOT/openbot/ROADMAP_TEMPLATE.md" "$TARGET_DIR/docs/ROADMAP.md"
 copy_if_missing "$REPO_ROOT/openbot/FEATURE_MAP_TEMPLATE.md" "$TARGET_DIR/docs/FEATURE_MAP.md"
 copy_if_missing "$REPO_ROOT/openbot/PULL_REQUEST_TEMPLATE.md" "$TARGET_DIR/.github/PULL_REQUEST_TEMPLATE.md"
 

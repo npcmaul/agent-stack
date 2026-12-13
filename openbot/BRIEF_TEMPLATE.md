@@ -1,42 +1,46 @@
 # Strategic Brief (`handoff/BRIEF.md`)
 
-Complete this brief in `second-brain` before `@poteto` starts non-trivial project or feature work.
+Keep this active brief compact (`<= 55` lines); archive finished milestone memos under `docs/archive/` to prevent read-tax bloat.
 Small local bug fixes (`< 30` min) may skip this brief and start directly in `/poteto-mode`.
 
 ## 1. One-Line Sanity Check
 
 - **What we are building (1 sentence):**
-- **Decision or workflow that changes if it succeeds:**
+- **Real-world best reference (default baseline):**
 - **Measurable outcome metric (baseline -> target):**
 - **Explicit kill criterion:**
 
-## 2. Trust Ladder, Door Type & Verifiability Boundary
+## 2. Trust Ladder, Execution Mode & Verifiability
 
-- **Trust Ladder Rung:** `Rung 1 (In-the-Loop)` | `Rung 2 (Local Verification + Feature Map)` | `Rung 3 (Hard CI + Anti-Bias Evals)` | `Rung 4 (Overnight + Daily Sampling)`
-- **Door Type:** `Two-Way Door (Reversible)` | `One-Way Door (Irreversible / High-Stakes -> Mandatory Human Gate, No Auto-Merge)`
-- **Programmatic Verifiability:** `High (CLI / Tests / Live App / Formal Proof)` | `Low (Requires Human Domain Judgment)`
+- **Trust Ladder Rung:** `Rung 1 (In-the-Loop)` | `Rung 2 (Local Verification + Feature Map)` | `Rung 3 (Hard CI + Shared Contract Tests)`
+- **Execution Mode:** `Solo Evidence Mode (Seamless OpenBot 2-Touchpoint: /slice-grill + 1-Click Push)` | `Team / Paid Production Mode (Strict PR Gate)`
+- **Programmatic Verifiability:** `High (CLI / Tests / Live App / Formal Proof)` | `Low (Requires Human Judgment)`
 
-## 3. Alexandr Wang 4-Step Stage
+## 3. Alexandr Wang 4-Step (With Integrated Prototyping & Roadmap)
 
-- **Current Stage:** `Memo` | `Fast PoC` | `Harden` | `Make It Memorable`
+- **Current Stage:**
+  1. `Memo & Sharpened Grill` - 1 real user + `/slice-grill` (`/reframe` + `/sharpen` Design Tree with real-world defaults)
+  2. `Fast PoC (Throwaway Prototype -> Roadmap -> Walking Skeleton)` - for novel `0 -> 1` UX/behavior forks with no precedent, run `playbooks/prototype.md` (`exhaust-the-design-space`, 2-3 throwaway variants in a scratch dir -> pick direction -> discard scratch); lock interruptible slices in `docs/ROADMAP.md` (`playbooks/multi-phase-plan.md`); build 1 thin end-to-end Walking Skeleton
+  3. `Harden` - slice-by-slice execution (`<= 400` net logic LoC), shared contract tests, `GARDENING_QUEUE.md` enforcement
+  4. `Make It Memorable` - UX feel, speed, zero-friction delight
 - **Named Real User:**
-- **Launch-Blocking vs Good-Enough Thresholds:**
+- **Prototype Fork Settled (if `0 -> 1`):** `N/A (proven reference)` | `<chosen variant + scratch discarded>`
 
 ## 4. AI Project Health Scorecard (Gates A-H)
 
 Any `RED` gate forces overall `RED`.
-PoC minimum: Gates A, B, C + Block 1 `GREEN`.
+PoC / Solo Evidence minimum: Gates A, B, C `GREEN`.
 
 - **Gate A (Impact & Adoption):** `GREEN` | `YELLOW` | `RED`
 - **Gate B (Data & Governance):** `GREEN` | `YELLOW` | `RED`
 - **Gate C (QA / Evals):** `GREEN` | `YELLOW` | `RED`
-- **Gates D-H (Production only - Safety, Day-2 Ops, Buy vs Build, Unit Economics, Vendor Volatility):** `N/A (PoC)` | `GREEN`
+- **Gates D-H (Production / Team only):** `N/A (Solo Evidence)` | `GREEN`
 
-## 5. Day-1 Greenfield Hard Constraints & Acceptance Criteria
+## 5. Slice Acceptance Checklist (Seamless OpenBot Loop)
 
-- [ ] `docs/FEATURE_MAP.md` populated for live verification (stop being a meat proxy)
-- [ ] Hard enforcement active (strict types, linter, Git `pre-commit` hygiene hook, CI red on violations)
-- [ ] Atomic PR scope settled (one clean unit of change, trivially revertible)
-- [ ] Real runtime command proving behavior works (`principle-prove-it-works`)
-- [ ] Hygiene gate passes (`scripts/verify-hygiene.sh`)
-- [ ] Cross-family `@interrogator` verdict (`PASS` in `handoff/REVIEW.md`)
+- [ ] Pre-Slice `/slice-grill` confirmed (`yes`, overrides, or roadmap interrupt) before coding
+- [ ] Atomic slice scope (`<= 400` net logic LoC; split `.a`/`.b` if larger)
+- [ ] Live artifact proof executed (`principle-prove-it-works`) + `docs/FEATURE_MAP.md` kept concise/indexed
+- [ ] Hygiene gate passes (`scripts/verify-hygiene.sh --base origin/main`)
+- [ ] Cross-family `@interrogator` verdict `PASS` in `handoff/REVIEW.md` + status updated in `docs/ROADMAP.md`
+- [ ] 1-Screen Evidence Report shown in OpenBot -> 1-Click Push approved -> auto next-slice `/slice-grill`

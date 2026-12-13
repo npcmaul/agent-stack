@@ -1,6 +1,6 @@
 # System Architecture and Control Flow
 
-This document defines the architectural layers, component contracts, and runtime control flow of `agent-stack` v2.2.1.
+This document defines the architectural layers, component contracts, and runtime control flow of `agent-stack` v2.3.0.
 Every unit listed below maps directly to executable scripts, CI workflows, or configuration files in this repository.
 
 ---
@@ -24,7 +24,7 @@ Every unit listed below maps directly to executable scripts, CI workflows, or co
 | **L1** | **Global Rules** | [config/GLOBAL_AGENTS.md](config/GLOBAL_AGENTS.md) | `~/.gemini/AGENTS.md`, `~/Work/openbot-sandbox/home/.gemini/AGENTS.md` | Identical symlink in Host and Sandbox; replaces legacy Nix store symlinks |
 | **L2** | **Skills, Subagents & Model Tiers** | `pstack/skills/*`, `custom-skills/*`, `pstack/agents/comment-sicko.md`, [config/pstack-models.md](config/pstack-models.md) | `~/.agents/skills/`, `~/.gemini/config/agents/`, `~/.agents/pstack-models.md`, `OpenBot/Agents/agent-*/.agents/skills/` | `60` unmodified `pstack` skills + custom skills (`0` name collisions); `0` overlapping legacy Nix skills; `0` duplicate `omarchy*` symlinks; Antigravity-only tiers |
 | **L3** | **Tools, Plugins & Telemetry Mining** | External `agy` MCP config, `~/.gemini/config/plugins/`, [scripts/mine-transcripts.py](scripts/mine-transcripts.py), [scripts/eval-sandbox.sh](scripts/eval-sandbox.sh) | Host & Sandbox `agy` sessions + `/tmp/work-task-*` | Secret-redacted transcript mining feeds `/reflect` & `/correct`; anti-bias neutral eval sandboxes prevent eval-awareness |
-| **L4** | **Project Contract & Hard Hooks** | [openbot/WORKSPACE_AGENTS_TEMPLATE.md](openbot/WORKSPACE_AGENTS_TEMPLATE.md), [openbot/BRIEF_TEMPLATE.md](openbot/BRIEF_TEMPLATE.md), [openbot/FEATURE_MAP_TEMPLATE.md](openbot/FEATURE_MAP_TEMPLATE.md), [openbot/GARDENING_QUEUE_TEMPLATE.md](openbot/GARDENING_QUEUE_TEMPLATE.md), [openbot/PULL_REQUEST_TEMPLATE.md](openbot/PULL_REQUEST_TEMPLATE.md), [docs/HUMAN_MERGE_GATE.md](docs/HUMAN_MERGE_GATE.md), [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.git/hooks/pre-commit` | Trust Ladder + Door Type explicit; Feature Map ready day 1; Human Merge Gate PR template and deterministic Git `pre-commit` hygiene hook installed automatically |
+| **L4** | **Project Contract & Hard Hooks** | [openbot/WORKSPACE_AGENTS_TEMPLATE.md](openbot/WORKSPACE_AGENTS_TEMPLATE.md), [openbot/BRIEF_TEMPLATE.md](openbot/BRIEF_TEMPLATE.md), [openbot/ROADMAP_TEMPLATE.md](openbot/ROADMAP_TEMPLATE.md), [openbot/FEATURE_MAP_TEMPLATE.md](openbot/FEATURE_MAP_TEMPLATE.md), [openbot/GARDENING_QUEUE_TEMPLATE.md](openbot/GARDENING_QUEUE_TEMPLATE.md), [openbot/PULL_REQUEST_TEMPLATE.md](openbot/PULL_REQUEST_TEMPLATE.md), [docs/HUMAN_MERGE_GATE.md](docs/HUMAN_MERGE_GATE.md), [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/ROADMAP.md`, `docs/FEATURE_MAP.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.git/hooks/pre-commit`, `.git/hooks/pre-push` | Wang 4-Step + Prototyping, interruptible `ROADMAP.md`, Feature Map day-1, Solo Evidence 2-Touchpoint loop, and managed Git `pre-commit` + `pre-push` hygiene hooks |
 
 ---
 
@@ -33,7 +33,7 @@ Every unit listed below maps directly to executable scripts, CI workflows, or co
 | Component | Path | Inputs | Outputs / Side Effects | Failure Mode |
 |---|---|---|---|---|
 | **Symmetrical Installer** | [scripts/install.sh](scripts/install.sh) | `config/`, `pstack/`, `custom-skills/` (`--help`, `--dry-run`) | Symlinks `GLOBAL_AGENTS.md`, `60` pstack + custom skills, `comment-sicko.md`; writes `skills.json` and `pstack-models.md`; cleans legacy overlaps | Non-zero exit (`set -euo pipefail`) or custom/upstream name collision |
-| **Workspace Scaffolder** | [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace-path> [--stack python\|ts]` (`--help`, `--dry-run`) | Creates `AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/FEATURE_MAP.md`, `.github/PULL_REQUEST_TEMPLATE.md`, optional stack starter, and managed Git `pre-commit` hygiene hook | Exit `1` if path argument is omitted or stack is unsupported |
+| **Workspace Scaffolder** | [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace-path> [--stack python\|ts]` (`--help`, `--dry-run`) | Creates `AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/ROADMAP.md`, `docs/FEATURE_MAP.md`, `.github/PULL_REQUEST_TEMPLATE.md`, optional stack starter, and managed Git `pre-commit` + `pre-push` hygiene hooks | Exit `1` if path argument is omitted or stack is unsupported |
 | **Hygiene Gate** | [scripts/verify-hygiene.sh](scripts/verify-hygiene.sh) | `<git-repo-path>` (`--help`, `--json`) | Runs 5 checks: `git diff --check` (excluding `pstack/`), sensitive filenames, code anti-cheat markers, actionable lint/type suppression blocking, and raw secret patterns | Exit `2` on any violation; exit `0` on `PASS` |
 | **Transcript Miner** | [scripts/mine-transcripts.py](scripts/mine-transcripts.py) | `--dir <brain-dir>` (read-only) | Secret-redacted Markdown or JSON summary of recurring failures, non-zero exits, sandbox blocks, and user corrections | Exit `1` if target directory does not exist |
 | **Anti-Bias Eval Sandbox** | [scripts/eval-sandbox.sh](scripts/eval-sandbox.sh) | Optional `<fixture-dir>` | Creates `/tmp/work-task-XXXXXX` Git repo with neutral naming (no `eval`/`test`/`grade` words) to prevent agent eval-awareness | Exit `1` if fixture directory is missing |
@@ -51,10 +51,10 @@ Every unit listed below maps directly to executable scripts, CI workflows, or co
 - **OpenBot Desktop GUI owns:** Bot creation, deletion, model slug selection, and system prompt binding inside `openbot.db` (event-sourced SQLite).
 - **CLI (`scripts/install.sh`) owns:** Filesystem synchronization of `GLOBAL_AGENTS.md`, `skills.json`, `comment-sicko.md`, `pstack-models.md`, all `60` `pstack` skills, and `custom-skills/` into Host, Sandbox, and every `OpenBot/Agents/agent-*/.agents/skills/` directory.
 
-### 4.2 Delivery, Gardening & Review Loop
+### 4.2 Seamless Delivery, `/slice-grill` & Review Loop
 
-1. Human qualifies scope, Trust Ladder Rung, and Door Type (`Two-Way` vs `One-Way`) in `handoff/BRIEF.md` and populates `docs/FEATURE_MAP.md`.
-2. `@poteto` runs `/poteto-mode`, executes atomic changes and live verification (`principle-prove-it-works`), runs `/no-comments` via `comment-sicko`, and passes `scripts/verify-hygiene.sh` (also enforced on `git commit` via `pre-commit` hook).
-3. `@poteto` mentions `@interrogator` with diff scope and exact verification commands.
-4. `@interrogator` audits in fresh context on Gemini 4 Neon (`xhigh`), writes `PASS` or `NEEDS_FIX` to `handoff/REVIEW.md`, and appends systemic anti-patterns to `handoff/GARDENING_QUEUE.md`.
-5. Periodically, run `python3 scripts/mine-transcripts.py`, promote repeated patterns (`Count >= 2`) into hard lint/CI rules or `custom-skills/`, and validate skill edits inside `scripts/eval-sandbox.sh`.
+1. During Alexandr Wang Step 1-2, operator qualifies `handoff/BRIEF.md`, settles novel `0 -> 1` forks via throwaway `playbooks/prototype.md` if needed, and locks interruptible slices in `docs/ROADMAP.md` (`playbooks/multi-phase-plan.md`).
+2. Before coding each slice, `@poteto` runs 1 frontier round of `/slice-grill` (silently pre-polished via `/reframe` + `/sharpen` with real-world best references as defaults); operator replies `yes`, overrides preferences, or interrupts `docs/ROADMAP.md`.
+3. `@poteto` executes `/poteto-mode` on `feat/<slice>` (`<= 400` net logic LoC), proves behavior on the live artifact, runs `/no-comments` via `comment-sicko`, passes `scripts/verify-hygiene.sh --base origin/main`, and mentions `@interrogator`.
+4. `@interrogator` audits in fresh context (`gemini-4-neon-xhigh`), writes `PASS` or `NEEDS_FIX` + 1-line Top Finding Fixed to `handoff/REVIEW.md`, appends recurring patterns to `handoff/GARDENING_QUEUE.md`, and on `PASS` updates slice status directly in `docs/ROADMAP.md` and `docs/FEATURE_MAP.md`.
+5. `@poteto` shows a **1-Screen Evidence Report** inside OpenBot and waits for **1-Click Push approval**; after push (and squash-merge + `git pull` when `gh` PAT is set), `@poteto` immediately opens `/slice-grill` for the next `TODO` slice in `docs/ROADMAP.md`.
