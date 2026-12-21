@@ -34,4 +34,4 @@ Small local bug fixes (`< 30` min) may skip directly to the assigned Layer 2 bra
 - [ ] `intent-grill` confirmed (`yes`, overrides, or roadmap interrupt) + `DESIGN.md` locked (if UI)
 - [ ] Disjoint branch slice (`<= 400` net logic LoC) verified on live artifact + zero suppressions
 - [ ] `verify-hygiene.sh --base origin/main` PASS + `branch-handoff.schema.json` Evidence Bundle sent to `@orchestrator`
-- [ ] Cross-family `@orchestrator` `PASS` in `handoff/REVIEW.md` -> 1-Screen Headline Report -> 1-Click Push
+- [ ] Independent fresh-context `@orchestrator` `PASS` in `handoff/REVIEW.md` -> 1-Screen Headline Report -> 1-Click Push

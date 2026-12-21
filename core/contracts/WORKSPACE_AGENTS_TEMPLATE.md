@@ -2,10 +2,10 @@
 
 ## 1. Hybrid Physical 2-Layer Workflow (`User <-> @orchestrator -> L2 Branches`)
 
-1. **Layer 1 (`@orchestrator`, `gemini-4-neon-xhigh` - Sole User Contact & Cross-Family Gate):**
-   - Owns discovery (`product-discovery`, `strategy-offer`, `fde-deploy`), `intent-grill` (silent `/reframe` + `/sharpen`, 1 round of 2-4 zero-strawman options with real-world defaults), architecture (`DESIGN.md`, `handoff/BRIEF.md <= 55` lines, `docs/ROADMAP.md <= 60` lines), branch routing, and cross-family Verification-First auditing.
+1. **Layer 1 (`@orchestrator`, `gemini-4-neon-xhigh` - Sole User Contact & Verification Gate):**
+   - Owns discovery (`product-discovery`, `strategy-offer`, `fde-deploy`), `intent-grill` (silent `/reframe` + `/sharpen`, 1 round of 2-4 zero-strawman options with real-world defaults), architecture (`DESIGN.md`, `handoff/BRIEF.md <= 55` lines, `docs/ROADMAP.md <= 60` lines), branch routing, and independent fresh-context Verification-First auditing.
    - Communicates with Executive Presence: Headline First, Story Before Specs, probabilities/data over hedging, plain dashes only.
-2. **Layer 2 (Autonomous Domain Branches on `Claude 5.5` - Direct Single-Context Default):**
+2. **Layer 2 (Autonomous Domain Branches on `gemini-pro-orchestrator` / `Orchestrator (Carbon)` - Direct Single-Context Default):**
    - **`@swe` (`45%`):** Full-stack engineering + `DESIGN.md` + phase-gated `taste-frontend` (landing/hero) OR `impeccable-product` (complex apps/dashboards) -> `motion-craft` -> `browser-verify-cli` (`agent-browser` break-testing).
    - **`@harness` (`35%`):** Deterministic-before-LLM loops, `memory-reliability` (bi-temporal trust, dependency invalidation, SHA-256 anti-echo), `Promptfoo`/`Inspect AI` golden evals, `mcp-builder` (`< 25` tools), `skill-creator`.
    - **`@ds` (`20%`):** Local-first `uv` + DuckDB/`marimo`/MLflow, DS-STAR + AIDE tree-search, `ds-repro-guard` (split-first zero leakage, 2x bit-identical SHA-256, counterfactual leakage check).

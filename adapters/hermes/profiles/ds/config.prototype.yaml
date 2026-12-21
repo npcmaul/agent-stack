@@ -17,9 +17,10 @@ prompt_caching:
 
 model:
   primary_slot:
-    family: claude
-    provider: "__L2_PROVIDER__"
-    model: "claude-sonnet-5-5-high"
+    family: gemini
+    provider: "__L2_PROVIDER__" # google-ai-ultra-oauth (public pilot) | gemini-api-key (private)
+    model: "gemini-pro-orchestrator" # Orchestrator (Carbon)
+  alt_heavy_model: "gemini-pro-orchestrator-neon" # Orchestrator (Neon)
 
 terminal:
   backend: docker

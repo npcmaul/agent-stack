@@ -4,7 +4,7 @@ This document defines the canonical **Hybrid Physical 2-Layer** operating standa
 
 ## 1. Hybrid Physical 2-Layer Separation (`User <-> L1 -> L2`)
 
-### Layer 1: Meta-Orchestrator & Cross-Family Gate (`@orchestrator`, `gemini-4-neon-xhigh`)
+### Layer 1: Meta-Orchestrator & Verification Gate (`@orchestrator`, `gemini-4-neon-xhigh`)
 
 The user interacts exclusively with `@orchestrator`, which enforces Executive Presence (Headline First, Story Before Specs, probabilities/data over hedging, plain dashes only):
 
@@ -15,11 +15,11 @@ The user interacts exclusively with `@orchestrator`, which enforces Executive Pr
 2. **Curated `intent-grill` & Contracts:**
    - Run 1 compact frontier round of `2-4` zero-strawman options pre-polished via `/reframe` + `/sharpen` (real-world best reference as default).
    - Lock `handoff/BRIEF.md` (`<= 55` lines), root `DESIGN.md` (`<= 120` lines for UI work), and interruptible branch-tagged `docs/ROADMAP.md` (`<= 60` lines).
-3. **Staged Branch Routing & Cross-Family Audit:**
+3. **Staged Branch Routing & Fresh-Context Audit:**
    - Route single-branch slices (`<= 400` net logic LoC) or staged waves (e.g., Wave 1 parallel `@harness` + `@ds` -> Wave 2 `@swe` consuming verified artifacts) gated by `scripts/resource-guard.sh` (`< 80%` RAM: `<= 2` disjoint jobs; `80-89%`: warn + throttle to `1`; `>= 90%`: block heavy spawns).
    - Audit every `L2 -> L1` `branch-handoff.schema.json` bundle Verification-Artifacts-First (`verify-hygiene.sh --base origin/main`, `graphify` `get_pr_impact`, SHA-256 anti-echo fact fingerprints), issue `review.schema.json` (`PASS` / `NEEDS_FIX`, `MAX_RETRIES=3`), update `ROADMAP.md` & `FEATURE_MAP.md`, persist durable lessons to `second-brain`, and present a 1-Screen Headline Report + 1-Click Push.
 
-### Layer 2: Autonomous Domain Branches (`Claude 5.5` - Direct Single-Context Default)
+### Layer 2: Autonomous Domain Branches (`gemini-pro-orchestrator` / `Orchestrator (Carbon)` - Direct Single-Context Default)
 
 All three branches run **directly in one continuous context** by default (`1-hop`) to avoid the measured `3.82x` nested token tax; they may spawn `<= 2` disjoint subagents ONLY for `> 400` LoC splits, breadth-first sweeps, or parallel eval/hypothesis runs when RAM `< 80%`:
 

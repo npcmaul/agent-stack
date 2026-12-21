@@ -1,6 +1,6 @@
-# OpenBot Setup & Wiring Guide (`agent-stack` v3.1 - 4-Bot Cross-Family `agy`)
+# OpenBot Setup & Wiring Guide (`agent-stack` v3.1 - 4-Bot Dual-Tier Gemini `agy`)
 
-This guide documents how OpenBot (`~/Work/openbot-sandbox/home/`) is wired for the **4-bot cross-family Hybrid Physical 2-Layer** workflow (`@orchestrator` + `@swe`, `@harness`, `@ds`).
+This guide documents how OpenBot (`~/Work/openbot-sandbox/home/`) is wired for the **4-bot Dual-Tier Gemini Hybrid Physical 2-Layer** workflow (`@orchestrator` + `@swe`, `@harness`, `@ds`).
 
 ## 1. Sandbox Layout & GUI vs CLI Boundary
 
@@ -13,18 +13,18 @@ This guide documents how OpenBot (`~/Work/openbot-sandbox/home/`) is wired for t
   - `--isolate-host-plugins` moves bloated global `vercel-plugin` and `data-agent-kit-plugin` to `~/.gemini/config/plugins-disabled/` (opt-in per project via `.agents/plugins/`).
 - **Optional Strict Per-Bot Skill Scoping:** Once you create the 4 bots in OpenBot GUI, map each `agent-<uuid>` directory name to its role inside `~/Work/openbot-sandbox/home/OpenBot/Agents/agent-roles.json` (e.g. `{"agent-<uuid-1>": "orchestrator", "agent-<uuid-2>": "swe", "agent-<uuid-3>": "harness", "agent-<uuid-4>": "ds"}`) and re-run `bash scripts/install.sh` so each bot loads strictly its `15-20` scoped skills.
 
-## 2. Standard 4-Bot Cross-Family Roster (Copy Into OpenBot GUI)
+## 2. Standard 4-Bot Dual-Tier Gemini Roster (Copy Into OpenBot GUI)
 
-| Bot Handle | Layer | Priority | `agy` Model Slug | Effort | Prompt Source (`<= 2000` chars) |
-|---|---|---|---|---|---|
-| `@orchestrator` | L1 | `100%` | `gemini-4-neon-xhigh` | `xhigh` | [core/prompts/orchestrator.md](../core/prompts/orchestrator.md) |
-| `@swe` | L2 | `45%` | `claude-sonnet-5-5-high` (`claude-opus-5-5-high` heavy alt) | `high` | [core/prompts/swe.md](../core/prompts/swe.md) |
-| `@harness` | L2 | `35%` | `claude-sonnet-5-5-high` (`claude-opus-5-5-high` heavy alt) | `high` | [core/prompts/harness.md](../core/prompts/harness.md) |
-| `@ds` | L2 | `20%` | `claude-sonnet-5-5-high` (`claude-opus-5-5-high` heavy alt) | `high` | [core/prompts/ds.md](../core/prompts/ds.md) |
+| Bot Handle | Layer | Priority | `agy` Model Slug | Display Name | Effort | Prompt Source (`<= 2000` chars) |
+|---|---|---|---|---|---|---|
+| `@orchestrator` | L1 | `100%` | `gemini-4-neon-xhigh` | `Gemini Neon (XHigh)` | `xhigh` | [core/prompts/orchestrator.md](../core/prompts/orchestrator.md) |
+| `@swe` | L2 | `45%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` heavy alt) | `Orchestrator (Carbon)` | `high` | [core/prompts/swe.md](../core/prompts/swe.md) |
+| `@harness` | L2 | `35%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` heavy alt) | `Orchestrator (Carbon)` | `high` | [core/prompts/harness.md](../core/prompts/harness.md) |
+| `@ds` | L2 | `20%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` heavy alt) | `Orchestrator (Carbon)` | `high` | [core/prompts/ds.md](../core/prompts/ds.md) |
 
 **Manual GUI sync after migrating to v3.1:**
 1. Run `bash scripts/install.sh --isolate-host-plugins`.
-2. In OpenBot Desktop GUI -> Agents: create/rename the 4 bots above, pin their exact model slugs, and paste each `core/prompts/<role>.md` verbatim.
+2. In OpenBot Desktop GUI -> Agents: create/rename the 4 bots above, pin their exact model slugs (`gemini-4-neon-xhigh` for `@orchestrator`, `gemini-pro-orchestrator` / `Orchestrator (Carbon)` for `@swe`, `@harness`, `@ds`), and paste each `core/prompts/<role>.md` verbatim.
 3. Optional: write `agent-roles.json` with the 4 UUIDs and re-run `bash scripts/install.sh` for strict `15-20` skill scoping per bot.
 4. Launch OpenBot via `bash adapters/agy-openbot/openbot-sandbox` (runs `scripts/resource-guard.sh` and enforces `MemoryHigh=9G` / `MemoryMax=11G` inside your `90%` hardware ceiling).
 
@@ -32,4 +32,4 @@ This guide documents how OpenBot (`~/Work/openbot-sandbox/home/`) is wired for t
 
 1. Run `bash scripts/init-workspace.sh <workspace-path> --stack <ts-react|python-harness|python-ds|hybrid>` to scaffold `AGENTS.md`, `DESIGN.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/ROADMAP.md`, `docs/FEATURE_MAP.md`, stack starters, and managed Git `pre-commit` + `pre-push` hygiene hooks.
 2. Authenticate a 1-repo fine-grained PAT (`Contents` + `Pull requests` RW, `Workflows` OFF) strictly inside `HOME=~/Work/openbot-sandbox/home` using `gh auth login --with-token` from your host terminal (never symlink host `~/.config/gh` or `~/.ssh` into the sandbox).
-3. Runtime loop: `User <-> @orchestrator` (`intent-grill` + `DESIGN.md` + `BRIEF.md`) -> `@swe` / `@harness` / `@ds` (up to `2` disjoint waves if `resource-guard.sh` reports RAM `< 80%`) -> `@orchestrator` cross-family Verification-First audit -> 1-Screen Headline Report + 1-Click Push -> next `TODO` slice.
+3. Runtime loop: `User <-> @orchestrator` (`intent-grill` + `DESIGN.md` + `BRIEF.md`) -> `@swe` / `@harness` / `@ds` (up to `2` disjoint waves if `resource-guard.sh` reports RAM `< 80%`) -> `@orchestrator` independent fresh-context Verification-First audit -> 1-Screen Headline Report + 1-Click Push -> next `TODO` slice.

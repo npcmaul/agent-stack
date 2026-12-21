@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/npcmaul/agent-stack/core/contracts/review.schema.json",
-  "title": "Layer 1 Cross-Family Audit Verdict",
-  "description": "Structured cross-family audit verdict issued by @orchestrator (Gemini 4 Neon XHigh) after auditing a Layer 2 branch Evidence Bundle (Claude 5.5).",
+  "title": "Layer 1 Independent Fresh-Context Audit Verdict",
+  "description": "Structured Verification-First audit verdict issued by @orchestrator (gemini-4-neon-xhigh) after auditing a Layer 2 branch Evidence Bundle (gemini-pro-orchestrator / Orchestrator Carbon).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -25,6 +25,8 @@
     "head_sha": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
     "reviewer_model_family": { "type": "string", "minLength": 2 },
     "builder_model_family": { "type": "string", "minLength": 2 },
+    "reviewer_model": { "type": "string", "minLength": 2 },
+    "builder_model": { "type": "string", "minLength": 2 },
     "hygiene_gate": { "type": "string", "enum": ["PASS", "FAIL"] },
     "verdict": { "type": "string", "enum": ["PASS", "NEEDS_FIX", "ESCALATE_BLOCKED"] },
     "retry_count": { "type": "integer", "minimum": 0, "maximum": 3 },

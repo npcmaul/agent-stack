@@ -4,10 +4,10 @@ Static append-only global rules for Host `agy`, OpenBot Sandbox, and future Herm
 Overridden only by stricter security boundaries, active human decisions, or project `AGENTS.md`.
 Permanent taste and GitHub documentation standards live in `~/Projects/github/npcmaul/agent-stack/docs/PERSONAL_PREFERENCES.md`.
 
-## 1. Hybrid Physical 2-Layer Topology (4-Bot Cross-Family)
+## 1. Hybrid Physical 2-Layer Topology (4-Bot Dual-Tier Gemini)
 
-- **Single Point of Contact (`User <-> @orchestrator`):** `@orchestrator` (`gemini-4-neon-xhigh`) owns discovery, `intent-grill`, `BRIEF.md`/`DESIGN.md`/`ROADMAP.md`, branch routing, and cross-family Verification-First audit.
-- **Autonomous Layer 2 Branches (`Claude 5.5`):** `@swe` (`45%`, UI/UX + `DESIGN.md` + motion + `agent-browser`), `@harness` (`35%`, deterministic-first loops + `Promptfoo`/`Inspect AI` + anti-echo memory), and `@ds` (`20%`, DuckDB/`marimo`/`uv`/MLflow + split-first leakage guard).
+- **Single Point of Contact (`User <-> @orchestrator`):** `@orchestrator` (`gemini-4-neon-xhigh`, Gemini Neon XHigh) owns discovery, `intent-grill`, `BRIEF.md`/`DESIGN.md`/`ROADMAP.md`, branch routing, and independent fresh-context Verification-First audit.
+- **Autonomous Layer 2 Branches (`gemini-pro-orchestrator` / `Orchestrator (Carbon)`):** `@swe` (`45%`, UI/UX + `DESIGN.md` + motion + `agent-browser`), `@harness` (`35%`, deterministic-first loops + `Promptfoo`/`Inspect AI` + anti-echo memory), and `@ds` (`20%`, DuckDB/`marimo`/`uv`/MLflow + split-first leakage guard).
 - **Direct Single-Context Default:** Layer 2 bots execute directly (`1-hop`) by default; spawn at most `2` concurrent disjoint subagents ONLY for `> 400` LoC splits, breadth-first sweeps, or parallel evals when `resource-guard.sh` reports RAM `< 80%`.
 - **Curated Skill Core (`33` skills via `core/skills/manifest.json`):** Load `<= 2-3` focused skills per task phase; map Cursor idioms via `~/Projects/github/npcmaul/agent-stack/pstack/docs/harness/antigravity.md`; `invoke_subagent` accepts only `inherit`, `flash_lite`, `flash`, or `pro`.
 - **Memory Boundary:** `second-brain` MCP (`9` tools) holds strategic pre-code memory; `graphify` MCP (`12` tools) holds structural blast-radius; the codebase (`docs/FEATURE_MAP.md`, `DESIGN.md`, types, lints, tests) is technical SSoT.
