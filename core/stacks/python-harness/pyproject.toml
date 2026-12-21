@@ -1,0 +1,35 @@
+# Day-1 Hard Constraints Starter for Agent Harness Python (agent-stack v3.1 - @harness branch)
+# Enforces strict ruff/mypy (banning blanket suppressions), pytest, hypothesis, and eval tooling.
+
+[project]
+name = "agent-harness-project"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic>=2.9",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "hypothesis>=6.112",
+  "ruff>=0.7",
+  "mypy>=1.11",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ARG", "PGH003", "PGH004"]
+
+[tool.mypy]
+strict = true
+warn_unused_ignores = true
+warn_unreachable = true
+disallow_any_generics = true
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers"
+testpaths = ["tests", "evals"]

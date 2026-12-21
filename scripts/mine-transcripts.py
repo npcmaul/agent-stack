@@ -3,7 +3,7 @@
 
 Extracts recurring failure modes, retry signals, and user correction cues from
 compact `transcript.jsonl` files to feed `/reflect`, `/correct`, and
-`custom-skills/` without reading `.env` secrets or session databases.
+`core/skills/` without reading `.env` secrets or session databases.
 """
 
 from __future__ import annotations

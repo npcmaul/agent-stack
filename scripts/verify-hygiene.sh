@@ -5,12 +5,14 @@ usage() {
   cat <<'EOF'
 Usage: bash scripts/verify-hygiene.sh [OPTIONS] [target-dir]
 
-Runs 5 deterministic pre-handoff hygiene checks on a Git repository:
+Runs 6 deterministic pre-handoff hygiene checks on a Git repository:
   1. Whitespace and merge conflict markers (excluding vendored pstack/)
   2. Sensitive credential/key/env/session-DB files tracked or untracked
   3. Anti-cheating markers (skip/xfail/assert True) added in code diffs
   4. Lint/type suppressions (@ts-ignore, eslint-disable, # type: ignore, # noqa) in code diffs
   5. High-confidence raw secret patterns in all added lines
+  6. Docs, privacy & skill-size hygiene (zero personal /home/<user> leaks, zero em/en dashes
+     in active Markdown docs, and authored core/skills/*/*/SKILL.md <= 250 lines)
 
 Options:
   --base <ref>  Also scan committed branch diff (<ref>...HEAD or <ref>...<head>).
@@ -174,7 +176,7 @@ SENSITIVE_FILES="$( (
   if [[ -n "$DIFF_RANGE" ]]; then
     git -C "$TARGET_DIR" diff --name-only --diff-filter=AM "$DIFF_RANGE"
   fi
-) | sort -u | grep -E '(^|/)\.env(\.|$)|\.pem$|\.key$|id_rsa|id_ed25519|credentials\.json|openbot\.db$' | grep -vE '(^|/)\.env\.(example|sample|template)$' || true)"
+) | sort -u | grep -E '(^|/)\.env(\.|$)|\.pem$|\.key$|id_rsa|id_ed25519|credentials\.json|openbot\.db$|auth\.json$' | grep -vE '(^|/)\.env\.(example|sample|template)$' || true)"
 if [[ -z "$SENSITIVE_FILES" ]]; then
   record_check "sensitive_files" "PASS" "No sensitive credential/key/env files tracked or untracked"
 else
@@ -190,7 +192,7 @@ CODE_DIFF_ADDED="$( (
   fi
 ) | grep -E '^\+[^+]' || true )"
 
-# 3. Anti-cheating check on working tree + staged + branch code diffs (test skips/xfail/assert True)
+# 3. Anti-cheating check on working tree + staged + branch code diffs
 CHEAT_HITS="$(printf '%s\n' "$CODE_DIFF_ADDED" | grep -E 'pytest\.mark\.(skip|xfail)|@unittest\.skip|it\.skip\(|test\.skip\(|describe\.skip\(|assert\s+True\b|ALLOW_GUARD_CHANGE' || true)"
 if [[ -z "$CHEAT_HITS" ]]; then
   record_check "anti_cheating" "PASS" "No anti-cheating markers (skip/xfail/assert True) added in code diff"
@@ -198,7 +200,7 @@ else
   record_check "anti_cheating" "FAIL" "Anti-cheating violation in diff: $CHEAT_HITS. Actionable fix: fix the failing behavior or write a real literal behavioral assertion instead of skipping or diluting tests."
 fi
 
-# 4. Actionable lint/type suppression check on code diffs (Lauren Tan V5: fix root cause, never silence checkers)
+# 4. Actionable lint/type suppression check on code diffs
 SUPPRESSION_HITS="$(printf '%s\n' "$CODE_DIFF_ADDED" | grep -E '(@ts-ignore|@ts-expect-error|eslint-disable|#\s*type:\s*ignore|#\s*noqa\b|#\[allow\()' || true)"
 if [[ -z "$SUPPRESSION_HITS" ]]; then
   record_check "lint_suppressions" "PASS" "No lint/type suppressions added in code diff"
@@ -219,6 +221,52 @@ if [[ -z "$SECRET_HITS" ]]; then
   record_check "raw_secrets" "PASS" "No raw secret/key patterns added in diff"
 else
   record_check "raw_secrets" "FAIL" "Potential raw secret pattern detected in added lines. Actionable fix: remove the secret, inject via environment variables, and rotate if exposed."
+fi
+
+# 6. Privacy, plain-dash & SkillsBench compactness hygiene (core/skills <= 250 lines)
+DOC_HYGIENE_ERR="$(python3 - "$TARGET_DIR" <<'PY'
+import glob, os, re, sys
+
+root = sys.argv[1]
+errs = []
+
+# Check personal /home/<user> leaks in core/, adapters/, config/, scripts/
+home_re = re.compile(r"(^|[^a-zA-Z0-9_.-])/home/(?!<user>)[a-zA-Z0-9_-]+")
+for sub in ("core", "adapters", "config", "scripts", "vendor"):
+    base = os.path.join(root, sub)
+    if not os.path.isdir(base):
+        continue
+    for dp, _, files in os.walk(base):
+        for fn in files:
+            if fn.endswith((".pyc", ".png", ".svg")):
+                continue
+            fp = os.path.join(dp, fn)
+            rel = os.path.relpath(fp, root)
+            if rel == "scripts/verify-hygiene.sh":
+                continue
+            try:
+                txt = open(fp, encoding="utf-8", errors="ignore").read()
+            except OSError:
+                continue
+            if home_re.search(txt):
+                errs.append(f"personal home path in {rel}")
+            if fn.endswith(".md") and ("\u2014" in txt or "\u2013" in txt):
+                errs.append(f"non-plain dash in {rel}")
+
+# Check authored SKILL.md compactness <= 250 lines
+for sp in glob.glob(os.path.join(root, "core", "skills", "*", "*", "SKILL.md")):
+    lines = len(open(sp, encoding="utf-8").readlines())
+    if lines > 250:
+        errs.append(f"{os.path.relpath(sp, root)} exceeds 250 lines ({lines})")
+
+if errs:
+    print("; ".join(errs[:6]))
+PY
+)"
+if [[ -z "$DOC_HYGIENE_ERR" ]]; then
+  record_check "docs_skills_hygiene" "PASS" "Zero personal path leaks, zero em/en dashes in core/adapters, and all authored SKILL.md <= 250 lines"
+else
+  record_check "docs_skills_hygiene" "FAIL" "Docs/skill hygiene violation: $DOC_HYGIENE_ERR. Actionable fix: replace personal paths with ~ or \$HOME, use plain dashes '-', and keep authored SKILL.md <= 250 lines."
 fi
 
 if [[ "$FAILURES" -gt 0 ]]; then

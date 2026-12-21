@@ -22,32 +22,55 @@ jobs:
           bash -n scripts/verify-hygiene.sh
           bash -n scripts/smoke-test-benchmark.sh
           bash -n scripts/eval-sandbox.sh
+          bash -n scripts/resource-guard.sh
+          bash -n adapters/agy-openbot/install.sh
+          bash -n adapters/agy-openbot/openbot-sandbox
+          bash -n adapters/hermes/install.sh
           bash -n openbot/openbot-sandbox
 
       - name: Validate Python, TOML, YAML, JS, and JSON configs
         run: |
-          python3 -m py_compile scripts/mine-transcripts.py
-          python3 -c "import tomllib; tomllib.load(open('openbot/stacks/python/pyproject.toml', 'rb'))"
-          python3 -c "import yaml; assert isinstance(yaml.safe_load(open('openbot/prompts/poteto.md')), dict)"
-          node --check openbot/stacks/ts/eslint.boundaries.mjs
-          jq empty openbot/bots.json
+          python3 -m py_compile scripts/mine-transcripts.py core/stacks/python-ds/test_leakage_guard.py
+          python3 -c "import tomllib; tomllib.load(open('core/stacks/python-harness/pyproject.toml', 'rb')); tomllib.load(open('core/stacks/python-ds/pyproject.toml', 'rb'))"
+          python3 -c "import yaml; [yaml.safe_load(open(f'core/prompts/{p}.md')) for p in ('orchestrator','swe','harness','ds')]; [yaml.safe_load(open(f'adapters/hermes/profiles/{p}/config.prototype.yaml')) for p in ('orchestrator','swe','harness','ds')]; yaml.safe_load(open('core/stacks/python-harness/promptfoo.yaml'))"
+          node --check core/stacks/ts-react/eslint.boundaries.mjs
+          jq empty core/skills/manifest.json core/contracts/branch-handoff.schema.json core/contracts/review.schema.json adapters/agy-openbot/bots.json openbot/bots.json
 
       - name: Run repository hygiene gate
         run: bash scripts/verify-hygiene.sh .
 
-      - name: Run portable smoke test benchmark in isolated CI home
+      - name: Run portable 100-point smoke test benchmark in isolated CI home
         run: |
           CI_HOME="$(mktemp -d /tmp/ci-home-XXXXXX)"
           mkdir -p "$CI_HOME/Work/openbot-sandbox/home/OpenBot/Agents/agent-ci-1/.agents/skills"
           mkdir -p "$CI_HOME/Work/openbot-sandbox/home/OpenBot/Agents/agent-ci-2/.agents/skills"
-          mkdir -p "$CI_HOME/.agents/skills"
-          ln -sfn "$PWD/pstack/skills/poteto-help" "$CI_HOME/.agents/skills/grilling"
+          mkdir -p "$CI_HOME/.agents/skills" "$CI_HOME/external-skills/grilling"
+          ln -sfn "$CI_HOME/external-skills/grilling" "$CI_HOME/.agents/skills/grilling"
           AGENT_STACK_HOME="$CI_HOME" bash scripts/install.sh
           AGENT_STACK_HOME="$CI_HOME" bash scripts/smoke-test-benchmark.sh
 
       - name: Check zero personal path leaks, GLOBAL_AGENTS line budget, and OpenBot prompt char cap
         run: |
           test "$(wc -l < config/GLOBAL_AGENTS.md)" -le 60
-          test "$(wc -m < openbot/prompts/poteto.md)" -le 2000
-          test "$(wc -m < openbot/prompts/interrogator.md)" -le 2000
-          ! grep -rnE '(^|[^a-zA-Z0-9_.-])/home/[a-zA-Z0-9_-]+' --exclude-dir=.git --exclude-dir=pstack .
+          for p in orchestrator swe harness ds; do
+            test "$(wc -m < "core/prompts/${p}.md")" -le 2000
+          done
+          python3 -c "
+          import os, re, sys
+          pat = re.compile(r'(^|[^a-zA-Z0-9_.-])/home/(?!<user>)[a-zA-Z0-9_-]+')
+          hits = []
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = [d for d in dirs if d not in ('.git', 'pstack')]
+              for fn in files:
+                  path = os.path.join(root, fn)
+                  try:
+                      txt = open(path, encoding='utf-8').read()
+                  except Exception:
+                      continue
+                  for i, line in enumerate(txt.splitlines(), 1):
+                      if pat.search(line):
+                          hits.append(f'{path}:{i}: {line}')
+          if hits:
+              print('\n'.join(hits), file=sys.stderr)
+              sys.exit(1)
+          "

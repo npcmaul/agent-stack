@@ -1,0 +1,38 @@
+# Day-1 Hard Constraints Starter for Local-First DS/ML Python (agent-stack v3.1 - @ds branch)
+# Optimized for 15 GiB RAM solo workstation: uv + DuckDB + Polars + marimo + MLflow.
+
+[project]
+name = "ds-pipeline-project"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "duckdb>=1.1",
+  "polars>=1.9",
+  "marimo>=0.9",
+  "mlflow>=2.17",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "hypothesis>=6.112",
+  "ruff>=0.7",
+  "mypy>=1.11",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ARG", "PGH003", "PGH004"]
+
+[tool.mypy]
+strict = true
+warn_unused_ignores = true
+warn_unreachable = true
+disallow_any_generics = true
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers"
+testpaths = ["tests"]

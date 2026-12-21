@@ -1,0 +1,56 @@
+{
+  "schema_version": "3.1",
+  "description": "Curated 33-skill manifest for agent-stack v3.1 (16 verbatim pstack skills + 17 compact domain skills; 74.4% reduction from 129 installed skills).",
+  "groups": {
+    "shared": [
+      { "name": "how", "source": "pstack/skills/how" },
+      { "name": "why", "source": "pstack/skills/why" },
+      { "name": "tdd", "source": "pstack/skills/tdd" },
+      { "name": "correct", "source": "pstack/skills/correct" },
+      { "name": "no-comments", "source": "pstack/skills/no-comments" },
+      { "name": "unslop", "source": "pstack/skills/unslop" },
+      { "name": "create-verification-skill", "source": "pstack/skills/create-verification-skill" },
+      { "name": "reflect", "source": "pstack/skills/reflect" },
+      { "name": "reframe", "source": "pstack/skills/reframe" },
+      { "name": "sharpen", "source": "pstack/skills/sharpen" },
+      { "name": "statechart", "source": "pstack/skills/statechart" }
+    ],
+    "l1": [
+      { "name": "architect", "source": "pstack/skills/architect" },
+      { "name": "blast-radius", "source": "pstack/skills/blast-radius" },
+      { "name": "interrogate", "source": "pstack/skills/interrogate" },
+      { "name": "no-prose", "source": "pstack/skills/no-prose" },
+      { "name": "intent-grill", "source": "core/skills/l1/intent-grill" },
+      { "name": "product-discovery", "source": "core/skills/l1/product-discovery" },
+      { "name": "strategy-offer", "source": "core/skills/l1/strategy-offer" },
+      { "name": "fde-deploy", "source": "core/skills/l1/fde-deploy" },
+      { "name": "gtm-growth-loop", "source": "core/skills/l1/gtm-growth-loop" }
+    ],
+    "swe": [
+      { "name": "taste-frontend", "source": "core/skills/swe/taste-frontend" },
+      { "name": "impeccable-product", "source": "core/skills/swe/impeccable-product" },
+      { "name": "motion-craft", "source": "core/skills/swe/motion-craft" },
+      { "name": "browser-verify-cli", "source": "core/skills/swe/browser-verify-cli" }
+    ],
+    "harness": [
+      { "name": "harness-eval-boundary", "source": "core/skills/harness/harness-eval-boundary" },
+      { "name": "eval-hillclimb", "source": "core/skills/harness/eval-hillclimb" },
+      { "name": "memory-reliability", "source": "core/skills/harness/memory-reliability" },
+      { "name": "mcp-builder", "source": "core/skills/harness/mcp-builder" },
+      { "name": "skill-creator", "source": "core/skills/harness/skill-creator" }
+    ],
+    "ds": [
+      { "name": "benchmark-checklist", "source": "pstack/skills/benchmark-checklist" },
+      { "name": "ds-repro-guard", "source": "core/skills/ds/ds-repro-guard" },
+      { "name": "ds-experiment-loop", "source": "core/skills/ds/ds-experiment-loop" },
+      { "name": "marimo-reactive", "source": "core/skills/ds/marimo-reactive" }
+    ]
+  },
+  "profiles": {
+    "orchestrator": ["l1", "shared"],
+    "swe": ["swe", "shared"],
+    "harness": ["harness", "shared"],
+    "ds": ["ds", "shared"],
+    "all": ["l1", "swe", "harness", "ds", "shared"]
+  }
+}

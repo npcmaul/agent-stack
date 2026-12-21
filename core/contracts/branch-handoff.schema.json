@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/npcmaul/agent-stack/core/contracts/branch-handoff.schema.json",
+  "title": "Layer 2 to Layer 1 Branch Evidence Bundle",
+  "description": "Structured handoff from autonomous Layer 2 branch (@swe, @harness, @ds) to Layer 1 @orchestrator, enforcing Verification Artifacts first and SHA-256 anti-echo fact fingerprinting.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slice_id",
+    "branch_agent",
+    "git_branch",
+    "head_sha",
+    "net_logic_loc",
+    "hygiene_gate",
+    "verification_artifacts",
+    "fact_fingerprints_sha256",
+    "open_tradeoffs",
+    "status"
+  ],
+  "properties": {
+    "slice_id": {
+      "type": "string",
+      "minLength": 2
+    },
+    "branch_agent": {
+      "type": "string",
+      "enum": ["@swe", "@harness", "@ds"]
+    },
+    "git_branch": {
+      "type": "string",
+      "pattern": "^(feat|fix|refactor|chore)/[a-z0-9._-]+$"
+    },
+    "head_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "net_logic_loc": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hygiene_gate": {
+      "type": "string",
+      "enum": ["PASS", "FAIL"]
+    },
+    "resource_peak_ram_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "verification_artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command", "exit_code", "summary"],
+        "properties": {
+          "command": { "type": "string", "minLength": 1 },
+          "exit_code": { "type": "integer" },
+          "summary": { "type": "string", "minLength": 1 },
+          "artifact_path": { "type": "string" },
+          "artifact_sha256": { "type": "string" }
+        }
+      }
+    },
+    "fact_fingerprints_sha256": {
+      "type": "array",
+      "description": "Compact 12-64 hex SHA-256 fingerprints of verified domain facts so L1 deduplicates shared evidence and prevents multi-agent echo/hidden-profile failure.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fact_id", "sha256", "claim", "source_trust"],
+        "properties": {
+          "fact_id": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{12,64}$" },
+          "claim": { "type": "string", "minLength": 1 },
+          "source_trust": { "type": "string", "enum": ["deterministic_run", "live_browser", "eval_suite", "static_check", "inference"] },
+          "invalidates": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "open_tradeoffs": {
+      "type": "array",
+      "description": "Genuine product/architecture trade-offs requiring L1 synthesis before user approval (empty if zero unresolved forks).",
+      "items": { "type": "string" }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["READY_FOR_AUDIT", "BLOCKED"]
+    }
+  }
+}
