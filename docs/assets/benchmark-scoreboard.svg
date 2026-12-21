@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<rect width="1920" height="1080" fill="#05070B"/>
+<text x="80" y="82" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="15" font-weight="700" fill="#4ADE80" text-anchor="start" letter-spacing="2.5">AGENT-STACK v3.1 - EMPIRICAL VALIDATION &amp; BENCHMARK SCOREBOARD</text>
+<text x="80" y="146" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="42" font-weight="800" fill="#FFFFFF" text-anchor="start">Every architectural choice earned by local agy benchmarks.</text>
+<text x="80" y="188" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="500" fill="#9CA3AF" text-anchor="start">Reproducible 25-check / 100-point verification suite + 6-check hygiene gate + live isolated A/B token and accuracy trials.</text>
+<rect x="80" y="232" width="1280" height="82" rx="14" fill="#0C1018" stroke="#22293A" stroke-width="1.4"/>
+<text x="108" y="264" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="17.5" font-weight="700" fill="#F3F4F6" text-anchor="start">1. Unified Core, 33-Skill Manifest, Contracts &amp; CI</text>
+<text x="108" y="290" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="13.5" font-weight="500" fill="#9CA3AF" text-anchor="start">5 checks: 33 skills &lt;=180L, pstack intact (60), JSON schemas, DESIGN_TEMPLATE, CI + PRINCIPLES</text>
+<rect x="108" y="300" width="1080" height="5" rx="2.5" fill="#4ADE80"/>
+<text x="1332" y="280" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="22" font-weight="800" fill="#4ADE80" text-anchor="end">20 / 20</text>
+<rect x="80" y="328" width="1280" height="82" rx="14" fill="#0C1018" stroke="#22293A" stroke-width="1.4"/>
+<text x="108" y="360" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="17.5" font-weight="700" fill="#F3F4F6" text-anchor="start">2. Host &amp; OpenBot Sandbox Symmetry</text>
+<text x="108" y="386" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="13.5" font-weight="500" fill="#9CA3AF" text-anchor="start">6 checks: GLOBAL_AGENTS &lt;=60L, PRINCIPLES, non-Nix skills.json, comment-sicko, 33+1 skills</text>
+<rect x="108" y="396" width="1080" height="5" rx="2.5" fill="#4ADE80"/>
+<text x="1332" y="376" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="22" font-weight="800" fill="#4ADE80" text-anchor="end">24 / 24</text>
+<rect x="80" y="424" width="1280" height="82" rx="14" fill="#0C1018" stroke="#22293A" stroke-width="1.4"/>
+<text x="108" y="456" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="17.5" font-weight="700" fill="#F3F4F6" text-anchor="start">3. 4-Bot Dual-Tier Gemini Roster, Prompts &amp; Hermes</text>
+<text x="108" y="482" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="13.5" font-weight="500" fill="#9CA3AF" text-anchor="start">5 checks: L1 Neon XHigh + 3x L2 Orchestrator Carbon, 4 prompts &lt;=2000c, Hermes dry-run + gate</text>
+<rect x="108" y="492" width="1080" height="5" rx="2.5" fill="#4ADE80"/>
+<text x="1332" y="472" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="22" font-weight="800" fill="#4ADE80" text-anchor="end">20 / 20</text>
+<rect x="80" y="520" width="1280" height="82" rx="14" fill="#0C1018" stroke="#22293A" stroke-width="1.4"/>
+<text x="108" y="552" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="17.5" font-weight="700" fill="#F3F4F6" text-anchor="start">4. E2E CLI Contracts, 90% Guard, Stacks &amp; Hooks</text>
+<text x="108" y="578" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="13.5" font-weight="500" fill="#9CA3AF" text-anchor="start">7 checks: --dry-run, resource-guard 60/85/92%, --stack hybrid/ds, pre-commit &amp; pre-push blocks</text>
+<rect x="108" y="588" width="1080" height="5" rx="2.5" fill="#4ADE80"/>
+<text x="1332" y="568" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="22" font-weight="800" fill="#4ADE80" text-anchor="end">28 / 28</text>
+<rect x="80" y="616" width="1280" height="82" rx="14" fill="#0C1018" stroke="#22293A" stroke-width="1.4"/>
+<text x="108" y="648" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="17.5" font-weight="700" fill="#F3F4F6" text-anchor="start">5. Transcript Mining &amp; Anti-Bias Eval Sandbox</text>
+<text x="108" y="674" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="13.5" font-weight="500" fill="#9CA3AF" text-anchor="start">2 checks: mine-transcripts secret redaction + eval-sandbox neutral /tmp/work-task-* naming</text>
+<rect x="108" y="684" width="1080" height="5" rx="2.5" fill="#4ADE80"/>
+<text x="1332" y="664" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="22" font-weight="800" fill="#4ADE80" text-anchor="end"> 8 /  8</text>
+<rect x="1396" y="232" width="444" height="466" rx="18" fill="#0D121D" stroke="#4ADE80" stroke-width="1.8"/>
+<text x="1618" y="290" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#9CA3AF" text-anchor="middle" letter-spacing="2">TOTAL SMOKE BENCHMARK</text>
+<text x="1618" y="386" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="88" font-weight="800" fill="#4ADE80" text-anchor="middle">100</text>
+<text x="1618" y="428" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="16" font-weight="700" fill="#F3F4F6" text-anchor="middle">/ 100  -  VERIFIED (25/25)</text>
+<line x1="1450" y1="464" x2="1786" y2="464" stroke="#22293A" stroke-width="1.4"/>
+<text x="1618" y="514" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#9CA3AF" text-anchor="middle" letter-spacing="2">HYGIENE GATE</text>
+<text x="1618" y="582" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="38" font-weight="800" fill="#4ADE80" text-anchor="middle">6 / 6 PASS</text>
+<text x="1618" y="622" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14" font-weight="500" fill="#9CA3AF" text-anchor="middle">verify-hygiene.sh --base main</text>
+<text x="1618" y="662" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14.5" font-weight="700" fill="#2DD4BF" text-anchor="middle">33 Curated Skills (-74.4% Bloat)</text>
+<rect x="80" y="734" width="568" height="224" rx="18" fill="#0C1018" stroke="#2DD4BF" stroke-width="1.5"/>
+<text x="108" y="782" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14" font-weight="800" fill="#2DD4BF" text-anchor="start" letter-spacing="1.2">1-HOP DIRECT vs 2-HOP NESTED</text>
+<text x="108" y="838" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="800" fill="#FFFFFF" text-anchor="start">12/12 vs 12/12  |  3.82x Fewer Tokens</text>
+<text x="108" y="886" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#D1D5DB" text-anchor="start">704k vs 2.69M tok · 12 vs 50 turns · 367s vs 617s (-40.6% latency)</text>
+<text x="108" y="926" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="13" font-weight="600" fill="#9CA3AF" text-anchor="start">Reproduce: bash scripts/smoke-test-benchmark.sh</text>
+<rect x="676" y="734" width="568" height="224" rx="18" fill="#0C1018" stroke="#818CF8" stroke-width="1.5"/>
+<text x="704" y="782" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14" font-weight="800" fill="#818CF8" text-anchor="start" letter-spacing="1.2">3 COMPACT SKILLS vs VANILLA (flash)</text>
+<text x="704" y="838" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="800" fill="#FFFFFF" text-anchor="start">12/12 (100%) vs 9/12 (75%)  |  +25 pp</text>
+<text x="704" y="886" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#D1D5DB" text-anchor="start">0 suppressions (vs # noqa) · 0 purple/Inter slop · -9.2% total tokens</text>
+<text x="704" y="926" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="13" font-weight="600" fill="#9CA3AF" text-anchor="start">Reproduce: bash scripts/smoke-test-benchmark.sh</text>
+<rect x="1272" y="734" width="568" height="224" rx="18" fill="#0C1018" stroke="#FACC15" stroke-width="1.5"/>
+<text x="1300" y="782" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14" font-weight="800" fill="#FACC15" text-anchor="start" letter-spacing="1.2">HOST GLOBAL PLUGIN ISOLATION</text>
+<text x="1300" y="838" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="800" fill="#FFFFFF" text-anchor="start">-22.7k Cold Turn-1 Tokens Saved</text>
+<text x="1300" y="886" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#D1D5DB" text-anchor="start">Isolated vercel-plugin (296 tools) + data-agent-kit (148 tools)</text>
+<text x="1300" y="926" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="13" font-weight="600" fill="#9CA3AF" text-anchor="start">Reproduce: bash scripts/smoke-test-benchmark.sh</text>
+<line x1="80" y1="1008" x2="1840" y2="1008" stroke="#1E2638" stroke-width="1.4"/>
+<text x="80" y="1048" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="16" font-weight="800" fill="#F3F4F6" text-anchor="start">agent-stack v3.1</text>
+<text x="300" y="1048" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14" font-weight="500" fill="#9CA3AF" text-anchor="start">npcmaul/agent-stack</text>
+<text x="1840" y="1048" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14" font-weight="500" fill="#9CA3AF" text-anchor="end">README.md §5 · scripts/smoke-test-benchmark.sh · scripts/verify-hygiene.sh</text>
+</svg>

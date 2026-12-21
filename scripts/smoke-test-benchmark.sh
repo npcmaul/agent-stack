@@ -8,7 +8,7 @@ Usage: bash scripts/smoke-test-benchmark.sh
 Runs the 25-check (100-point) agent-stack v3.1 verification suite across:
   1. Unified Core, 33-Skill Manifest, Contracts & CI (20 pts)
   2. Host & OpenBot Sandbox Symmetry (24 pts)
-  3. 4-Bot Cross-Family Roster, Prompts & Hermes Adapter Readiness (20 pts)
+  3. 4-Bot Dual-Tier Gemini Roster, Prompts & Hermes Adapter Readiness (20 pts)
   4. E2E CLI Contracts, 90% Resource Guard, Stack Starters & Managed Git Hooks (28 pts)
   5. Transcript Mining & Anti-Bias Eval Sandbox (8 pts)
 
@@ -76,13 +76,13 @@ check 4 "Host & Sandbox skills.json are valid JSON and non-Nix" bash -c "jq -e '
 check 4 "comment-sicko registered globally in Host & Sandbox" bash -c "test -f '$HOST_HOME/.gemini/config/agents/comment-sicko.md' && test -f '$OPENBOT_HOME/.gemini/config/agents/comment-sicko.md'"
 check 4 "Host ~/.agents/skills has exact 33 curated skills + grilling ($EXPECTED_HOST_SKILLS total), zero pruned/legacy overlaps" bash -c "test \$(ls -1 '$HOST_HOME/.agents/skills' | wc -l) -eq $EXPECTED_HOST_SKILLS && test -L '$HOST_HOME/.agents/skills/grilling' && test -L '$HOST_HOME/.agents/skills/intent-grill' && test -L '$HOST_HOME/.agents/skills/taste-frontend' && test ! -e '$HOST_HOME/.agents/skills/make-bot-ui' && test ! -e '$HOST_HOME/.agents/skills/ketchup-video' && test ! -e '$HOST_HOME/.agents/skills/omarchy'"
 
-# 3. 4-Bot Cross-Family Roster, Prompts & Hermes Adapter Readiness (20 pts: 5 x 4)
-check 4 "adapters/agy-openbot/bots.json valid 4-bot cross-family roster (L1 Gemini vs L2 Claude, 90% envelope)" jq -e '
+# 3. 4-Bot Dual-Tier Gemini Roster, Prompts & Hermes Adapter Readiness (20 pts: 5 x 4)
+check 4 "adapters/agy-openbot/bots.json valid 4-bot dual-tier Gemini roster (L1 Neon XHigh vs L2 Orchestrator Carbon, 90% envelope)" jq -e '
   (.bots | length) == 4 and
   .host_constraints.max_utilization_pct == 90 and
   .host_constraints.warn_ram_pct == 80 and
-  (.bots[] | select(.handle == "@orchestrator" and .model_family == "gemini")) and
-  ([.bots[] | select(.layer == 2 and .model_family == "claude")] | length) == 3
+  (.bots[] | select(.handle == "@orchestrator" and .model_family == "gemini" and .model == "gemini-4-neon-xhigh")) and
+  ([.bots[] | select(.layer == 2 and .model_family == "gemini" and .model == "gemini-pro-orchestrator")] | length) == 3
 ' "$REPO_ROOT/adapters/agy-openbot/bots.json"
 check 4 "All 4 core/prompts/*.md are valid YAML dicts and <= 2000 chars each" python3 -c "
 import yaml

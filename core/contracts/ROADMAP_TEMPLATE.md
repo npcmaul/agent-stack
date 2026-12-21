@@ -26,6 +26,6 @@ Insert new ideas here before the next `intent-grill` so `@orchestrator` re-seque
 - `TODO` - Queued; `@orchestrator` runs 1 round of `intent-grill` before dispatch
 - `GRILLING` - Frontier options presented to user; awaiting `yes` or override
 - `BUILDING` - Assigned Layer 2 branch executing on `feat/<slice>`
-- `AUDITING` - `@orchestrator` running cross-family Verification-First review
+- `AUDITING` - `@orchestrator` running independent fresh-context Verification-First review
 - `PASS` - `@orchestrator PASS` recorded + pushed via 1-Click Push
 - `DEFERRED` - Explicitly parked by user
