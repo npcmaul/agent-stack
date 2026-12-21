@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/npcmaul/agent-stack/core/contracts/review.schema.json",
+  "title": "Layer 1 Cross-Family Audit Verdict",
+  "description": "Structured cross-family audit verdict issued by @orchestrator (Gemini 4 Neon XHigh) after auditing a Layer 2 branch Evidence Bundle (Claude 5.5).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slice_id",
+    "branch_agent",
+    "head_sha",
+    "reviewer_model_family",
+    "builder_model_family",
+    "hygiene_gate",
+    "verdict",
+    "retry_count",
+    "headline",
+    "top_finding_fixed",
+    "blocking_issues",
+    "gardening_patterns"
+  ],
+  "properties": {
+    "slice_id": { "type": "string", "minLength": 2 },
+    "branch_agent": { "type": "string", "enum": ["@swe", "@harness", "@ds"] },
+    "head_sha": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "reviewer_model_family": { "type": "string", "minLength": 2 },
+    "builder_model_family": { "type": "string", "minLength": 2 },
+    "hygiene_gate": { "type": "string", "enum": ["PASS", "FAIL"] },
+    "verdict": { "type": "string", "enum": ["PASS", "NEEDS_FIX", "ESCALATE_BLOCKED"] },
+    "retry_count": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "headline": { "type": "string", "minLength": 5 },
+    "top_finding_fixed": { "type": "string" },
+    "blocking_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "file", "finding", "repro_command"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["critical", "high", "medium"] },
+          "file": { "type": "string" },
+          "finding": { "type": "string" },
+          "repro_command": { "type": "string" }
+        }
+      }
+    },
+    "gardening_patterns": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

@@ -1,60 +1,36 @@
-# System Architecture and Control Flow
+# System Architecture (`agent-stack` v3.1 - Unified Hybrid Physical 2-Layer Core)
 
-This document defines the architectural layers, component contracts, and runtime control flow of `agent-stack` v2.3.0.
-Every unit listed below maps directly to executable scripts, CI workflows, or configuration files in this repository.
-
----
-
-## 1. Architectural Principles
-
-1. **Single Source of Truth:** All global agent instructions, skills (`pstack/` + `custom-skills/`), subagents, and Antigravity model tiers originate from `agent-stack` and sync identically to Host `agy` and OpenBot Sandbox via [scripts/install.sh](scripts/install.sh).
-2. **Unmodified Upstream + Own Set of Knives:** Files inside `pstack/` mirror [`backnotprop/pstack`](https://github.com/backnotprop/pstack) verbatim with zero local edits, while personal workflow skills live separately under `custom-skills/`.
-3. **Hard Enforcement > Soft Rules:** `AGENTS.md` and skills are secondary guidance; primary enforcement lives in GitHub Actions CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)), Git `pre-commit` hygiene hooks, strict types/linters, and deterministic CLIs.
-4. **One Continuous Engineering Context + One Fresh-Context Reviewer:** Following Lauren Tan's real `pstack` design, `@poteto` owns the full `/poteto-mode` lifecycle while `@interrogator` provides independent cross-family review (`gemini-4-neon-xhigh` vs Claude builder).
-5. **Static Append-Only Global Prefix:** [config/GLOBAL_AGENTS.md](config/GLOBAL_AGENTS.md) stays `<= 60` lines with zero timestamps or volatile session state to keep prompt caches warm.
-6. **Trust Ladder & One-Way Door Discipline:** Autonomy scales incrementally with programmatic verifiability; irreversible `One-Way Door` work always stops at a human gate.
+This document defines the empirically benchmarked **Hybrid Physical 2-Layer** architecture of `agent-stack` v3.1.
+It unifies active `agy` + OpenBot execution (`adapters/agy-openbot/`) and future Hermes Agent `v1.0.2+` execution (`adapters/hermes/`) over a single harness-agnostic `core/`.
 
 ---
 
-## 2. Five-Layer Decomposition
+## 1. Empirical Engineering Principles (Earned via Local Benchmarks)
 
-| Layer | Name | Owned Files | Runtime Targets | Invariants |
-|---|---|---|---|---|
-| **L0** | **Runtime, CI & Containment** | [openbot/openbot-sandbox](openbot/openbot-sandbox), [.github/workflows/ci.yml](.github/workflows/ci.yml) | `mise` `agy` binary + `systemd-run --user --scope` + GitHub Actions | Single CLI (`agy`); `MemoryHigh=5G`, `MemoryMax=6G`, `TasksMax=512`; CI validates scripts, hygiene, and smoke benchmark on every push/PR |
-| **L1** | **Global Rules** | [config/GLOBAL_AGENTS.md](config/GLOBAL_AGENTS.md) | `~/.gemini/AGENTS.md`, `~/Work/openbot-sandbox/home/.gemini/AGENTS.md` | Identical symlink in Host and Sandbox; replaces legacy Nix store symlinks |
-| **L2** | **Skills, Subagents & Model Tiers** | `pstack/skills/*`, `custom-skills/*`, `pstack/agents/comment-sicko.md`, [config/pstack-models.md](config/pstack-models.md) | `~/.agents/skills/`, `~/.gemini/config/agents/`, `~/.agents/pstack-models.md`, `OpenBot/Agents/agent-*/.agents/skills/` | `60` unmodified `pstack` skills + custom skills (`0` name collisions); `0` overlapping legacy Nix skills; `0` duplicate `omarchy*` symlinks; Antigravity-only tiers |
-| **L3** | **Tools, Plugins & Telemetry Mining** | External `agy` MCP config, `~/.gemini/config/plugins/`, [scripts/mine-transcripts.py](scripts/mine-transcripts.py), [scripts/eval-sandbox.sh](scripts/eval-sandbox.sh) | Host & Sandbox `agy` sessions + `/tmp/work-task-*` | Secret-redacted transcript mining feeds `/reflect` & `/correct`; anti-bias neutral eval sandboxes prevent eval-awareness |
-| **L4** | **Project Contract & Hard Hooks** | [openbot/WORKSPACE_AGENTS_TEMPLATE.md](openbot/WORKSPACE_AGENTS_TEMPLATE.md), [openbot/BRIEF_TEMPLATE.md](openbot/BRIEF_TEMPLATE.md), [openbot/ROADMAP_TEMPLATE.md](openbot/ROADMAP_TEMPLATE.md), [openbot/FEATURE_MAP_TEMPLATE.md](openbot/FEATURE_MAP_TEMPLATE.md), [openbot/GARDENING_QUEUE_TEMPLATE.md](openbot/GARDENING_QUEUE_TEMPLATE.md), [openbot/PULL_REQUEST_TEMPLATE.md](openbot/PULL_REQUEST_TEMPLATE.md), [docs/HUMAN_MERGE_GATE.md](docs/HUMAN_MERGE_GATE.md), [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace>/AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/ROADMAP.md`, `docs/FEATURE_MAP.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.git/hooks/pre-commit`, `.git/hooks/pre-push` | Wang 4-Step + Prototyping, interruptible `ROADMAP.md`, Feature Map day-1, Solo Evidence 2-Touchpoint loop, and managed Git `pre-commit` + `pre-push` hygiene hooks |
+1. **Hybrid Physical 2-Layer, Direct Single-Context Default:** Live isolated `agy` benchmarks proved default 2-hop nesting (`L1 -> L2 Sub-Orchestrator -> 3x L3`) scored identically (`12/12`) to 1-hop direct execution while burning `3.82x` total tokens (`2.69M` vs `704k`), `4.17x` LLM turns (`50` vs `12`), and running `68.4%` slower (`617s` vs `367s`). Therefore, `@orchestrator` (Layer 1) routes to autonomous Layer 2 domain bots (`@swe`, `@harness`, `@ds`) that execute **directly in one continuous context** by default, spawning `<= 2` disjoint subagents ONLY for `> 400` LoC splits, breadth-first sweeps, or parallel evals when RAM `< 80%`.
+2. **True Cross-Family Verification Without a 5th Bot:** `@orchestrator` runs **Gemini 4 Neon XHigh** (planning, routing, and Verification-First auditing) while `@swe`, `@harness`, and `@ds` build on **Claude 5.5** (`sonnet-5-5-high`, `opus-5-5-high` alt).
+3. **Compact SkillsBeat Bloated Packs (SkillsBench + Local Proof):** Local A/B testing on `flash` proved 3 compact domain skills (`~900` tokens) lifted behavioral pass rate from `9/12` (`75%`, purple/Inter slop + `# noqa`) to `12/12` (`100%`, `+25 pp`, zero suppressions) while using `9.2%` fewer total tokens (`573k` vs `631k`). `core/skills/manifest.json` curates exactly `33` skills (`74.4%` reduction from `129` installed skills) and isolates global `vercel-plugin` and `data-agent-kit-plugin` bloat (`--isolate-host-plugins`).
+4. **Full Product-to-Engineering Craft:** Every UI repo ships a persistent root **`DESIGN.md`** (5 Design Genres, Taste Dials, OKLCH tokens, 6 Behavioral Retention Mechanics, edge-state/Undo rules) paired with phase-gated `taste-frontend` (landing) OR `impeccable-product` (complex apps) -> `motion-craft` (`emilkowalski` physics) -> `browser-verify-cli` (`agent-browser`, `82-93%` cheaper than `playwright-mcp`).
+5. **90% Hardware Envelope With Explicit Warning Guards:** `scripts/resource-guard.sh` allows full local throughput (`< 80%` RAM: `2` disjoint jobs, `6 GiB` Docker / `9G-11G` OpenBot cgroup), emits warnings and throttles to `1` at `80-89%`, and blocks heavy spawns at `>= 90%` (`~13.8 GiB`) to protect Omarchy/Hyprland.
 
 ---
 
-## 3. Component Contracts
+## 2. Four-Bot Cross-Family Topology & Priority Weighting
 
-| Component | Path | Inputs | Outputs / Side Effects | Failure Mode |
-|---|---|---|---|---|
-| **Symmetrical Installer** | [scripts/install.sh](scripts/install.sh) | `config/`, `pstack/`, `custom-skills/` (`--help`, `--dry-run`) | Symlinks `GLOBAL_AGENTS.md`, `60` pstack + custom skills, `comment-sicko.md`; writes `skills.json` and `pstack-models.md`; cleans legacy overlaps | Non-zero exit (`set -euo pipefail`) or custom/upstream name collision |
-| **Workspace Scaffolder** | [scripts/init-workspace.sh](scripts/init-workspace.sh) | `<workspace-path> [--stack python\|ts]` (`--help`, `--dry-run`) | Creates `AGENTS.md`, `handoff/BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/ROADMAP.md`, `docs/FEATURE_MAP.md`, `.github/PULL_REQUEST_TEMPLATE.md`, optional stack starter, and managed Git `pre-commit` + `pre-push` hygiene hooks | Exit `1` if path argument is omitted or stack is unsupported |
-| **Hygiene Gate** | [scripts/verify-hygiene.sh](scripts/verify-hygiene.sh) | `<git-repo-path>` (`--help`, `--json`) | Runs 5 checks: `git diff --check` (excluding `pstack/`), sensitive filenames, code anti-cheat markers, actionable lint/type suppression blocking, and raw secret patterns | Exit `2` on any violation; exit `0` on `PASS` |
-| **Transcript Miner** | [scripts/mine-transcripts.py](scripts/mine-transcripts.py) | `--dir <brain-dir>` (read-only) | Secret-redacted Markdown or JSON summary of recurring failures, non-zero exits, sandbox blocks, and user corrections | Exit `1` if target directory does not exist |
-| **Anti-Bias Eval Sandbox** | [scripts/eval-sandbox.sh](scripts/eval-sandbox.sh) | Optional `<fixture-dir>` | Creates `/tmp/work-task-XXXXXX` Git repo with neutral naming (no `eval`/`test`/`grade` words) to prevent agent eval-awareness | Exit `1` if fixture directory is missing |
-| **Smoke Benchmark** | [scripts/smoke-test-benchmark.sh](scripts/smoke-test-benchmark.sh) | Live Host, Sandbox, and ephemeral `/tmp` fixtures (`--help`) | Runs 24 weighted checks (`100` points) across 5 categories and prints `BENCHMARK SCORE: X / 100` | Exit `1` if score `< 100` |
-| **OpenBot Launcher** | [openbot/openbot-sandbox](openbot/openbot-sandbox) | Latest `~/Applications/OpenBot-*-x86_64.AppImage` | Isolates `HOME` and XDG paths under `~/Work/openbot-sandbox/home` inside a `systemd-run` memory-capped scope | Exit `1` if AppImage is missing |
+| Bot | Layer | Priority | Model Family & Slug | Owned Core Skills | Primary Artifacts & Gates |
+|---|---|---|---|---|---|
+| **`@orchestrator`** | L1 (Sole User Contact) | `100%` | Gemini (`gemini-4-neon-xhigh`) | `9` L1 + `11` shared (`20`) | `BRIEF.md`, `DESIGN.md`, `ROADMAP.md`, `REVIEW.md` (`review.schema.json`), `second-brain` & `graphify` MCP |
+| **`@swe`** | L2 Autonomous Branch | `45%` | Claude (`claude-sonnet-5-5-high`) | `4` SWE + `11` shared (`15`) | `DESIGN.md`, `taste-frontend` OR `impeccable-product`, `motion-craft`, `browser-verify-cli`, `tsc`/`eslint` |
+| **`@harness`** | L2 Autonomous Branch | `35%` | Claude (`claude-sonnet-5-5-high`) | `5` Harness + `11` shared (`16`) | Deterministic-before-LLM, `memory-reliability` (SHA-256 anti-echo), `Promptfoo`/`Inspect AI`, `mcp-builder` |
+| **`@ds`** | L2 Autonomous Branch | `20%` | Claude (`claude-sonnet-5-5-high`) | `4` DS + `11` shared (`15`) | DuckDB/`marimo`/`uv`/MLflow, `ds-repro-guard` (2x SHA-256 determinism + counterfactual leakage test) |
 
 ---
 
-<img src="docs/assets/end-to-end-workflow.svg" alt="End-to-end workflow: strategic layer, @poteto execution, hygiene gate, @interrogator review loop" width="100%">
+## 3. Portable Core vs. Thin Runtime Adapters
 
-## 4. Runtime Control Flow & Boundaries
-
-### 4.1 GUI vs CLI Automation Boundary in OpenBot
-
-- **OpenBot Desktop GUI owns:** Bot creation, deletion, model slug selection, and system prompt binding inside `openbot.db` (event-sourced SQLite).
-- **CLI (`scripts/install.sh`) owns:** Filesystem synchronization of `GLOBAL_AGENTS.md`, `skills.json`, `comment-sicko.md`, `pstack-models.md`, all `60` `pstack` skills, and `custom-skills/` into Host, Sandbox, and every `OpenBot/Agents/agent-*/.agents/skills/` directory.
-
-### 4.2 Seamless Delivery, `/slice-grill` & Review Loop
-
-1. During Alexandr Wang Step 1-2, operator qualifies `handoff/BRIEF.md`, settles novel `0 -> 1` forks via throwaway `playbooks/prototype.md` if needed, and locks interruptible slices in `docs/ROADMAP.md` (`playbooks/multi-phase-plan.md`).
-2. Before coding each slice, `@poteto` runs 1 frontier round of `/slice-grill` (silently pre-polished via `/reframe` + `/sharpen` with real-world best references as defaults); operator replies `yes`, overrides preferences, or interrupts `docs/ROADMAP.md`.
-3. `@poteto` executes `/poteto-mode` on `feat/<slice>` (`<= 400` net logic LoC), proves behavior on the live artifact, runs `/no-comments` via `comment-sicko`, passes `scripts/verify-hygiene.sh --base origin/main`, and mentions `@interrogator`.
-4. `@interrogator` audits in fresh context (`gemini-4-neon-xhigh`), writes `PASS` or `NEEDS_FIX` + 1-line Top Finding Fixed to `handoff/REVIEW.md`, appends recurring patterns to `handoff/GARDENING_QUEUE.md`, and on `PASS` updates slice status directly in `docs/ROADMAP.md` and `docs/FEATURE_MAP.md`.
-5. `@poteto` shows a **1-Screen Evidence Report** inside OpenBot and waits for **1-Click Push approval**; after push (and squash-merge + `git pull` when `gh` PAT is set), `@poteto` immediately opens `/slice-grill` for the next `TODO` slice in `docs/ROADMAP.md`.
+| Subsystem | Portable Core (`core/`) | Active Adapter (`adapters/agy-openbot/`) | Future Adapter (`adapters/hermes/`) |
+|---|---|---|---|
+| **Rules & Prompts** | `config/GLOBAL_AGENTS.md`, `core/rules/PRINCIPLES.md`, `core/prompts/*.md` | Symlinked to `~/.gemini/AGENTS.md` + OpenBot GUI prompts | Copied to `~/.hermes/profiles/<role>/SOUL.md` |
+| **Skills (`33` Curated)** | `core/skills/manifest.json` (`16` verbatim `pstack` + `17` domain skills) | Symlinked via `scripts/install.sh` (optional per-bot `agent-roles.json` scoping) | Copied via `cp -a` (Docker `hermes-skills-safe` compliant) |
+| **Contracts & Schemas** | `DESIGN_TEMPLATE.md`, `BRIEF_TEMPLATE.md`, `ROADMAP_TEMPLATE.md`, `branch-handoff.schema.json`, `review.schema.json` | File handoffs + `@mention` triggers | Hermes `kanban.db` + native `delegate_task` JSON contracts |
+| **Containment & Guards** | `scripts/resource-guard.sh`, `scripts/verify-hygiene.sh`, `scripts/eval-sandbox.sh` | `openbot-sandbox` (`MemoryHigh=9G`, `MemoryMax=11G`) + `mine-transcripts.py` | Hardened `6144 MB` / `4 CPU` Docker + `hermes verify` + `state.db` |

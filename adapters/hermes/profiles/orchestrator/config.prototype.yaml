@@ -1,0 +1,72 @@
+# PROTOTYPE / ASPIRING - Hermes Agent v1.0.2+ Profile: orchestrator (Layer 1)
+# Activate ONLY after passing adapters/hermes/MIGRATION_CHECKLIST.md (post-2027-01-09).
+profile:
+  name: orchestrator
+  layer: 1
+  status: prototype
+  target_hermes_version: ">=1.0.2"
+  skill_manifest_profile: orchestrator
+  soul_source: core/prompts/orchestrator.md
+
+dashboard:
+  sessions: gateway
+
+prompt_caching:
+  enabled: true
+  cache_ttl: auto
+
+model:
+  primary_slot:
+    family: gemini
+    provider: "__L1_PROVIDER__" # google-ai-ultra-oauth (public pilot) | gemini-api-key (private)
+    model: "gemini-4-neon-xhigh"
+  fallback_chain:
+    - provider: "__FALLBACK_PROVIDER__"
+      model: "__FALLBACK_MODEL__"
+
+terminal:
+  backend: docker
+  container_cpu: 4
+  container_memory: 6144
+  container_disk: 20480
+  container_persistent: true
+  docker_mount_cwd_to_workspace: false
+  docker_network: true
+  docker_shm_size: 1g
+  docker_forward_env: []
+  docker_extra_args:
+    - --pids-limit=512
+  docker_run_as_host_user: false
+  persistent_shell: true
+
+skills:
+  loading_mode: tiered_on_demand
+  copy_mode_for_docker_safe_mount: true # MUST use cp -a (never symlink)
+
+# 90% device envelope gated by scripts/resource-guard.sh (80% warn -> 1; >=90% block)
+delegation:
+  max_concurrent_children: 2
+
+kanban:
+  enabled: true
+  max_concurrent_dispatch: 2
+
+memory:
+  disable_memory_wiki_plugin: true
+  bounded_core_files: true
+
+mcp_servers:
+  second-brain:
+    command: "__SECOND_BRAIN_BIN__"
+    args: ["serve", "--registry-path", "__SECOND_BRAIN_REGISTRY__"]
+    connect_timeout: 20.0
+    enabled: true
+  graphify:
+    command: "__GRAPHIFY_BIN__"
+    args: ["__GRAPHIFY_ARGS__"]
+    connect_timeout: 20.0
+    enabled: true
+
+cron:
+  allow_consumer_oauth_execution: false
+  allowed_job_classes: [deterministic_hygiene, security_osv_audit, git_status_digest, state_db_reflection]

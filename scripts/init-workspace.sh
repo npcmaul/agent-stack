@@ -5,20 +5,21 @@ usage() {
   cat <<'EOF'
 Usage: bash scripts/init-workspace.sh <workspace-path> [OPTIONS]
 
-Scaffolds a project workspace with agent-stack Layer 4 contracts and hard hooks:
-  - AGENTS.md (project contract)
-  - handoff/BRIEF.md (Strategic Brief with Wang 4-Step + Prototyping)
+Scaffolds a project workspace with agent-stack v3.1 Hybrid Physical 2-Layer contracts and hard hooks:
+  - AGENTS.md (project contract for @orchestrator + @swe/@harness/@ds)
+  - DESIGN.md (Google Stitch / awesome-design-md + 5 Genres + Taste Dials + 6 Retention Hooks)
+  - handoff/BRIEF.md (5-Part Filter + Strategy/Offer + Wang 4-Step <= 55 lines)
   - handoff/GARDENING_QUEUE.md (Pattern Buffer Queue: OPEN -> LINT_BLOCKED -> WEEDED)
-  - docs/ROADMAP.md (Interruptible Slice Roadmap <= 60 lines)
+  - docs/ROADMAP.md (Branch-tagged interruptible Slice Roadmap <= 60 lines)
   - docs/FEATURE_MAP.md (Materialized technical memory, DX Foundations & Gotchas)
   - .github/PULL_REQUEST_TEMPLATE.md (Optional PR template for branch pushes)
-  - Optional day-1 stack hard-constraint starter (--stack python|ts)
+  - Optional day-1 stack starter (--stack ts-react|python-harness|python-ds|hybrid; aliases: ts, python)
   - Managed Git pre-commit and pre-push hygiene hooks (if workspace is a Git repository)
 
 Options:
-  --stack <python|ts>  Copy day-1 strict linter/type/boundary starter for Python or TypeScript.
-  --dry-run            Preview planned file creations and hook install without modifying disk.
-  -h, --help           Show this help message and exit.
+  --stack <name>  ts-react | python-harness | python-ds | hybrid (legacy aliases: ts, python)
+  --dry-run       Preview planned file creations and hook install without modifying disk.
+  -h, --help      Show this help message and exit.
 EOF
 }
 
@@ -38,7 +39,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --stack)
       if [[ $# -lt 2 ]]; then
-        echo "Error: --stack requires a value (python or ts). Actionable fix: pass '--stack python' or '--stack ts'." >&2
+        echo "Error: --stack requires a value (ts-react, python-harness, python-ds, hybrid). Actionable fix: pass '--stack ts-react'." >&2
         exit 1
       fi
       STACK="$2"
@@ -61,16 +62,25 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$TARGET_DIR" ]]; then
-  echo "Error: missing <workspace-path>. Actionable fix: run 'bash scripts/init-workspace.sh <path> [--stack python|ts]'." >&2
+  echo "Error: missing <workspace-path>. Actionable fix: run 'bash scripts/init-workspace.sh <path> [--stack ts-react|python-harness|python-ds|hybrid]'." >&2
   exit 1
 fi
 
-if [[ -n "$STACK" && "$STACK" != "python" && "$STACK" != "ts" ]]; then
-  echo "Error: unsupported --stack '$STACK'. Actionable fix: use '--stack python' or '--stack ts'." >&2
-  exit 1
-fi
+# Map legacy aliases cleanly
+case "$STACK" in
+  "") ;;
+  ts) STACK="ts-react" ;;
+  python) STACK="python-harness" ;;
+  ts-react|python-harness|python-ds|hybrid) ;;
+  *)
+    echo "Error: unsupported --stack '$STACK'. Actionable fix: use ts-react, python-harness, python-ds, or hybrid." >&2
+    exit 1
+    ;;
+esac
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONTRACTS_DIR="$REPO_ROOT/core/contracts"
+STACKS_DIR="$REPO_ROOT/core/stacks"
 HYGIENE_SCRIPT="$REPO_ROOT/scripts/verify-hygiene.sh"
 
 if [[ "$DRY_RUN" -eq 0 ]]; then
@@ -84,6 +94,7 @@ copy_if_missing() {
     if [[ "$DRY_RUN" -eq 1 ]]; then
       echo "[dry-run] Would create $dest"
     else
+      mkdir -p "$(dirname "$dest")"
       cp "$src" "$dest"
       echo "Created $dest"
     fi
@@ -92,18 +103,33 @@ copy_if_missing() {
   fi
 }
 
-copy_if_missing "$REPO_ROOT/openbot/WORKSPACE_AGENTS_TEMPLATE.md" "$TARGET_DIR/AGENTS.md"
-copy_if_missing "$REPO_ROOT/openbot/BRIEF_TEMPLATE.md" "$TARGET_DIR/handoff/BRIEF.md"
-copy_if_missing "$REPO_ROOT/openbot/GARDENING_QUEUE_TEMPLATE.md" "$TARGET_DIR/handoff/GARDENING_QUEUE.md"
-copy_if_missing "$REPO_ROOT/openbot/ROADMAP_TEMPLATE.md" "$TARGET_DIR/docs/ROADMAP.md"
-copy_if_missing "$REPO_ROOT/openbot/FEATURE_MAP_TEMPLATE.md" "$TARGET_DIR/docs/FEATURE_MAP.md"
-copy_if_missing "$REPO_ROOT/openbot/PULL_REQUEST_TEMPLATE.md" "$TARGET_DIR/.github/PULL_REQUEST_TEMPLATE.md"
+copy_if_missing "$CONTRACTS_DIR/WORKSPACE_AGENTS_TEMPLATE.md" "$TARGET_DIR/AGENTS.md"
+copy_if_missing "$CONTRACTS_DIR/DESIGN_TEMPLATE.md" "$TARGET_DIR/DESIGN.md"
+copy_if_missing "$CONTRACTS_DIR/BRIEF_TEMPLATE.md" "$TARGET_DIR/handoff/BRIEF.md"
+copy_if_missing "$CONTRACTS_DIR/GARDENING_QUEUE_TEMPLATE.md" "$TARGET_DIR/handoff/GARDENING_QUEUE.md"
+copy_if_missing "$CONTRACTS_DIR/ROADMAP_TEMPLATE.md" "$TARGET_DIR/docs/ROADMAP.md"
+copy_if_missing "$CONTRACTS_DIR/FEATURE_MAP_TEMPLATE.md" "$TARGET_DIR/docs/FEATURE_MAP.md"
+copy_if_missing "$CONTRACTS_DIR/PULL_REQUEST_TEMPLATE.md" "$TARGET_DIR/.github/PULL_REQUEST_TEMPLATE.md"
 
-if [[ "$STACK" == "python" ]]; then
-  copy_if_missing "$REPO_ROOT/openbot/stacks/python/pyproject.toml" "$TARGET_DIR/pyproject.toml"
-elif [[ "$STACK" == "ts" ]]; then
-  copy_if_missing "$REPO_ROOT/openbot/stacks/ts/eslint.boundaries.mjs" "$TARGET_DIR/eslint.boundaries.mjs"
-fi
+case "$STACK" in
+  ts-react)
+    copy_if_missing "$STACKS_DIR/ts-react/eslint.boundaries.mjs" "$TARGET_DIR/eslint.boundaries.mjs"
+    ;;
+  python-harness)
+    copy_if_missing "$STACKS_DIR/python-harness/pyproject.toml" "$TARGET_DIR/pyproject.toml"
+    copy_if_missing "$STACKS_DIR/python-harness/promptfoo.yaml" "$TARGET_DIR/evals/promptfoo.yaml"
+    ;;
+  python-ds)
+    copy_if_missing "$STACKS_DIR/python-ds/pyproject.toml" "$TARGET_DIR/pyproject.toml"
+    copy_if_missing "$STACKS_DIR/python-ds/test_leakage_guard.py" "$TARGET_DIR/tests/test_leakage_guard.py"
+    ;;
+  hybrid)
+    copy_if_missing "$STACKS_DIR/ts-react/eslint.boundaries.mjs" "$TARGET_DIR/eslint.boundaries.mjs"
+    copy_if_missing "$STACKS_DIR/python-harness/pyproject.toml" "$TARGET_DIR/pyproject.toml"
+    copy_if_missing "$STACKS_DIR/python-harness/promptfoo.yaml" "$TARGET_DIR/evals/promptfoo.yaml"
+    copy_if_missing "$STACKS_DIR/python-ds/test_leakage_guard.py" "$TARGET_DIR/tests/test_leakage_guard.py"
+    ;;
+esac
 
 # Install deterministic Git pre-commit and pre-push hygiene hooks if target is a Git repository
 if [[ -d "$TARGET_DIR" ]] && git -C "$TARGET_DIR" rev-parse --git-dir >/dev/null 2>&1; then

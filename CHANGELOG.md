@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.0 - 2026-12-22
+
+- Upgraded architecture to an empirically benchmarked **Hybrid Physical 2-Layer 4-Bot Cross-Family Topology** (`@orchestrator` on `gemini-4-neon-xhigh` as sole user point of contact & cross-family Verification-First gate; `@swe` `45%`, `@harness` `35%`, and `@ds` `20%` on `claude-sonnet-5-5-high` / `claude-opus-5-5-high` executing directly in single context by default, with `<= 2` conditional disjoint subagents gated by `scripts/resource-guard.sh`).
+- Converged `agent-stack` (`adapters/agy-openbot/`) and future Hermes Agent `v1.0.2+` migration (`adapters/hermes/`) over one 100% harness-agnostic `core/` (`rules/`, `prompts/`, `skills/`, `contracts/`, `stacks/`), keeping vendored `pstack/` strictly untouched (`0` local edits).
+- Curated `core/skills/manifest.json` down to **33 compact SkillsBench-compliant skills** (`16` verbatim high-ROI `pstack` skills + `17` compact `<= 180`-line domain skills across `l1/`, `swe/`, `harness/`, `ds/`, `shared` - a `74.4%` reduction from `129` installed skills) and added `--isolate-host-plugins` to `scripts/install.sh` to move bloated global `vercel-plugin` and `data-agent-kit-plugin` into opt-in `~/.gemini/config/plugins-disabled/`.
+- Added full product, market-fit, design, motion, and anti-echo memory coverage from `principle.md`: root `DESIGN.md` contract (`core/contracts/DESIGN_TEMPLATE.md` with OKLCH tokens, 5 Design Genres, Taste Dials, 6 Behavioral Retention hooks, and break-testing), phase-gated `taste-frontend` (`Leonxlnx/taste-skill`) / `impeccable-product` (`pbakaus/impeccable`) / `motion-craft` (`emilkowalski/skills`) / `browser-verify-cli` (`vercel-labs/agent-browser`), Layer 1 `product-discovery`, `strategy-offer`, `fde-deploy`, `gtm-growth-loop`, and `@harness` `memory-reliability` (SHA-256 anti-echo fact fingerprints in `branch-handoff.schema.json`).
+- Added `scripts/resource-guard.sh` (`< 80%` RAM: `2` disjoint jobs; `80-89%`: warn + throttle to `1`; `>= 90%`: block heavy spawns), raised OpenBot cgroup caps (`MemoryHigh=9G`, `MemoryMax=11G`) and Hermes Docker caps (`6144 MB`, `4` CPUs), expanded `init-workspace.sh --stack ts-react|python-harness|python-ds|hybrid`, upgraded `verify-hygiene.sh` to 6 checks, and updated `smoke-test-benchmark.sh` (`25` checks / `100` pts) and `.github/workflows/ci.yml`.
+
 ## 2.3.0 - 2026-12-13
 
 - Added personal custom skill `custom-skills/slice-grill/SKILL.md` (`/slice-grill`), combining a silent `/reframe` + `/sharpen` pre-polish pass with `grilling`'s Design-Tree frontier format so every option meets a high real-world quality floor and replying `yes` selects proven real-world best references immediately.

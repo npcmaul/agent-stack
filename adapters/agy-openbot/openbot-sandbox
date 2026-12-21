@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+HOST_HOME="${HOME}"
+APP_DIR="$HOST_HOME/Applications"
+SANDBOX_ROOT="$HOST_HOME/Work/openbot-sandbox"
+SANDBOX_HOME="$SANDBOX_ROOT/home"
+SANDBOX_WORKSPACES="$SANDBOX_ROOT/workspaces"
+
+if [[ -x "$REPO_ROOT/scripts/resource-guard.sh" ]]; then
+  bash "$REPO_ROOT/scripts/resource-guard.sh" --check-spawn || {
+    echo "Error: host RAM/swap >= 90% safety ceiling. Actionable fix: close heavy processes before launching OpenBot." >&2
+    exit 3
+  }
+fi
+
+APPIMAGE="$(ls -1 "$APP_DIR"/OpenBot-*-x86_64.AppImage 2>/dev/null | sort -V | tail -n 1 || true)"
+if [[ -z "$APPIMAGE" || ! -x "$APPIMAGE" ]]; then
+  echo "Error: OpenBot x86_64 AppImage not found or not executable in $APP_DIR" >&2
+  exit 1
+fi
+
+mkdir -p \
+  "$SANDBOX_HOME/.config" \
+  "$SANDBOX_HOME/.local/share" \
+  "$SANDBOX_HOME/.cache" \
+  "$SANDBOX_WORKSPACES"
+
+AGY_FALLBACK="$(ls -1d "$HOST_HOME"/.local/share/mise/installs/antigravity-cli/* 2>/dev/null | sort -V | tail -n 1 || true)"
+export PATH="$HOST_HOME/.local/state/omarchy/agent-accounts/bin:/usr/local/bin:/usr/bin:/bin:$HOST_HOME/.local/bin:$HOST_HOME/.nix-profile/bin${AGY_FALLBACK:+:$AGY_FALLBACK}"
+export HOME="$SANDBOX_HOME"
+export XDG_CONFIG_HOME="$SANDBOX_HOME/.config"
+export XDG_DATA_HOME="$SANDBOX_HOME/.local/share"
+export XDG_CACHE_HOME="$SANDBOX_HOME/.cache"
+export ELECTRON_OZONE_PLATFORM_HINT="auto"
+
+cd "$SANDBOX_WORKSPACES"
+
+# 90% host envelope with safety margin for Omarchy/Hyprland (MemoryHigh=9G, MemoryMax=11G)
+if command -v systemd-run >/dev/null 2>&1 && systemd-run --user --scope --quiet true 2>/dev/null; then
+  exec systemd-run --user --scope \
+    --unit="openbot-sandbox-$$" \
+    -p MemoryHigh=9G \
+    -p MemoryMax=11G \
+    -p TasksMax=768 \
+    -- "$APPIMAGE" "$@"
+else
+  exec "$APPIMAGE" "$@"
+fi

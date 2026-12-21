@@ -1,0 +1,53 @@
+# PROTOTYPE / ASPIRING - Hermes Agent v1.0.2+ Profile: ds (Layer 2, 20% Priority)
+profile:
+  name: ds
+  layer: 2
+  priority_weight_pct: 20
+  status: prototype
+  target_hermes_version: ">=1.0.2"
+  skill_manifest_profile: ds
+  soul_source: core/prompts/ds.md
+
+dashboard:
+  sessions: gateway
+
+prompt_caching:
+  enabled: true
+  cache_ttl: auto
+
+model:
+  primary_slot:
+    family: claude
+    provider: "__L2_PROVIDER__"
+    model: "claude-sonnet-5-5-high"
+
+terminal:
+  backend: docker
+  container_cpu: 4
+  container_memory: 6144
+  container_disk: 20480
+  container_persistent: true
+  docker_mount_cwd_to_workspace: false
+  docker_network: true
+  docker_shm_size: 1g
+  docker_forward_env: []
+  docker_extra_args: ["--pids-limit=512"]
+  docker_run_as_host_user: false
+
+skills:
+  loading_mode: tiered_on_demand
+  copy_mode_for_docker_safe_mount: true
+
+delegation:
+  max_concurrent_children: 2
+
+memory:
+  disable_memory_wiki_plugin: true
+  bounded_core_files: true
+
+mcp_servers:
+  graphify:
+    command: "__GRAPHIFY_BIN__"
+    args: ["__GRAPHIFY_ARGS__"]
+    connect_timeout: 20.0
+    enabled: true
