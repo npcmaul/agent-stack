@@ -96,11 +96,11 @@ agent-stack/
 ├── vendor/UPSTREAM_SOURCES.md        # MIT provenance, adoption evidence, and companion CLI setup
 ├── docs/
 │   ├── assets/                       # v3.1 Visual Explainer SVGs (hero, workflow, benchmark scoreboard)
+│   ├── GUIDEBOOK.md                  # Comprehensive Indonesian v3.1.1 operational guidebook, 33-skill catalog & 20 QnAs
 │   ├── WORKFLOW_STANDARD.md          # Canonical Hybrid Physical 2-Layer workflow standard
 │   ├── HUMAN_MERGE_GATE.md           # Solo Evidence 2-Touchpoint loop and Team/Production upgrade path
 │   ├── OPENBOT_SETUP.md              # OpenBot Desktop GUI vs CLI boundary and 4-bot wiring guide
-│   ├── PERSONAL_PREFERENCES.md       # Permanent writing, epistemic, Git, and GitHub doc standards
-│   └── PSTACK_WORKFLOW_GUIDEBOOK.md  # Historical Lauren Tan pstack reference catalog and QnAs
+│   └── PERSONAL_PREFERENCES.md       # Permanent writing, epistemic, Git, and GitHub doc standards
 └── scripts/
     ├── install.sh                    # Delegates to adapters/agy-openbot/install.sh (--dry-run, --isolate-host-plugins)
     ├── init-workspace.sh             # Scaffolds DESIGN.md, contracts, stack starters, pre-commit & pre-push hooks
@@ -171,14 +171,15 @@ bash adapters/hermes/install.sh --dry-run
 
 1. [README.md](README.md) - System purpose, architecture summary, empirical scoreboard, quickstart, and provenance.
 2. [ARCHITECTURE.md](ARCHITECTURE.md) - Architectural principles, layer decomposition, executable component contracts, and control flow.
-3. [docs/WORKFLOW_STANDARD.md](docs/WORKFLOW_STANDARD.md) - Canonical Hybrid Physical 2-Layer workflow across Discovery, SWE, Harness, and DS.
-4. [docs/HUMAN_MERGE_GATE.md](docs/HUMAN_MERGE_GATE.md) - Solo Evidence 2-Touchpoint loop (`intent-grill` -> 1-Screen Report + 1-Click Push) and Team/Production upgrade path.
-5. [docs/OPENBOT_SETUP.md](docs/OPENBOT_SETUP.md) - OpenBot GUI vs CLI boundary, 4-bot Dual-Tier Gemini setup, and `agent-roles.json` scoping.
-6. [adapters/hermes/MIGRATION_CHECKLIST.md](adapters/hermes/MIGRATION_CHECKLIST.md) & [adapters/hermes/PROVIDER_AUTH_MATRIX.md](adapters/hermes/PROVIDER_AUTH_MATRIX.md) - Post-`2027-01-09` Hermes Agent `v1.0.2+` graduation gates and provider compliance rules.
-7. [vendor/UPSTREAM_SOURCES.md](vendor/UPSTREAM_SOURCES.md) - Upstream MIT provenance, adoption benchmarks, and companion CLI commands.
-8. [docs/PERSONAL_PREFERENCES.md](docs/PERSONAL_PREFERENCES.md) - Permanent writing, epistemic, commit, GitHub documentation, and Omarchy host standards.
-9. [pstack/docs/harness/antigravity.md](pstack/docs/harness/antigravity.md) - Upstream Antigravity (`agy`) harness mapping for `pstack`.
-10. [CHANGELOG.md](CHANGELOG.md) - Full release history (`v1.0.0` -> `v3.1.1`).
+3. [docs/GUIDEBOOK.md](docs/GUIDEBOOK.md) - Complete Indonesian v3.1.1 operational guidebook: empirical rationale, end-to-end journey, 33-skill catalog, `DESIGN.md` craft, residual gaps, and 20 anti-critique QnAs.
+4. [docs/WORKFLOW_STANDARD.md](docs/WORKFLOW_STANDARD.md) - Canonical Hybrid Physical 2-Layer workflow across Discovery, SWE, Harness, and DS.
+5. [docs/HUMAN_MERGE_GATE.md](docs/HUMAN_MERGE_GATE.md) - Solo Evidence 2-Touchpoint loop (`intent-grill` -> 1-Screen Report + 1-Click Push) and Team/Production upgrade path.
+6. [docs/OPENBOT_SETUP.md](docs/OPENBOT_SETUP.md) - OpenBot GUI vs CLI boundary, 4-bot Dual-Tier Gemini setup, and `agent-roles.json` scoping.
+7. [adapters/hermes/MIGRATION_CHECKLIST.md](adapters/hermes/MIGRATION_CHECKLIST.md) & [adapters/hermes/PROVIDER_AUTH_MATRIX.md](adapters/hermes/PROVIDER_AUTH_MATRIX.md) - Post-`2027-01-09` Hermes Agent `v1.0.2+` graduation gates and provider compliance rules.
+8. [vendor/UPSTREAM_SOURCES.md](vendor/UPSTREAM_SOURCES.md) - Upstream MIT provenance, adoption benchmarks, and companion CLI commands.
+9. [docs/PERSONAL_PREFERENCES.md](docs/PERSONAL_PREFERENCES.md) - Permanent writing, epistemic, commit, GitHub documentation, and Omarchy host standards.
+10. [pstack/docs/harness/antigravity.md](pstack/docs/harness/antigravity.md) - Upstream Antigravity (`agy`) harness mapping for `pstack`.
+11. [CHANGELOG.md](CHANGELOG.md) - Full release history (`v1.0.0` -> `v3.1.1`).
 
 ---
 

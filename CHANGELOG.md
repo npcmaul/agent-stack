@@ -4,6 +4,7 @@
 
 - Switched all three Layer 2 autonomous branches (`@swe`, `@harness`, `@ds`) from `Claude 5.5` to **`gemini-pro-orchestrator` (`Orchestrator (Carbon)`)** (with `gemini-pro-orchestrator-neon` / `Orchestrator (Neon)` as heavy alternative) across `adapters/agy-openbot/bots.json`, `openbot/bots.json`, `adapters/hermes/profiles/{swe,harness,ds}/config.prototype.yaml`, `config/GLOBAL_AGENTS.md`, `core/prompts/*.md`, `core/contracts/*`, `scripts/smoke-test-benchmark.sh`, `scripts/eval-sandbox.sh`, and all repository documentation.
 - Restored full **GitHub Repository Documentation Standard** structure (`docs/PERSONAL_PREFERENCES.md` Section 3) across `README.md`, `ARCHITECTURE.md`, and refreshed v3.1 dark-theme Visual Explainer SVGs (`docs/assets/hero-hybrid-2layer-stack.svg`, `docs/assets/end-to-end-workflow.svg`, `docs/assets/benchmark-scoreboard.svg`).
+- Replaced the legacy v2.2.1 `docs/PSTACK_WORKFLOW_GUIDEBOOK.md` with the comprehensive Indonesian v3.1.1 operational guidebook [`docs/GUIDEBOOK.md`](docs/GUIDEBOOK.md) covering empirical benchmark rationale, 3-mode comparison, 8-stage end-to-end customer journey, full `33`-skill catalog, `DESIGN.md` craft, `90%` hardware guard, Hermes graduation roadmap, `6` honest residual gaps, and `20` anti-critique QnAs.
 
 ## 3.1.0 - 2026-12-22
 
