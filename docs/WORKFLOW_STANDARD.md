@@ -16,8 +16,8 @@ The user interacts exclusively with `@orchestrator`, which enforces Executive Pr
    - Run 1 compact frontier round of `2-4` zero-strawman options pre-polished via `/reframe` + `/sharpen` (real-world best reference as default).
    - Lock `handoff/BRIEF.md` (`<= 55` lines), root `DESIGN.md` (`<= 120` lines for UI work), and interruptible branch-tagged `docs/ROADMAP.md` (`<= 60` lines).
 3. **Staged Branch Routing & Fresh-Context Audit:**
-   - Route single-branch slices (`<= 400` net logic LoC) or staged waves (e.g., Wave 1 parallel `@harness` + `@ds` -> Wave 2 `@swe` consuming verified artifacts) gated by `scripts/resource-guard.sh` (`< 80%` RAM: `<= 2` disjoint jobs; `80-89%`: warn + throttle to `1`; `>= 90%`: block heavy spawns).
-   - Audit every `L2 -> L1` `branch-handoff.schema.json` bundle Verification-Artifacts-First (`verify-hygiene.sh --base origin/main`, `graphify` `get_pr_impact`, SHA-256 anti-echo fact fingerprints), issue `review.schema.json` (`PASS` / `NEEDS_FIX`, `MAX_RETRIES=3`), update `ROADMAP.md` & `FEATURE_MAP.md`, persist durable lessons to `second-brain`, and present a 1-Screen Headline Report + 1-Click Push.
+   - Route single-branch slices (`<= 400` net logic LoC) or staged waves (e.g., Wave 1 parallel `@harness` + `@ds` -> Wave 2 `@swe` consuming verified artifacts) guided by `scripts/resource-guard.sh` (`< 80%` RAM: `<= 2` disjoint jobs; `80-89%`: warn + throttle to `1`; `>= 90%`: block heavy spawns).
+   - Audit every `L2 -> L1` Evidence Bundle (guided by the non-enforced `branch-handoff.schema.json` checklist) Verification-Artifacts-First (`verify-hygiene.sh --base origin/main`, `graphify` `get_pr_impact`, live runtime proof), write `PASS` or `NEEDS_FIX` (`MAX_RETRIES=3`, guided by the non-enforced `review.schema.json` checklist) to `handoff/REVIEW.md`, update `ROADMAP.md` & `FEATURE_MAP.md`, persist durable lessons to `second-brain`, and present a 1-Screen Headline Report + 1-Click Push.
 
 ### Layer 2: Autonomous Domain Branches (`gemini-pro-orchestrator` / `Orchestrator (Carbon)` - Direct Single-Context Default)
 
@@ -31,4 +31,43 @@ All three branches run **directly in one continuous context** by default (`1-hop
 
 - **Circuit Breaker (`MAX_RETRIES=3`):** Same premise `2x` -> `attack-the-premise`; same gate `3x` -> stop and escalate raw error evidence.
 - **Anti-Cheating & Privacy:** `verify-hygiene.sh` + Git `pre-commit`/`pre-push` hooks block skips, `assert True`, lint/type suppressions, `.env`/keys/`openbot.db`, `/home/<user>` leaks, em dashes, direct `main` pushes, and `SKILL.md > 250` lines.
+
+## 3. Enforcement Reality, Accepted Trade-Offs & Evolution Path (`Alternatif` -> `Opsi 3`)
+
+This section is the single canonical source of truth for what is **machine-enforced today** vs. **advisory/LLM-dependent**, which gaps are deliberately accepted for initial workflow velocity, and the exact triggers to graduate to **Opsi 3** (Opsi 1 self-reported form validation is permanently rejected).
+
+### 3.1 Real Automated Gates Today vs. Advisory Checklists
+
+- **HARD-ENFORCED (OS / Script / Hook Automated):**
+  - OpenBot sandbox cgroup containment: `MemoryHigh=9G`, `MemoryMax=11G`, `TasksMax=768` ([adapters/agy-openbot/openbot-sandbox](../adapters/agy-openbot/openbot-sandbox)).
+  - Host RAM/swap check at OpenBot boot: `scripts/resource-guard.sh --check-spawn` runs automatically once when launching `openbot-sandbox`.
+  - Git `pre-commit` & `pre-push` hooks installed by `scripts/init-workspace.sh` -> `scripts/verify-hygiene.sh` (`6` checks: whitespace/conflicts, sensitive files, anti-cheat markers, lint/type suppressions, raw secrets, path/dash/skill hygiene) plus `origin`-only remote and protected `main`/`master` push blocks.
+- **ADVISORY / LLM-DEPENDENT (NON-ENFORCED TODAY):**
+  - `core/contracts/branch-handoff.schema.json` and `core/contracts/review.schema.json` are **optional format checklists** guiding Layer 2 Evidence Bundles (Stage 5) and `@orchestrator`'s `handoff/REVIEW.md` (Stage 6); no runtime validator script checks them today.
+  - Inter-bot `scripts/resource-guard.sh` checks before `@mention` or `invoke_subagent` (OpenBot AppImage has no pre-mention hook).
+  - `<= 400` net logic LoC slice cap, `MAX_RETRIES=3` counter, `DESIGN.md` adherence, and running project test/eval suites before handoff (unless wired into the target project's own CI).
+
+### 3.2 Residual Gaps Deliberately Accepted for Initial Velocity (Brutally Honest)
+
+Accepting `Alternatif` today trades away four machine guarantees in exchange for zero premature meta-work while building initial Two-Way Door slices:
+
+1. **Silent Handoff Omission:** An L2 bot can omit a verification command or edit code after `@orchestrator` reviews without a hook failing; detection depends on **human Touchpoint 2 live smoke (`60s`)** and target-repo CI tests.
+2. **Single-UID Trust Boundary:** All 4 OpenBot bots share the same workspace UID, so OS permissions do not block an L2 bot from writing `handoff/REVIEW.md`; separation relies on prompt rules + human Touchpoint 2 visibility.
+3. **Bypassable Local Hooks & Missing Target CI:** Local `.git/hooks/` can be bypassed via `--no-verify`, do not travel on `git clone`, and `scripts/init-workspace.sh` does not yet scaffold a portable `.github/workflows/` CI file into target project repos.
+4. **No Pre-Mention RAM Interceptor:** OpenBot GUI `@mention` cannot be intercepted; runtime memory protection relies on the `9G`/`11G`/`TasksMax=768` cgroup plus `resource-guard.sh` inside test/build wrappers.
+
+### 3.3 Evolution Path (`Alternatif` -> `Opsi 3`) & Explicit Triggers
+
+Log every real handoff failure, omitted proof, or review friction as a `[HANDOFF_FRICTION]` row inside the active project's **`handoff/GARDENING_QUEUE.md`**.
+
+- **Hard Build Triggers for Opsi 3 (whichever fires first):**
+  1. **First real handoff failure** caught by Touchpoint 2 live smoke or project CI.
+  2. **Before the first `One-Way Door`** (destructive DB migration, auth/security, payments/billing, or external production deploy).
+- **3-Slice Checkpoint:** After **3 completed real slices**, run a `5`-minute audit of `[HANDOFF_FRICTION]` entries in `handoff/GARDENING_QUEUE.md`. If `0` handoff failures occurred, stay in `Alternatif` and keep shipping product; if recurring friction exists, implement only the Opsi 3 piece that eliminates it.
+- **Target Opsi 3 Specification (4 Audited Invariants, Built Incrementally from Real Evidence):**
+  1. **Machine-Generated Facts + LLM Judgment Split:** One script computes immutable facts directly from source (`reviewed_commit_sha`, git branch, net logic LoC, `verify-hygiene.sh` exit code, real file-hash SHA-256); LLMs fill only judgment fields (`open_tradeoffs`, `verdict`, `headline`, `blocking_issues`).
+  2. **Unified Gate in `verify-hygiene.sh` + Portable Target CI (No SHA Paradox):** Add a compact check inside `verify-hygiene.sh` and scaffold a portable CI workflow into target repos (CI is the real hard gate; `pre-push` is fast local feedback). Verify **`reviewed_commit_sha` + zero non-`handoff/` code changes in `git diff --name-only <reviewed_commit_sha>..HEAD`** instead of the broken `head_sha == HEAD` check.
+  3. **Single JSON SSoT -> Render-Only `REVIEW.md`:** Generate `REVIEW.md` directly from the JSON artifact (on-the-fly stdout/chat or CI diff-checked) so dual-file drift is impossible.
+  4. **Tiered Enforcement (`door_type: two_way | one_way`):** Small Two-Way Door slices require only `4` core checks (`reviewed_commit_sha` code-clean, `verdict == PASS`, `retry_count <= 3`, hygiene `PASS`); full schema enforcement activates only for `one_way` doors. `resource-guard.sh` remains honest (cgroup + test/build wrappers).
+
 - **Full Operational Manual:** See [GUIDEBOOK.md](GUIDEBOOK.md) for the complete Indonesian end-to-end journey, `33`-skill catalog, `DESIGN.md` craft rules, residual gap audit, and `20` anti-critique QnAs.

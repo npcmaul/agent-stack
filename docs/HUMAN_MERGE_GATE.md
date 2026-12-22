@@ -14,7 +14,7 @@ Instead, `agent-stack` v3.1 concentrates human judgment on the two highest-lever
    `@orchestrator` (`gemini-4-neon-xhigh`) silently runs `/reframe` and `/sharpen` over the upcoming slice in `docs/ROADMAP.md`, then presents 1 frontier round (`2-4` questions) where every option is real-world defensible and the recommended default matches proven best references.
    Replying **`yes`** dispatches the assigned Layer 2 branch (`@swe`, `@harness`, or `@ds` on `gemini-pro-orchestrator` / `Orchestrator (Carbon)`); overriding or interrupting re-sequences `docs/ROADMAP.md` cleanly.
 2. **After `@orchestrator PASS` (Touchpoint 2 - 1-Screen Headline Report + 1-Click Push, 30-60 sec):**
-   `@orchestrator` audits the Layer 2 `branch-handoff.schema.json` Evidence Bundle in fresh context, writes `review.schema.json` to `handoff/REVIEW.md`, updates `docs/ROADMAP.md` & `docs/FEATURE_MAP.md`, and presents a 1-screen Headline Report:
+   `@orchestrator` audits the Layer 2 Evidence Bundle (guided by the non-enforced `branch-handoff.schema.json` checklist) in fresh context, writes `PASS` or `NEEDS_FIX` to `handoff/REVIEW.md` (guided by the non-enforced `review.schema.json` checklist), updates `docs/ROADMAP.md` & `docs/FEATURE_MAP.md`, and presents a 1-screen Headline Report:
    - What changed (`diff_stat`, branch, `HEAD` SHA, target `<= 400` net logic LoC).
    - **Top finding caught & fixed during Verification-First audit** (keeps architectural instincts sharp without reading boilerplate).
    - **Live verification proof** (exact command outputs, `agent-browser` break-test screenshot, Promptfoo pass rate, or 2x SHA-256 dataset/report proof).
@@ -25,7 +25,7 @@ Instead, `agent-stack` v3.1 concentrates human judgment on the two highest-lever
 ## 2. Non-Negotiable Automated Safety Floor (Always On, Zero Human Friction)
 
 1. **Pre-Review Hygiene Gate:** `scripts/verify-hygiene.sh --base origin/main` + Git `pre-commit` / `pre-push` hooks block anti-cheat markers (`skip`/`xfail`/`assert True`), lint/type suppressions, raw secrets, path leaks, em dashes, non-`origin` remotes, and direct pushes to `main`.
-2. **Independent Fresh-Context Audit:** `@orchestrator` (`gemini-4-neon-xhigh`, distinct tier & fresh context from Layer 2 `gemini-pro-orchestrator` / `Orchestrator (Carbon)`) must record `PASS` matching the exact current `HEAD` SHA in `handoff/REVIEW.md`.
+2. **Independent Fresh-Context Audit (Advisory Checklist Today):** `@orchestrator` (`gemini-4-neon-xhigh`, distinct tier & fresh context from Layer 2 `gemini-pro-orchestrator` / `Orchestrator (Carbon)`) records `PASS` and the reviewed commit SHA in `handoff/REVIEW.md`; this check is LLM-guided today and verified by your 60-second Touchpoint 2 live smoke until Opsi 3 triggers fire (see [WORKFLOW_STANDARD.md](WORKFLOW_STANDARD.md#3-enforcement-reality-accepted-trade-offs--evolution-path-alternatif---opsi-3)).
 3. **Shared Contract Enforcement:** Recurring anti-patterns (`Count >= 2` in `handoff/GARDENING_QUEUE.md`) must be promoted into real executable tests/linters rather than staying prose-only.
 4. **Hard Boundaries:** Bots never edit `.github/workflows/` or `pstack/`, never force-push, never use `--no-verify`, and never touch credentials, `.env`, or `openbot.db`.
 

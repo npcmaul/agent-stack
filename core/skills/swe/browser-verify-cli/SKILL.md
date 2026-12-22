@@ -29,4 +29,4 @@ Never verify only the happy path. Intentionally break the live app and confirm g
 ## 3. Single Final Visual Screenshot (Vision Token Discipline)
 
 - Do **not** feed vision screenshots back on every micro-edit.
-- Capture **1 final desktop screenshot** (plus 1 mobile screenshot for landing/mobile-first views) ONLY after all snapshot checks, console checks, and break-tests pass, and attach its path to the `branch-handoff.schema.json` Evidence Bundle for `@orchestrator` Verification-First review.
+- Capture **1 final desktop screenshot** (plus 1 mobile screenshot for landing/mobile-first views) ONLY after all snapshot checks, console checks, and break-tests pass, and attach its path to the Evidence Bundle (guided by the `branch-handoff.schema.json` advisory checklist) for `@orchestrator` Verification-First review.

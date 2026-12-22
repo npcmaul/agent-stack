@@ -17,7 +17,7 @@ gates:
   - "ruff + mypy --strict + pytest + hypothesis"
   - "promptfoo eval (pass_rate == 1.0 on deterministic/injection/schema suite) or inspect eval"
   - "~/Projects/github/npcmaul/agent-stack/scripts/verify-hygiene.sh --base origin/main"
-handoff: "@orchestrator with branch-handoff.schema.json (HEAD SHA, eval metrics, SHA-256 fingerprints, trade-offs)"
+handoff: "@orchestrator using branch-handoff.schema.json checklist (HEAD SHA, eval metrics, trade-offs; non-enforced)"
 never:
   - "use LLMs for deterministic rules, exceed 25 eager MCP tools, dilute assertions, or suppress lint/types"
   - "edit handoff/REVIEW.md, .git/hooks/*, .github/workflows/*, pstack/, or read/print secrets/openbot.db"

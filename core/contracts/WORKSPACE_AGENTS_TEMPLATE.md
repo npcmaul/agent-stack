@@ -16,7 +16,8 @@
 - **Design Constitution:** Every UI-facing repo MUST maintain root `DESIGN.md` (`<= 120` lines: YAML tokens, Design Genre, Taste Dials, 6 Retention Hooks, edge-state/Undo rules) and read it before generating any screen.
 - **Lean Technical Memory:** Keep `docs/ROADMAP.md` (`<= 60` lines) and `docs/FEATURE_MAP.md` indexed; archive `WEEDED` rows out of `handoff/GARDENING_QUEUE.md`; promote recurring patterns (`Count >= 2`) into strict lints/tests.
 - **Atomic Slices (`<= 400` net logic LoC):** Split larger vertical slices into disjoint `.a` / `.b` waves; run `scripts/verify-hygiene.sh --base origin/main` before every handoff.
-- **Anti-Echo Handoffs:** Every `L2 -> L1` handoff conforms to `branch-handoff.schema.json` with SHA-256 fact fingerprints so shared context is never re-echoed across layers.
+- **Handoff & Review Checklists (Non-Enforced):** `branch-handoff.schema.json` and `review.schema.json` are optional advisory checklists guiding `L2 -> L1` Evidence Bundles and `handoff/REVIEW.md`; they are NOT machine-enforced gates today (log real handoff friction under `[HANDOFF_FRICTION]` in `handoff/GARDENING_QUEUE.md`).
+- **Real Automated Gates Today:** OpenBot cgroup (`MemoryHigh=9G`, `MemoryMax=11G`, `TasksMax=768`), `resource-guard.sh` at OpenBot boot, and Git `pre-commit` / `pre-push` hooks -> `scripts/verify-hygiene.sh`. Everything else (inter-bot `resource-guard.sh`, handoff completeness, `REVIEW.md`) depends on LLM prompt adherence + human Touchpoint 2 live smoke.
 
 ## 3. Hardware Envelope (`90%` Ceiling With Warnings) & Guardrails
 

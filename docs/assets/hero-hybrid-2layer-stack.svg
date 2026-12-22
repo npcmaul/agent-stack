@@ -18,7 +18,7 @@
 <rect x="1419" y="280" width="195" height="34" rx="17.0" fill="#111827" stroke="#FACC15" stroke-width="1.4"/>
 <text x="1516.5" y="302.0" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="13" font-weight="700" fill="#FACC15" text-anchor="middle">Fresh-Context Gate</text>
 <text x="118" y="354" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="500" fill="#D1D5DB" text-anchor="start">Discovery (5-Part Filter, B2B Mom Test)  |  Strategy (Opposites Game, 4 Offer Levers, PRV/RACE)  |  FDE Shadow Deploy</text>
-<text x="118" y="388" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="500" fill="#9CA3AF" text-anchor="start">Curated intent-grill (1 round, 2-4 defaults)  |  Locks BRIEF.md + DESIGN.md + ROADMAP.md  |  Audits Evidence Bundles (review.schema.json)</text>
+<text x="118" y="388" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="500" fill="#9CA3AF" text-anchor="start">Curated intent-grill (1 round, 2-4 defaults)  |  Locks BRIEF.md + DESIGN.md + ROADMAP.md  |  Audits Evidence Bundles (advisory checklist)</text>
 <path d="M 370 418 L 370 468" stroke="#2DD4BF" stroke-width="2.2" fill="none"/>
 <path d="M 960 418 L 960 468" stroke="#818CF8" stroke-width="2.2" fill="none"/>
 <path d="M 1550 418 L 1550 468" stroke="#FACC15" stroke-width="2.2" fill="none"/>

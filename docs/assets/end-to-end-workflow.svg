@@ -45,7 +45,7 @@
 <text x="820" y="498" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#E5E7EB" text-anchor="start">- Phase-gated compact skills</text>
 <text x="820" y="554" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#E5E7EB" text-anchor="start">- Live proof (agent-browser / eval)</text>
 <text x="820" y="610" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#E5E7EB" text-anchor="start">- comment-sicko + unslop pass</text>
-<text x="820" y="666" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#E5E7EB" text-anchor="start">- branch-handoff.schema.json</text>
+<text x="820" y="666" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#E5E7EB" text-anchor="start">- Evidence checklist (advisory)</text>
 <path d="M 1124 495 L 1154 495" stroke="#6B7280" stroke-width="2.5" fill="none"/>
 <polygon points="1154,495 1144,488 1144,502" fill="#6B7280"/>
 <rect x="1154" y="240" width="328" height="520" rx="18" fill="#0C1018" stroke="#FACC15" stroke-width="1.7"/>
@@ -60,7 +60,7 @@
 <text x="1178" y="498" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#E5E7EB" text-anchor="start">- 0 skips, 0 suppressions, 0 leaks</text>
 <text x="1178" y="554" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#E5E7EB" text-anchor="start">- graphify get_pr_impact check</text>
 <text x="1178" y="610" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#E5E7EB" text-anchor="start">- SHA-256 anti-echo verification</text>
-<text x="1178" y="666" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#E5E7EB" text-anchor="start">- review.schema.json (MAX 3x)</text>
+<text x="1178" y="666" font-family="'Inter','DejaVu Sans','Helvetica Neue',Arial,sans-serif" font-size="14.5" font-weight="500" fill="#E5E7EB" text-anchor="start">- handoff/REVIEW.md (advisory)</text>
 <path d="M 1482 495 L 1512 495" stroke="#6B7280" stroke-width="2.5" fill="none"/>
 <polygon points="1512,495 1502,488 1502,502" fill="#6B7280"/>
 <rect x="1512" y="240" width="328" height="520" rx="18" fill="#0C1018" stroke="#4ADE80" stroke-width="1.7"/>
