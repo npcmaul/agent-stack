@@ -104,19 +104,22 @@ record_check() {
   fi
 }
 
+AUDIT_TIER_JSON=""
+
 emit_json() {
   local verdict="$1"
-  python3 - "$TARGET_DIR" "$verdict" "$FAILURES" "${#CHECK_NAMES[@]}" "${CHECK_NAMES[@]}" "${CHECK_STATUSES[@]}" "${CHECK_MESSAGES[@]}" <<'PY'
+  python3 - "$TARGET_DIR" "$verdict" "$FAILURES" "$AUDIT_TIER_JSON" "${#CHECK_NAMES[@]}" "${CHECK_NAMES[@]}" "${CHECK_STATUSES[@]}" "${CHECK_MESSAGES[@]}" <<'PY'
 import json
 import sys
 
 target = sys.argv[1]
 verdict = sys.argv[2]
 failures = int(sys.argv[3])
-n = int(sys.argv[4])
-names = sys.argv[5 : 5 + n]
-statuses = sys.argv[5 + n : 5 + 2 * n]
-messages = sys.argv[5 + 2 * n : 5 + 3 * n]
+audit_tier_raw = sys.argv[4]
+n = int(sys.argv[5])
+names = sys.argv[6 : 6 + n]
+statuses = sys.argv[6 + n : 6 + 2 * n]
+messages = sys.argv[6 + 2 * n : 6 + 3 * n]
 
 payload = {
     "target": target,
@@ -127,6 +130,8 @@ payload = {
         for name, status, msg in zip(names, statuses, messages)
     ],
 }
+if audit_tier_raw:
+    payload["audit_tier"] = json.loads(audit_tier_raw)
 print(json.dumps(payload, indent=2))
 PY
 }
@@ -314,6 +319,53 @@ if [[ -z "$DOC_HYGIENE_ERR" ]]; then
   record_check "docs_skills_hygiene" "PASS" "Zero personal path leaks, zero em/en dashes across repo, and all authored SKILL.md <= 250 lines"
 else
   record_check "docs_skills_hygiene" "FAIL" "Docs/skill hygiene violation: $DOC_HYGIENE_ERR. Actionable fix: replace personal paths with ~ or \$HOME, use plain dashes '-', and keep authored SKILL.md <= 250 lines."
+fi
+
+if [[ "${#DIFF_ARGS[@]}" -gt 0 ]]; then
+  AUDIT_TIER_JSON="$(python3 - "$TARGET_DIR" "${DIFF_ARGS[@]}" <<'PY'
+import json, re, subprocess, sys
+
+root = sys.argv[1]
+diff_args = sys.argv[2:]
+out = subprocess.check_output(
+    ["git", "-C", root, "diff", "--numstat", *diff_args, "--", ".", ":!pstack"],
+    text=True,
+)
+skip_exts = (".md", ".svg", ".lock")
+skip_names = {"package-lock.json", "pnpm-lock.yaml", "uv.lock", "yarn.lock"}
+risk_re = re.compile(
+    r"(^|/)(auth|security|migration|migrations|schema|schemas|billing|payment|payments|rbac|acl)(/|[._-])|\.sql$|^\.github/workflows/",
+    re.I,
+)
+net_logic_loc = 0
+risk_paths = []
+for line in out.splitlines():
+    parts = line.split("\t")
+    if len(parts) < 3:
+        continue
+    added, deleted, path = parts[0], parts[1], parts[2]
+    if risk_re.search(path):
+        risk_paths.append(path)
+    base = path.rsplit("/", 1)[-1]
+    if path.endswith(skip_exts) or base in skip_names:
+        continue
+    if added.isdigit() and deleted.isdigit():
+        net_logic_loc += int(added) + int(deleted)
+
+recommended = "TIER_2_REQUIRED" if (net_logic_loc > 200 or risk_paths) else "TIER_1_DEFAULT"
+print(json.dumps({"recommended": recommended, "net_logic_loc": net_logic_loc, "risk_paths": sorted(set(risk_paths))}))
+PY
+)"
+  if [[ "$JSON_MODE" -eq 0 ]]; then
+    TIER_SUMMARY="$(python3 - "$AUDIT_TIER_JSON" <<'PY'
+import json, sys
+d = json.loads(sys.argv[1])
+rp = ",".join(d["risk_paths"]) or "none"
+print(f"{d['recommended']} (net_logic_loc={d['net_logic_loc']}, risk_paths={rp})")
+PY
+)"
+    echo "[INFO] AUDIT_TIER: $TIER_SUMMARY"
+  fi
 fi
 
 if [[ "$FAILURES" -gt 0 ]]; then

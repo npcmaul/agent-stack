@@ -211,7 +211,7 @@ git -C "$TMP_ADV" config user.name "Test"
 printf '# Clean\n' > "$TMP_ADV/README.md"
 git -C "$TMP_ADV" add README.md && git -C "$TMP_ADV" commit -q -m init
 
-check 4 "Adversarial verify-hygiene blocks target-repo path leaks, em dashes, and dynamic modern secrets (sk-proj/sk-ant/AIza/PKCS8)" bash -c "
+check 4 "Adversarial verify-hygiene blocks target-repo leaks/em dashes/dynamic secrets and computes deterministic audit_tier" bash -c "
   set -euo pipefail
   mkdir -p '$TMP_ADV/src'
   for payload in '$SYNTH_OPENAI' '$SYNTH_ANTHROPIC' '$SYNTH_GEMINI' '$SYNTH_PKCS8'; do
@@ -228,6 +228,21 @@ check 4 "Adversarial verify-hygiene blocks target-repo path leaks, em dashes, an
   git -C '$TMP_ADV' add README.md
   if bash '$REPO_ROOT/scripts/verify-hygiene.sh' '$TMP_ADV'; then exit 1; fi
   git -C '$TMP_ADV' reset -q HEAD README.md && git -C '$TMP_ADV' checkout -q -- README.md
+  git -C '$TMP_ADV' branch -M main
+  git -C '$TMP_ADV' checkout -q -b feat/small main
+  printf 'x = 1\n' > '$TMP_ADV/src/small.py'
+  git -C '$TMP_ADV' add src/small.py && git -C '$TMP_ADV' commit -q -m 'small'
+  bash '$REPO_ROOT/scripts/verify-hygiene.sh' --base main --json '$TMP_ADV' | jq -e '.audit_tier.recommended == \"TIER_1_DEFAULT\" and .audit_tier.net_logic_loc == 1'
+  git -C '$TMP_ADV' checkout -q -b feat/large main
+  mkdir -p '$TMP_ADV/src'
+  python3 -c \"open('$TMP_ADV/src/big.py','w').write(''.join(f'x_{i} = {i}\n' for i in range(210)))\"
+  git -C '$TMP_ADV' add src/big.py && git -C '$TMP_ADV' commit -q -m 'large'
+  bash '$REPO_ROOT/scripts/verify-hygiene.sh' --base main --json '$TMP_ADV' | jq -e '.audit_tier.recommended == \"TIER_2_REQUIRED\" and .audit_tier.net_logic_loc >= 210'
+  git -C '$TMP_ADV' checkout -q -b feat/mig main
+  mkdir -p '$TMP_ADV/db/migrations'
+  printf 'ALTER TABLE users ADD COLUMN role TEXT;\n' > '$TMP_ADV/db/migrations/001.sql'
+  git -C '$TMP_ADV' add db/migrations/001.sql && git -C '$TMP_ADV' commit -q -m 'migration'
+  bash '$REPO_ROOT/scripts/verify-hygiene.sh' --base main --json '$TMP_ADV' | jq -e '.audit_tier.recommended == \"TIER_2_REQUIRED\" and (.audit_tier.risk_paths | index(\"db/migrations/001.sql\")) != null'
 "
 
 check 4 "Managed pre-commit (--staged-only) allows clean staged commit despite dirty unstaged WIP file" bash -c "

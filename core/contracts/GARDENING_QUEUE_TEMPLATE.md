@@ -1,7 +1,8 @@
 # Codebase Gardening & Pattern Buffer Queue (`handoff/GARDENING_QUEUE.md`)
 
 Do **not** patch systemic anti-patterns one-by-one reactively during feature work.
-Append recurring shortcuts, nuanced API misuse, `[HANDOFF_FRICTION]` (Opsi 3 triggers), `[SERIAL_BOTTLENECK]` (parallel triggers), `[AUDIT_FRICTION]` (audit-tier triggers in `docs/WORKFLOW_STANDARD.md`), or review comments (`@orchestrator` / human sampling) to this buffer queue.
+Append recurring shortcuts, nuanced API misuse, `[HANDOFF_FRICTION]` (Opsi 3 triggers), `[SERIAL_BOTTLENECK]` (parallel triggers), `[AUDIT_FRICTION]` (audit-tier triggers), `[SKILL_SCOPE_DRIFT]` (`agent-roles.json` triggers in `docs/WORKFLOW_STANDARD.md`), or review comments (`@orchestrator` / human sampling) to this buffer queue.
+Supplement manual tagging with `python3 <agent-stack-dir>/scripts/mine-transcripts.py --limit 20` so repeated failures do not go unlogged due to self-reporting fatigue.
 Because leftover tech debt acts as a template that future agents copy like weeds, every promoted pattern must pass **both** hard-enforcement steps: block new occurrences with an actionable lint rule, then sweep and delete all old occurrences in the same wave.
 
 ## Buffer Queue

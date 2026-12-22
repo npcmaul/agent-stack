@@ -1,6 +1,7 @@
 # Falsification Audit Pointer (`handoff/FALSIFICATION_BRIEF.md`)
 
-Use this zero-prose pointer whenever running a **Tier 2** (fresh-context review in a new thread for `> 200` LoC / architecture / security-adjacent slices; `~2-3` min happy-path / `+1-2` min & `+2` thread switches per `NEEDS_FIX` retry) or **Tier 3** (fresh-context + cross-vendor CLI read-only audit inside a disposable detached worktree before a `One-Way Door`; `~5-10` min human budget).
+Use this zero-prose pointer whenever running a **Tier 2** (fresh-context review via **headless `agy -p` fast-path (`0` GUI switches)** or GUI Thread B for `> 200` net logic LoC / architecture / security-adjacent slices; `~2-3` min happy-path / `+1-2` min & `+2` GUI switches per `NEEDS_FIX` if using GUI Thread B) or **Tier 3** (fresh-context + cross-vendor CLI read-only audit inside a disposable detached worktree before a `One-Way Door`; `~5-10` min human budget).
+**Deterministic Tier Trigger:** Run `bash <agent-stack-dir>/scripts/verify-hygiene.sh --base origin/main --json .` first; do **not** rely on LLM self-reported LoC when `audit_tier.recommended == "TIER_2_REQUIRED"`.
 **Zero Post-Build Paraphrase:** Do **NOT** let Stage 2 `@orchestrator` rewrite acceptance criteria, paste design debates, or summarize builder chat history into this file.
 The auditor inspects the raw Git diff and raw pre-build contracts directly.
 
