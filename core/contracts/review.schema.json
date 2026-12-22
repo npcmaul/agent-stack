@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/npcmaul/agent-stack/core/contracts/review.schema.json",
-  "title": "Layer 1 Independent Fresh-Context Audit Verdict",
+  "title": "Layer 1 L2-Isolated Verification-First Review Verdict",
   "description": "ADVISORY CHECKLIST (NON-ENFORCED IN v3.1): Structured audit guide for @orchestrator (gemini-4-neon-xhigh) writing handoff/REVIEW.md; not machine-validated at runtime (Opsi 3 upgrades this to single JSON SSoT rendered to Markdown).",
   "type": "object",
   "additionalProperties": false,

@@ -18,7 +18,7 @@
       "layer": 1,
       "handle": "@orchestrator",
       "name": "Layer 1 Meta-Orchestrator & Verification Gate",
-      "role": "Sole user point of contact: discovery, strategy/offer, FDE deploy, intent-grill, DESIGN.md/BRIEF/ROADMAP architecture, routing, and independent fresh-context Verification-First audit",
+      "role": "Sole user point of contact: discovery, strategy/offer, FDE deploy, intent-grill, DESIGN.md/BRIEF/ROADMAP architecture, routing, and L2-Isolated Verification-First Review",
       "cli": "agy",
       "model_family": "gemini",
       "model": "gemini-4-neon-xhigh",

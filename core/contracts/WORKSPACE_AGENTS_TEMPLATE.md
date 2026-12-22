@@ -3,7 +3,7 @@
 ## 1. Hybrid Physical 2-Layer Workflow (`User <-> @orchestrator -> L2 Branches`)
 
 1. **Layer 1 (`@orchestrator`, `gemini-4-neon-xhigh` - Sole User Contact & Verification Gate):**
-   - Owns discovery (`product-discovery`, `strategy-offer`, `fde-deploy`), `intent-grill` (silent `/reframe` + `/sharpen`, 1 round of 2-4 zero-strawman options with real-world defaults), architecture (`DESIGN.md`, `handoff/BRIEF.md <= 55` lines, `docs/ROADMAP.md <= 60` lines), branch routing, and independent fresh-context Verification-First auditing.
+   - Owns discovery (`product-discovery`, `strategy-offer`, `fde-deploy`), `intent-grill` (silent `/reframe` + `/sharpen`, 1 round of 2-4 zero-strawman options with real-world defaults), architecture (`DESIGN.md`, `handoff/BRIEF.md <= 55` lines, `docs/ROADMAP.md <= 60` lines), branch routing, and L2-Isolated Verification-First Review (escalating to Tier 2/3 fresh-context audit by risk).
    - Communicates with Executive Presence: Headline First, Story Before Specs, probabilities/data over hedging, plain dashes only.
 2. **Layer 2 (Autonomous Domain Branches on `gemini-pro-orchestrator` / `Orchestrator (Carbon)` - Direct Single-Context Default):**
    - **`@swe` (`45%`):** Full-stack engineering + `DESIGN.md` + phase-gated `taste-frontend` (landing/hero) OR `impeccable-product` (complex apps/dashboards) -> `motion-craft` -> `browser-verify-cli` (`agent-browser` break-testing).

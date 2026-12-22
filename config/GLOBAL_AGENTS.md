@@ -6,7 +6,7 @@ Permanent taste and GitHub documentation standards live in `~/Projects/github/np
 
 ## 1. Hybrid Physical 2-Layer Topology (4-Bot Dual-Tier Gemini)
 
-- **Single Point of Contact (`User <-> @orchestrator`):** `@orchestrator` (`gemini-4-neon-xhigh`, Gemini Neon XHigh) owns discovery, `intent-grill`, `BRIEF.md`/`DESIGN.md`/`ROADMAP.md`, branch routing, and independent fresh-context Verification-First audit.
+- **Single Point of Contact (`User <-> @orchestrator`):** `@orchestrator` (`gemini-4-neon-xhigh`, Gemini Neon XHigh) owns discovery, `intent-grill`, `BRIEF.md`/`DESIGN.md`/`ROADMAP.md`, branch routing, and L2-Isolated Verification-First Review (escalating to Tier 2/3 fresh-context audits by risk).
 - **Autonomous Layer 2 Branches (`gemini-pro-orchestrator` / `Orchestrator (Carbon)`):** `@swe` (`45%`, UI/UX + `DESIGN.md` + motion + `agent-browser`), `@harness` (`35%`, deterministic-first loops + `Promptfoo`/`Inspect AI` + anti-echo memory), and `@ds` (`20%`, DuckDB/`marimo`/`uv`/MLflow + split-first leakage guard).
 - **Direct Single-Context Default:** Layer 2 bots execute directly (`1-hop`) by default; spawn at most `2` concurrent disjoint subagents ONLY for `> 400` LoC splits, breadth-first sweeps, or parallel evals when `resource-guard.sh` reports RAM `< 80%`.
 - **Curated Skill Core (`33` skills via `core/skills/manifest.json`):** Load `<= 2-3` focused skills per task phase; map Cursor idioms via `~/Projects/github/npcmaul/agent-stack/pstack/docs/harness/antigravity.md`; `invoke_subagent` accepts only `inherit`, `flash_lite`, `flash`, or `pro`.

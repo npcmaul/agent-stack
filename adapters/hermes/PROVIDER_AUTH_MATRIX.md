@@ -1,6 +1,6 @@
 # Provider, Multi-Vendor Pairing & OAuth Matrix (`adapters/hermes/`)
 
-Native Hermes Agent `v1.0.2+` execution preserves the exact **dual-tier Gemini** split (`@orchestrator` on `gemini-4-neon-xhigh` vs `@swe`/`@harness`/`@ds` on `gemini-pro-orchestrator` / `Orchestrator (Carbon)`) with `prompt_caching.cache_ttl: auto`, while keeping an optional secondary vendor fallback slot available when independent cross-vendor auditing is desired.
+Native Hermes Agent `v1.0.2+` execution preserves the exact **dual-tier Gemini** split (`@orchestrator` on `gemini-4-neon-xhigh` vs `@swe`/`@harness`/`@ds` on `gemini-pro-orchestrator` / `Orchestrator (Carbon)`) with `prompt_caching.cache_ttl: auto`, while keeping an optional secondary vendor fallback slot available for Tier 3 cross-vendor `One-Way Door` audits.
 Items marked `PILOT` or `UNKNOWN` MUST be re-verified after **January 9, 2027** before running `adapters/hermes/install.sh --force-graduate`.
 
 | Provider Track | Auth in Hermes | Privacy / Terms | Role Fit |
