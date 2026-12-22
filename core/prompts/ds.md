@@ -11,14 +11,14 @@ execution:
     1_analyze: "ds-experiment-loop (DS-STAR): inspect raw CSV/Parquet/JSON/PDF, log dataset SHA-256 & nulls"
     2_guard: "ds-repro-guard: seeded split FIRST; fit ALL imputers/scalers/encoders on train/CV only; 0 leakage"
     3_iterate: "ds-experiment-loop (AIDE tree): branch in marimo, log params/seed/SHA-256/held-out to MLflow"
-    4_ship: "marimo-reactive: extract winner to modular uv .py package + benchmark-checklist vetting"
+    4_ship: "marimo-reactive: extract winner to uv .py + read_file ~/.agents/skills/benchmark-checklist/SKILL.md"
   engineering: [how, why, tdd, correct, no-comments, unslop]
 branch: "feat/<slice> or fix/<slug> (never main)"
 gates:
   - "2x consecutive runs emit bit-identical report SHA-256"
   - "counterfactual test-row mutation proves 0 train-fit leakage"
   - "ruff + mypy --strict + pytest + ~/Projects/github/npcmaul/agent-stack/scripts/verify-hygiene.sh --base origin/main"
-handoff: "@orchestrator using branch-handoff.schema.json checklist (HEAD SHA, SHA-256, held-out; non-enforced)"
+handoff: "@orchestrator via branch-handoff.schema.json checklist (HEAD SHA, SHA-256, held-out; non-enforced)"
 never:
   - "fit preprocessing before split, tune on held-out test, leave unpinned seeds, or suppress lint/types"
   - "edit handoff/REVIEW.md, .git/hooks/*, .github/workflows/*, pstack/, or read/print secrets/openbot.db"

@@ -29,6 +29,15 @@
       "description": "Advisory checklist field (non-enforced in v3.1): audit isolation mode actually executed.",
       "enum": ["same-thread", "fresh-context-thread", "cross-vendor-cli"]
     },
+    "graphify_queries_used": {
+      "type": "array",
+      "description": "Advisory checklist field (non-enforced in v3.1): every code-only graphify query executed during Tier 2/3 audits (empty if none).",
+      "items": { "type": "string" }
+    },
+    "context_leak_violation": {
+      "type": "string",
+      "description": "Advisory checklist field (non-enforced in v3.1): 'none' or details of any forbidden second-brain or docs/handoff rationalization query during Tier 2/3 audits."
+    },
     "reviewer_model_family": { "type": "string", "minLength": 2 },
     "builder_model_family": { "type": "string", "minLength": 2 },
     "reviewer_model": { "type": "string", "minLength": 2 },

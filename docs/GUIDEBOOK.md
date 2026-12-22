@@ -137,12 +137,12 @@ Sebelum menyerahkan pekerjaan ke `@orchestrator`, cabang Layer 2 menjalankan:
 
 ### Tahap 6 - L2-Isolated Verification-First Review & Audit Bertingkat (`@orchestrator` di `gemini-4-neon-xhigh`)
 1. `@orchestrator` mengaudit **Verification Artifacts terlebih dahulu** (bukan menebak dari prosa diff): output `verify-hygiene.sh`, dampak struktural lewat `graphify` (`get_pr_impact`), bukti live (`agent-browser`, `Promptfoo`, atau `2x` SHA-256 + leakage test), dan zero lint/type suppression.
-2. Terapkan **audit bertingkat berbasis risiko** ([WORKFLOW_STANDARD.md §3.5](WORKFLOW_STANDARD.md#35-risk-tiered-audit-policy--falsification-protocol)): Two-Way Door `<= 200` LoC cukup same-thread + bukti deterministik + Touchpoint 2 manusia; `> 200` LoC / arsitektur / security-adjacent wajib buka **thread baru** memakai `handoff/FALSIFICATION_BRIEF.md` (dari [`FALSIFICATION_BRIEF_TEMPLATE.md`](../core/contracts/FALSIFICATION_BRIEF_TEMPLATE.md), tanpa query `second-brain`/`graphify` soal slice yang diaudit; `invoke_subagent` di OpenBot GUI berstatus `INCONCLUSIVE`); `One-Way Door` wajib **sesi CLI lintas vendor di disposable detached worktree** (mis. `agy --model claude-opus-5-5-high`, buang worktree sesudahnya & pastikan `git status --porcelain` checkout utama bersih).
-3. `@orchestrator` menulis verdict + **mode audit & slug model** ke `handoff/REVIEW.md` dengan mengikuti [`core/contracts/review.schema.json`](../core/contracts/review.schema.json) sebagai **checklist panduan (non-enforced, bukan validasi mesin)**:
+2. Terapkan **audit bertingkat berbasis risiko** ([WORKFLOW_STANDARD.md §3.5](WORKFLOW_STANDARD.md#35-risk-tiered-audit-policy--falsification-protocol)): Two-Way Door `<= 200` LoC cukup same-thread + bukti deterministik + Touchpoint 2 (`30-60` detik); `> 200` LoC / arsitektur / security-adjacent wajib lolos pre-check di **Thread A** dulu lalu buka **Thread B** (`~2-3` menit happy-path; `+2` perpindahan thread / `+1-2` menit per retry `NEEDS_FIX` dengan fix L2 selalu di Thread A & re-audit pakai ulang Thread B pada `git diff <prev_sha>..HEAD` + full gates; Thread C hanya jika redesign `> 200` LoC; migrasi ke headless `agy -p` jika `[AUDIT_FRICTION] >= 2`) memakai pointer zero-prosa `handoff/FALSIFICATION_BRIEF.md` (dari [`FALSIFICATION_BRIEF_TEMPLATE.md`](../core/contracts/FALSIFICATION_BRIEF_TEMPLATE.md), daftar gate deterministik wajib per stack bersifat tetap - auditor boleh menambah, tidak boleh mengurangi; larang `second-brain`, izinkan `graphify` code-only dengan **setiap query dicatat di `handoff/REVIEW.md`**; `invoke_subagent` di OpenBot GUI berstatus `INCONCLUSIVE`); `One-Way Door` wajib **sesi CLI lintas vendor di disposable detached worktree** (`~5-10` menit + 1 kalimat ketakutan terburuk manusia, mis. `agy --model claude-opus-5-5-high`, cetak laporan ke stdout/`/tmp/`, pastikan `git status --porcelain` checkout utama bersih & buang worktree DULU baru salin verdict ke `handoff/REVIEW.md`).
+3. `@orchestrator` menulis verdict + **mode audit, slug model, dan setiap query `graphify` Tier 2/3** ke `handoff/REVIEW.md` dengan mengikuti [`core/contracts/review.schema.json`](../core/contracts/review.schema.json) sebagai **checklist panduan (non-enforced, bukan validasi mesin)**:
    - **`NEEDS_FIX`:** Kembalikan ke cabang Layer 2 dengan temuan spesifik + repro command (`MAX_RETRIES=3`; jika gagal `3x`, eskalasi raw error ke manusia).
    - **`PASS`:** Langsung perbarui status slice di `docs/ROADMAP.md` & `docs/FEATURE_MAP.md`, catat pola berulang atau `[HANDOFF_FRICTION]` ke `handoff/GARDENING_QUEUE.md`, dan simpan pelajaran strategis lintas-proyek ke `second-brain`.
 
-### Tahap 7 - Touchpoint Manusia 2: 1-Screen Headline Report, 1-Click Push & Gardening (`30-60` detik)
+### Tahap 7 - Touchpoint Manusia 2: 1-Screen Headline Report, 1-Click Push & Gardening (`30-60s` Tier 1 | `~2-3m` Tier 2 | `~5-10m` Tier 3)
 1. `@orchestrator` menampilkan **1-Screen Headline Report**: 1 kalimat hasil, `diff_stat` & `HEAD` SHA, **Top Finding Caught & Fixed**, dan bukti live (atau 1 screenshot final).
 2. Setelah manusia memberi persetujuan **1-Click Push**:
    - Push `feat/<slice>` -> buat PR (jika repo-scoped PAT terpasang) -> tunggu CI hijau -> squash-merge ke `main` -> `git pull --ff-only origin main` -> hapus branch lama.
@@ -154,7 +154,7 @@ Sebelum menyerahkan pekerjaan ke `@orchestrator`, cabang Layer 2 menjalankan:
 ## 4. Katalog Lengkap 33 Curated Skills, 1 Host Extra & `comment-sicko`
 
 Seluruh `33` skill dikelola satu pintu di [`core/skills/manifest.json`](../core/skills/manifest.json) (`16` verbatim `pstack/skills/` + `17` skill ringkas `<= 180` baris di `core/skills/`).
-Tiga skill bertanda **`[on-demand]`** memakai `disable-model-invocation: true` agar tidak memakan ruang deskripsi Turn-1 kecuali dipanggil eksplisit.
+Seluruh `17` skill buatan `core/skills/` aktif otomatis di katalog `<skills>` `agy`, sedangkan `16` skill vendored `pstack/` membawa `disable-model-invocation: true` sehingga dimuat on-demand melalui `read_file` pada `~/.agents/skills/<name>/SKILL.md` (tercatat di `config/GLOBAL_AGENTS.md` + prompt peran terkait).
 
 ### 4.1 Grup `shared` (`11` Skills - Aktif di Semua Bot)
 
@@ -184,7 +184,7 @@ Tiga skill bertanda **`[on-demand]`** memakai `disable-model-invocation: true` a
 | 17 | `product-discovery` | `core/skills/l1/product-discovery` | 5-Part Problem Filter, B2B Mom Test, mining ulasan bintang 1-3 |
 | 18 | `strategy-offer` | `core/skills/l1/strategy-offer` | Opposites Game, How Cascade, 4 Offer Levers, PRV, RACE / Mosy 6 |
 | 19 | `fde-deploy` | `core/skills/l1/fde-deploy` | Tangkap workflow kotor nyata -> otomasi deterministik -> Shadow Mode -> ROI |
-| 20 | `gtm-growth-loop` `[on-demand]` | `core/skills/l1/gtm-growth-loop` | Launch messaging, distribusi, dan loop retensi pasca-validasi produk |
+| 20 | `gtm-growth-loop` | `core/skills/l1/gtm-growth-loop` | Launch messaging, distribusi, dan loop retensi pasca-validasi produk |
 
 ### 4.3 Grup `swe` (`4` Skills - Khusus `@swe`, Total `15` bersama `shared`)
 
@@ -192,7 +192,7 @@ Tiga skill bertanda **`[on-demand]`** memakai `disable-model-invocation: true` a
 |---|---|---|---|
 | 21 | `taste-frontend` | `core/skills/swe/taste-frontend` | Art direction & Taste Dials untuk landing page, marketing, hero, storefront |
 | 22 | `impeccable-product` | `core/skills/swe/impeccable-product` | OKLCH, State Clarity, Undo, multi-screen & 6 retention hooks untuk app/dashboard |
-| 23 | `motion-craft` `[on-demand]` | `core/skills/swe/motion-craft` | Physics springs (`motion`), ease-out, `prefers-reduced-motion`, `LazyMotion` |
+| 23 | `motion-craft` | `core/skills/swe/motion-craft` | Physics springs (`motion`), ease-out, `prefers-reduced-motion`, `LazyMotion` |
 | 24 | `browser-verify-cli` | `core/skills/swe/browser-verify-cli` | Verifikasi & break-testing via `agent-browser` CLI + 1 screenshot final |
 
 ### 4.4 Grup `harness` (`5` Skills - Khusus `@harness`, Total `16` bersama `shared`)
@@ -203,7 +203,7 @@ Tiga skill bertanda **`[on-demand]`** memakai `disable-model-invocation: true` a
 | 26 | `eval-hillclimb` | `core/skills/harness/eval-hillclimb` | Golden dataset dulu, `Promptfoo` YAML CI, `Inspect AI` trajectories, variance scoring |
 | 27 | `memory-reliability` | `core/skills/harness/memory-reliability` | Bi-temporal trust, konflik unresolved, dependency invalidation, SHA-256 anti-echo |
 | 28 | `mcp-builder` | `core/skills/harness/mcp-builder` | Desain MCP ramping (`<= 25` tools), deferred loading, error contract deterministik |
-| 29 | `skill-creator` `[on-demand]` | `core/skills/harness/skill-creator` | Authoring `SKILL.md <= 180` baris terverifikasi A/B di `eval-sandbox.sh` |
+| 29 | `skill-creator` | `core/skills/harness/skill-creator` | Authoring `SKILL.md <= 180` baris terverifikasi A/B di `eval-sandbox.sh` |
 
 ### 4.5 Grup `ds` (`4` Skills - Khusus `@ds`, Total `15` bersama `shared`)
 
@@ -303,8 +303,9 @@ Referensi upstream berada di [`pstack/docs/harness/antigravity.md`](../pstack/do
 - **CLI (`bash scripts/install.sh --isolate-host-plugins`):**
   - Men-symlink `GLOBAL_AGENTS.md`, `PRINCIPLES.md`, `comment-sicko.md`, `pstack-models.md`, `skills.json`, dan `33` skill ke Host, OpenBot Sandbox, dan seluruh `OpenBot/Agents/agent-*/.agents/skills/`.
 
-### 8.2 Scoping Ketat Per-Bot (`agent-roles.json`, Opsional tapi Direkomendasikan)
-Setelah `4` bot dibuat di OpenBot GUI, lihat nama folder UUID di `~/Work/openbot-sandbox/home/OpenBot/Agents/` lalu tulis `agent-roles.json`:
+### 8.2 Scoping Ketat Per-Bot (`agent-roles.json`, Utang Soft-Enforcement Ditunda)
+Saat ini `agent-roles.json` **sengaja ditunda** sehingga keempat bot OpenBot berjalan dengan `profile=all` (`33` manifest + `3` built-in OpenBot = `36` skill, profil per-role belum ter-enforce di GUI).
+Trigger penyelesaian: aktifkan file di bawah pada insiden salah-panggil skill lintas cabang / tekanan konteks pertama (catat `[SKILL_SCOPE_DRIFT]` di `handoff/GARDENING_QUEUE.md`) atau saat sentuhan setup GUI OpenBot berikutnya:
 ```json
 {
   "agent-<uuid-orchestrator>": "orchestrator",
@@ -342,17 +343,18 @@ Jalankan ulang `bash ~/Projects/github/npcmaul/agent-stack/scripts/install.sh` a
 
 ## 10. Audit Jujur Celah Residu & Blindspot v3.1.1 (Tanpa Gula-Gula)
 
-Meskipun skor smoke benchmark `100/100` dan hygiene gate `6/6 PASS`, tetap ada **`7` celah residu nyata** yang wajib disadari (termasuk trade-off yang sengaja diterima di mode `Alternatif` sebelum naik ke `Opsi 3`; lihat jalur & trigger kanonik di [WORKFLOW_STANDARD.md](WORKFLOW_STANDARD.md#3-enforcement-reality-accepted-trade-offs--evolution-path-alternatif---opsi-3)):
+Meskipun skor smoke benchmark `100/100` dan hygiene gate `6/6 PASS`, tetap ada **`8` celah residu nyata** yang wajib disadari (termasuk trade-off yang sengaja diterima di mode `Alternatif` sebelum naik ke `Opsi 3`; lihat jalur & trigger kanonik di [WORKFLOW_STANDARD.md](WORKFLOW_STANDARD.md#3-enforcement-reality-accepted-trade-offs--evolution-path-alternatif---opsi-3)):
 
 | # | Celah Residu Nyata | Penyebab Struktural | Mitigasi Operasional |
 |---|---|---|---|
-| 1 | **Handoff & Review Belum Divalidasi Mesin (`NON-ENFORCED`)** | `branch-handoff.schema.json` dan `review.schema.json` adalah checklist panduan LLM, bukan gate otomatis; L2 juga berbagi UID workspace dengan `@orchestrator`, dan `init-workspace.sh` belum men-scaffold CI workflow ke repo target. | Andalkan gerbang keras yang nyata (cgroup `9G`/`11G`/`TasksMax=768`, `pre-commit`/`pre-push` -> `verify-hygiene.sh`) + **Touchpoint 2 live smoke `60` detik** oleh manusia. Catat setiap gesekan sebagai `[HANDOFF_FRICTION]` di `handoff/GARDENING_QUEUE.md` untuk memicu graduasi ke **Opsi 3** (lihat [WORKFLOW_STANDARD.md](WORKFLOW_STANDARD.md#3-enforcement-reality-accepted-trade-offs--evolution-path-alternatif---opsi-3)). |
-| 2 | **Same-Family & Same-Thread Bias (Gemini vs Gemini)** | L1 dan L2 sama-sama keluarga Gemini, dan di OpenBot 1-thread `@orchestrator` membawa riwayat perancangan Tahap 2 (hanya terisolasi dari log L2, bukan fresh vs perancang). | Jalankan audit bertingkat ([WORKFLOW_STANDARD.md §3.5](WORKFLOW_STANDARD.md#35-risk-tiered-audit-policy--falsification-protocol)): bukti deterministik + Touchpoint 2 untuk `<= 200` LoC; buka **thread baru** dengan `FALSIFICATION_BRIEF_TEMPLATE.md` untuk `> 200` LoC / arsitektur / security-adjacent; wajib **cross-vendor CLI read-only** untuk `One-Way Door`. Catat temuan di `GARDENING_QUEUE.md` sebagai `[AUDIT_FRICTION]`. |
+| 1 | **Handoff & Review Belum Divalidasi Mesin (`NON-ENFORCED`)** | `branch-handoff.schema.json` dan `review.schema.json` adalah checklist panduan LLM, bukan gate otomatis; L2 juga berbagi UID workspace dengan `@orchestrator`, dan `init-workspace.sh` belum men-scaffold CI workflow ke repo target. | Andalkan gerbang keras yang nyata (cgroup `9G`/`11G`/`TasksMax=768`, `pre-commit`/`pre-push` -> `verify-hygiene.sh`) + **Touchpoint 2 live smoke** (`30-60s` Tier 1, `2-3m` Tier 2, `5-10m` Tier 3). Catat setiap gesekan sebagai `[HANDOFF_FRICTION]` di `handoff/GARDENING_QUEUE.md` untuk memicu graduasi ke **Opsi 3** (lihat [WORKFLOW_STANDARD.md](WORKFLOW_STANDARD.md#3-enforcement-reality-accepted-trade-offs--evolution-path-alternatif---opsi-3)). |
+| 2 | **Same-Family & Same-Thread Bias (Gemini vs Gemini)** | L1 dan L2 sama-sama keluarga Gemini, dan di OpenBot 1-thread `@orchestrator` membawa riwayat perancangan Tahap 2 (hanya terisolasi dari log L2, bukan fresh vs perancang). | Jalankan audit bertingkat ([WORKFLOW_STANDARD.md §3.5](WORKFLOW_STANDARD.md#35-risk-tiered-audit-policy--falsification-protocol)): bukti deterministik + Touchpoint 2 (`30-60s`) untuk `<= 200` LoC; buka **thread baru** (`~2-3m`) dengan pointer zero-prosa `FALSIFICATION_BRIEF_TEMPLATE.md` (gate wajib per stack tetap, aditif saja; larang `second-brain`; log semua query `graphify` code-only di `REVIEW.md`) untuk `> 200` LoC / arsitektur / security-adjacent; wajib **cross-vendor CLI read-only** (`~5-10m` + 1 kalimat ketakutan manusia) untuk `One-Way Door`. Catat temuan di `GARDENING_QUEUE.md` sebagai `[AUDIT_FRICTION]`. |
 | 3 | **Potensi Drift `core/prompts/*.md` vs `openbot.db` GUI** | `openbot.db` adalah event-sourced SQLite milik GUI dan sengaja tidak dimutasi lewat CLI. | Setiap kali `core/prompts/*.md` atau `bots.json` berubah, salin ulang manual ke OpenBot Desktop GUI. |
-| 4 | **OpenBot Sandbox Bukan Full OS Namespace (`bwrap`) & Tanpa Hook `@mention`** | AppImage Electron membutuhkan display socket dan tidak menyediakan pre-mention hook; `openbot-sandbox` membatasi RAM/Tasks lewat `systemd-run` (`MemoryHigh=9G`, `MemoryMax=11G`, `TasksMax=768`). | Jangan menaruh kredensial produksi atau `.env` sensitif di dalam `~/Work/openbot-sandbox/workspaces/`; andalkan repo-scoped PAT (`Workflows` OFF), Git hooks, dan wrapper `resource-guard.sh` pada script test/build. |
-| 5 | **Cache Plugin Pada Sesi `agy` Lama** | Memindahkan `vercel-plugin` dan `data-agent-kit-plugin` ke `plugins-disabled/` baru terasa setelah memulai sesi `agy` baru. | Selalu buka sesi `agy` fresh setelah menjalankan `scripts/install.sh --isolate-host-plugins`. |
-| 6 | **Ketidakpastian Pasca-`2027-01-09` pada Hermes OAuth** | Hermes lokal masih `v0.23.6` dan syarat OAuth pilot bersifat `UNKNOWN` setelah `2027-01-09`. | Tetap produksi harian di `adapters/agy-openbot/`; biarkan `adapters/hermes/` terisolasi di balik safety gate. |
-| 7 | **Jebakan *Meta-Work* Harness** | Sangat menggoda untuk terus menambah skill, dokumentasi, atau tuning workflow alih-alih membangun produk yang menghasilkan nilai nyata. | Setelah `smoke-test-benchmark.sh` = `100/100`, bekukan modifikasi `agent-stack` kecuali ada kegagalan nyata (`[HANDOFF_FRICTION]` / `Count >= 2` dari `mine-transcripts.py`) atau sebelum `One-Way Door` pertama. |
+| 4 | **Utang Soft-Enforcement `agent-roles.json` (`profile=all`)** | Pemetaan `agent-<uuid>` -> role ada di OpenBot GUI (`openbot.db`) sehingga `agent-roles.json` belum dibuat dan profil per-role di `manifest.json` belum ter-enforce di GUI (`36` skill/bot). | Terima sementara sebagai utang terukur; selesaikan saat trigger pertama menyala: `>= 1` salah-panggil skill lintas cabang / tekanan konteks Turn-1 (catat `[SKILL_SCOPE_DRIFT]` di `handoff/GARDENING_QUEUE.md`) atau pada sentuhan konfigurasi OpenBot GUI berikutnya. |
+| 5 | **OpenBot Sandbox Bukan Full OS Namespace (`bwrap`) & Tanpa Hook `@mention`** | AppImage Electron membutuhkan display socket dan tidak menyediakan pre-mention hook; `openbot-sandbox` membatasi RAM/Tasks lewat `systemd-run` (`MemoryHigh=9G`, `MemoryMax=11G`, `TasksMax=768`). | Jangan menaruh kredensial produksi atau `.env` sensitif di dalam `~/Work/openbot-sandbox/workspaces/`; andalkan repo-scoped PAT (`Workflows` OFF), Git hooks, dan wrapper `resource-guard.sh` pada script test/build. |
+| 6 | **Cache Plugin Pada Sesi `agy` Lama** | Memindahkan `vercel-plugin` dan `data-agent-kit-plugin` ke `plugins-disabled/` baru terasa setelah memulai sesi `agy` baru. | Selalu buka sesi `agy` fresh setelah menjalankan `scripts/install.sh --isolate-host-plugins`. |
+| 7 | **Ketidakpastian Pasca-`2027-01-09` pada Hermes OAuth** | Hermes lokal masih `v0.23.6` dan syarat OAuth pilot bersifat `UNKNOWN` setelah `2027-01-09`. | Tetap produksi harian di `adapters/agy-openbot/`; biarkan `adapters/hermes/` terisolasi di balik safety gate. |
+| 8 | **Jebakan *Meta-Work* Harness** | Sangat menggoda untuk terus menambah skill, dokumentasi, atau tuning workflow alih-alih membangun produk yang menghasilkan nilai nyata. | Setelah `smoke-test-benchmark.sh` = `100/100`, bekukan modifikasi `agent-stack` kecuali ada kegagalan nyata (`[HANDOFF_FRICTION]` / `Count >= 2` dari `mine-transcripts.py`) atau sebelum `One-Way Door` pertama. |
 
 ---
 
