@@ -15,7 +15,7 @@ The user interacts exclusively with `@orchestrator`, which enforces Executive Pr
 2. **Curated `intent-grill` & Contracts:**
    - Run 1 compact frontier round of `2-4` zero-strawman options pre-polished via `/reframe` + `/sharpen` (real-world best reference as default).
    - Lock `handoff/BRIEF.md` (`<= 55` lines), root `DESIGN.md` (`<= 120` lines for UI work), and interruptible branch-tagged `docs/ROADMAP.md` (`<= 60` lines).
-3. **Staged Branch Routing & Fresh-Context Audit:**
+3. **Staged Branch Routing & L2-Isolated Verification-First Review:**
    - Default OpenBot routing is **sequential (`1` active Layer 2 bot at a time) + Pola A** (approve and merge verified Wave 1 slices into `main` before Wave 2 branches consume them), guided by `scripts/resource-guard.sh` hardware telemetry (`< 80%` RAM: hardware ceiling `2`; `80-89%`: warn + throttle to `1`; `>= 90%`: block heavy spawns). Manual parallel execution (`<= 2` bots) is an explicit exception requiring separate `git worktree` checkouts (see §3.4).
    - Audit every `L2 -> L1` Evidence Bundle (guided by the non-enforced `branch-handoff.schema.json` checklist) Verification-Artifacts-First (`verify-hygiene.sh --base origin/main`, `graphify` `get_pr_impact`, live runtime proof), write `PASS` or `NEEDS_FIX` (`MAX_RETRIES=3`, guided by the non-enforced `review.schema.json` checklist) to `handoff/REVIEW.md`, update `ROADMAP.md` & `FEATURE_MAP.md`, persist durable lessons to `second-brain`, and present a 1-Screen Headline Report + 1-Click Push.
 
@@ -85,3 +85,21 @@ Log every real handoff failure, omitted proof, or review friction as a `[HANDOFF
   5. Each bot gets its own sibling worktree (`git worktree add ../<repo>-wt-<slice> -b feat/<slice> main`) with an explicit absolute path in the brief; before Stage 6 audit, inspect `git worktree list --porcelain` and confirm `git -C <path> status --porcelain` is empty on the main checkout and all other active worktrees (note: non-Git filesystem writes outside repo directories still require containers; `agy` native `Workspace: "share"` remains `INCONCLUSIVE` until locally simulated).
 - **Evidence-Based Suspension (Pause Parallel Exception Until Root Cause Closed):** Suspend manual parallel runs if `>= 1` CWD/path leak occurs into the main checkout or a neighbor worktree (resume only after preflight + path-ownership verification closes the leak), OR `>= 2` shared-file merge conflicts occur in `1` milestone, OR `>= 2` `resource-guard.sh BLOCKED` events (`>= 90%` RAM / `> 60%` swap) or `>= 1` OOM kill occur during parallel execution.
 - **Graduation Criteria (When to Promote Parallel to Official Support / Helper):** Unlock official parallel worktree tooling ONLY when BOTH hold: (a) `>= 3` logged `[SERIAL_BOTTLENECK]` rows in `handoff/GARDENING_QUEUE.md` prove serial latency materially blocks delivery, AND (b) `>= 2` consecutive manual worktree runs finish with `0` cross-worktree leaks, `0` shared-file merge conflicts, and peak RAM `< 90%` (`0` `BLOCKED`/OOM). Replace Pola A with Stacked PRs ONLY if `>= 2` times Wave 1 cannot be merged cleanly without Wave 2 or human gate pauses exceed `> 3x/day`.
+
+### 3.5 Risk-Tiered Audit Policy & Falsification Protocol
+
+In OpenBot's 1-thread flow, `@orchestrator` designs Stage 2 (`BRIEF.md`/`DESIGN.md`/`ROADMAP.md`) and reviews Stage 6 in the **same thread**, while `pstack/skills/interrogate` has `disable-model-invocation: true`.
+Therefore, default Stage 6 review is **L2-Isolated Verification-First Review** (isolated from Layer 2 builder logs, NOT fresh context vs. the Stage 2 planner).
+Escalate audit isolation strictly by risk tier:
+
+| Risk Tier | Scope | Required Audit Mode | Mandatory Proof & Recording |
+|---|---|---|---|
+| **Tier 1 (Default)** | `Two-Way Door`, `<= 200` net logic LoC | **L2-Isolated Verification-First Review** (same thread) | Stack-specific deterministic gates (`verify-hygiene.sh`, `tsc`/`eslint`/`agent-browser`, `Promptfoo`/`mypy`, or `2x` SHA-256 + `test_leakage_guard.py`) + human Touchpoint 2 live smoke (`60s`). |
+| **Tier 2 (Escalated)** | `> 200` net logic LoC, architecture/schema changes, or security-adjacent code | **Fresh-Context Audit (Official Path: New Thread)** | Open a **new thread** (or fresh `agy` CLI session) with [`core/contracts/FALSIFICATION_BRIEF_TEMPLATE.md`](../core/contracts/FALSIFICATION_BRIEF_TEMPLATE.md) (raw `git diff origin/main..HEAD` + acceptance criteria + verification commands; ZERO Stage 2 design rationalization). |
+| **Tier 3 (High-Stakes)** | `One-Way Door` (destructive DB migration, auth/security, billing/payments, external production deploy) | **Fresh-Context + Cross-Vendor CLI Read-Only Audit** | Run a fresh read-only CLI session on a distinct model family (e.g. `agy --model claude-opus-5-5-high` or `claude-sonnet-5-5-high`) using `FALSIFICATION_BRIEF_TEMPLATE.md`; record the exact model slug. |
+
+- **Mandatory Audit Metadata in `handoff/REVIEW.md`:** Every review MUST record both **audit mode** (`same-thread`, `fresh-context-thread`, or `cross-vendor-cli`) and **exact reviewer model slug**.
+- **Empirical Status of `invoke_subagent` (`INCONCLUSIVE` in OpenBot GUI):** Local host `agy` simulation (`TypeName="research"`) verified `NO_PARENT_HISTORY` and removal of `write_file`/`edit_file`, but `run_command` remained declared (refusal relied on system identity prompt, not a proven OS read-only errno) and OpenBot GUI subagent isolation has NOT been empirically simulated. Accordingly, `invoke_subagent` is labeled **`INCONCLUSIVE`**, omitted from `core/prompts/orchestrator.md`, and the official fresh-context path is a **new thread**.
+- **Calibration Triggers (log in `handoff/GARDENING_QUEUE.md` as `[AUDIT_FRICTION]`):**
+  - `>= 1` defect caught by a fresh-context audit that passed same-thread review -> lower the Tier 2 threshold (e.g., `200` -> `100` LoC or require fresh-context for that domain).
+  - `3` consecutive slices with `0` additional defects found by escalated audits -> keep current tier thresholds unchanged.

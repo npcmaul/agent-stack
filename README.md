@@ -46,7 +46,7 @@ It unifies a 100% harness-agnostic `core/` across Host `agy`, OpenBot Sandbox (`
 
 | Bot Handle | Layer | Priority | `agy` Model Slug | Display Name | Scoped Skills | Owned Artifacts & Deterministic Gates |
 |---|---|---|---|---|---|---|
-| **`@orchestrator`** | L1 (Sole User Contact) | `100%` | `gemini-4-neon-xhigh` | `Gemini Neon (XHigh)` | `9` L1 + `11` shared (`20`) | Discovery, strategy, FDE deploy, `intent-grill`, `BRIEF.md`, `DESIGN.md`, `ROADMAP.md`, fresh-context `handoff/REVIEW.md` (`review.schema.json` advisory checklist), `second-brain` & `graphify` MCP |
+| **`@orchestrator`** | L1 (Sole User Contact) | `100%` | `gemini-4-neon-xhigh` | `Gemini Neon (XHigh)` | `9` L1 + `11` shared (`20`) | Discovery, strategy, FDE deploy, `intent-grill`, `BRIEF.md`, `DESIGN.md`, `ROADMAP.md`, L2-Isolated Verification-First Review (`handoff/REVIEW.md`), `second-brain` & `graphify` MCP |
 | **`@swe`** | L2 Autonomous Branch | `45%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` alt) | `Orchestrator (Carbon)` | `4` SWE + `11` shared (`15`) | `DESIGN.md`, phase-gated `taste-frontend` OR `impeccable-product`, `motion-craft`, `browser-verify-cli` (`agent-browser`), `tsc`, strict `eslint.boundaries` |
 | **`@harness`** | L2 Autonomous Branch | `35%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` alt) | `Orchestrator (Carbon)` | `5` Harness + `11` shared (`16`) | `harness-eval-boundary`, `memory-reliability` (SHA-256 anti-echo), `eval-hillclimb` (`Promptfoo` + `Inspect AI`), `mcp-builder` (`< 25` tools), `skill-creator` |
 | **`@ds`** | L2 Autonomous Branch | `20%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` alt) | `Orchestrator (Carbon)` | `4` DS + `11` shared (`15`) | `uv` + DuckDB/Polars + `marimo` + MLflow, `ds-experiment-loop` (DS-STAR + AIDE), `ds-repro-guard` (2x SHA-256 + counterfactual leakage test), `benchmark-checklist` |
@@ -61,12 +61,12 @@ It unifies a 100% harness-agnostic `core/` across Host `agy`, OpenBot Sandbox (`
 
 ## 3. End-to-End Execution Workflow
 
-<img src="docs/assets/end-to-end-workflow.svg" alt="End-to-end execution workflow: Discover and Grill via @orchestrator, 90% Resource Guard and Dispatch, Direct 1-Hop Build in @swe/@harness/@ds on gemini-pro-orchestrator, 6/6 Hygiene and Fresh-Context Audit, 1-Click Push" width="100%">
+<img src="docs/assets/end-to-end-workflow.svg" alt="End-to-end execution workflow: Discover and Grill via @orchestrator, 90% Resource Guard and Dispatch, Direct 1-Hop Build in @swe/@harness/@ds on gemini-pro-orchestrator, 6/6 Hygiene and L2-Isolated Verification-First Review, 1-Click Push" width="100%">
 
 1. **Discover, Strategy & `intent-grill` (Touchpoint 1, `@orchestrator`):** Qualifies real pain via the 5-Part Filter, B2B Mom Test, Opposites Game, 4 Offer Levers, and FDE workflow capture; runs 1 compact `intent-grill` round (`2-4` zero-strawman options with best defaults) and locks `handoff/BRIEF.md`, root `DESIGN.md`, and `docs/ROADMAP.md`.
 2. **Hardware-Guarded Staged Routing (`scripts/resource-guard.sh`):** Defaults to **sequential Layer 2 execution (`1` bot at a time) + Pola A** (merge verified Wave 1 to `main` before Wave 2 starts); manual parallel execution (`<= 2` disjoint slices) is an explicit exception requiring separate `git worktree` checkouts when RAM `< 80%` (see [WORKFLOW_STANDARD.md §3.4](docs/WORKFLOW_STANDARD.md#34-concurrency-policy-default-sequential--pola-a-manual-worktree-exception-suspension--graduation)).
 3. **Direct Single-Context Branch Execution (`@swe` / `@harness` / `@ds` on `gemini-pro-orchestrator`):** Executes `<= 400` net logic LoC on `feat/<slice>` with phase-gated skills, live artifact proof, `comment-sicko`, and `verify-hygiene.sh --base origin/main` (enforced by Git hooks), returning an Evidence Bundle guided by the non-enforced `branch-handoff.schema.json` checklist.
-4. **Independent Fresh-Context Audit (`@orchestrator` on `gemini-4-neon-xhigh`):** Inspects Verification Artifacts first (`verify-hygiene.sh`, `graphify get_pr_impact`, live runtime proof), writes `PASS` or `NEEDS_FIX` (`MAX_RETRIES=3`) to `handoff/REVIEW.md` guided by the non-enforced `review.schema.json` checklist, updates `ROADMAP.md` & `FEATURE_MAP.md`, and persists durable lessons to `second-brain`.
+4. **L2-Isolated Verification-First Review (`@orchestrator` on `gemini-4-neon-xhigh`, Escalated by Risk):** Inspects Verification Artifacts first (`verify-hygiene.sh`, `graphify get_pr_impact`, live runtime proof), writes `PASS` or `NEEDS_FIX` (`MAX_RETRIES=3`) plus audit mode & model to `handoff/REVIEW.md` guided by the non-enforced `review.schema.json` checklist, updates `ROADMAP.md` & `FEATURE_MAP.md`, and persists durable lessons to `second-brain`. Slices `> 200` LoC / architecture / security-adjacent escalate to a new-thread fresh-context falsification brief ([FALSIFICATION_BRIEF_TEMPLATE.md](core/contracts/FALSIFICATION_BRIEF_TEMPLATE.md)); `One-Way Door` slices add cross-vendor CLI read-only audit ([WORKFLOW_STANDARD.md §3.5](docs/WORKFLOW_STANDARD.md#35-risk-tiered-audit-policy--falsification-protocol)).
 5. **1-Screen Headline Report & 1-Click Push (Touchpoint 2):** Presents diff summary, top finding caught & fixed, and live proof; approval triggers push, PR create, CI check, squash-merge, `main` pull, and auto next-slice `intent-grill`. See [docs/WORKFLOW_STANDARD.md](docs/WORKFLOW_STANDARD.md#3-enforcement-reality-accepted-trade-offs--evolution-path-alternatif---opsi-3) for what is hard-enforced today vs. advisory and the trigger-driven path to Opsi 3.
 
 ---
@@ -87,7 +87,7 @@ agent-stack/
 │   ├── rules/PRINCIPLES.md           # Distilled 24 Lauren Tan + actionable product/design/memory principles
 │   ├── prompts/                      # orchestrator.md, swe.md, harness.md, ds.md (all <= 2000 chars YAML)
 │   ├── skills/                       # manifest.json (33 curated skills: l1/, swe/, harness/, ds/, shared)
-│   ├── contracts/                    # DESIGN_TEMPLATE.md, BRIEF, ROADMAP, FEATURE_MAP, GARDENING, JSON schemas
+│   ├── contracts/                    # DESIGN_TEMPLATE.md, FALSIFICATION_BRIEF, BRIEF, ROADMAP, FEATURE_MAP, GARDENING, checklists
 │   └── stacks/                       # ts-react/, python-harness/ (Promptfoo), python-ds/ (leakage guard)
 ├── adapters/
 │   ├── agy-openbot/                  # ACTIVE: 4-bot bots.json, openbot-sandbox (9G/11G), install.sh
