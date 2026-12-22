@@ -19,6 +19,7 @@ Scaffolds a project workspace with agent-stack v3.1 Hybrid Physical 2-Layer cont
 
 Options:
   --stack <name>  ts-react | python-harness | python-ds | hybrid (legacy aliases: ts, python)
+  --init-git      Initialize a Git repository (branch: main) if missing before installing hooks.
   --dry-run       Preview planned file creations and hook install without modifying disk.
   -h, --help      Show this help message and exit.
 EOF
@@ -27,6 +28,7 @@ EOF
 TARGET_DIR=""
 STACK=""
 DRY_RUN=0
+INIT_GIT=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -36,6 +38,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --dry-run)
       DRY_RUN=1
+      shift
+      ;;
+    --init-git)
+      INIT_GIT=1
       shift
       ;;
     --stack)
@@ -132,6 +138,16 @@ case "$STACK" in
     copy_if_missing "$STACKS_DIR/python-ds/test_leakage_guard.py" "$TARGET_DIR/tests/test_leakage_guard.py"
     ;;
 esac
+
+if [[ "$INIT_GIT" -eq 1 ]]; then
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "[dry-run] Would initialize Git repo (main) if absent -> $TARGET_DIR"
+  elif ! git -C "$TARGET_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+    mkdir -p "$TARGET_DIR"
+    git -C "$TARGET_DIR" init -q -b main
+    echo "Initialized Git repository (main) -> $TARGET_DIR"
+  fi
+fi
 
 # Install deterministic Git pre-commit and pre-push hygiene hooks if target is a Git repository
 if [[ -d "$TARGET_DIR" ]] && git -C "$TARGET_DIR" rev-parse --git-dir >/dev/null 2>&1; then

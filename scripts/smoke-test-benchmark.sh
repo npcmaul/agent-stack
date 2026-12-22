@@ -97,13 +97,26 @@ check 3 "adapters/agy-openbot/bots.json valid 4-bot dual-tier Gemini roster (L1 
   (.bots[] | select(.handle == "@orchestrator" and .model_family == "gemini" and .model == "gemini-4-neon-xhigh")) and
   ([.bots[] | select(.layer == 2 and .model_family == "gemini" and .model == "gemini-pro-orchestrator")] | length) == 3
 ' "$REPO_ROOT/adapters/agy-openbot/bots.json"
-check 3 "All 4 core/prompts/*.md are valid YAML dicts and <= 2000 chars each" python3 -c "
-import yaml
+check 3 "Core prompts/rules/contracts are English-only, YAML <= 2000 chars, harness-agnostic, and CHANNEL_INSTRUCTIONS <= 2000 chars" python3 -c "
+import glob, re, yaml
+non_en = re.compile(r'\b(dan lain-lain|pola a|tahap|wajib|cabang|dilarang)\b', re.I)
+ob_coupling = re.compile(r'\b(channel_assign|channel_result|channel_transfer|leadAgentId)\b')
 for name in ('orchestrator', 'swe', 'harness', 'ds'):
     p = f'$REPO_ROOT/core/prompts/{name}.md'
-    txt = open(p).read()
+    txt = open(p, encoding='utf-8').read()
     assert len(txt) <= 2000, f'{name}: {len(txt)} chars'
     assert isinstance(yaml.safe_load(txt), dict), name
+    assert not ob_coupling.search(txt), f'OpenBot coupling in {p}'
+    assert not non_en.search(txt), f'Non-English term in {p}'
+for p in ['$REPO_ROOT/config/GLOBAL_AGENTS.md', '$REPO_ROOT/core/rules/PRINCIPLES.md', *glob.glob('$REPO_ROOT/core/contracts/*.md')]:
+    txt = open(p, encoding='utf-8').read()
+    assert not non_en.search(txt), f'Non-English term in {p}'
+    assert not ob_coupling.search(txt), f'OpenBot coupling in {p}'
+ci_p = '$REPO_ROOT/adapters/agy-openbot/CHANNEL_INSTRUCTIONS.md'
+ci_txt = open(ci_p, encoding='utf-8').read()
+assert len(ci_txt) <= 2000, f'CHANNEL_INSTRUCTIONS too long: {len(ci_txt)}'
+for tok in ('leadAgentId', 'channel_assign', 'workspace:', 'channel_result'):
+    assert tok in ci_txt, f'Missing {tok} in CHANNEL_INSTRUCTIONS.md'
 "
 check 3 "All OpenBot per-agent dirs synced cleanly (>= 15 skills, zero broken symlinks, zero pruned pstack links)" bash -c "for d in '$OPENBOT_HOME/OpenBot/Agents'/agent-*; do test -d \"\$d\" || continue; test \$(ls -1 \"\$d/.agents/skills\" | wc -l) -ge 15 || exit 1; test ! -e \"\$d/.agents/skills/make-bot-ui\" || exit 1; find \"\$d/.agents/skills\" -xtype l | grep -q . && exit 1 || true; done"
 check 3 "Model tier config uses only valid Antigravity tiers (zero raw vendor slugs)" bash -c "! grep -Eq 'claude-|gemini-|gpt-|grok-' '$HOST_HOME/.agents/pstack-models.md' && test -f '$OPENBOT_HOME/.agents/pstack-models.md'"
@@ -144,7 +157,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-check 3 "install.sh & init-workspace.sh --help/--dry-run make zero filesystem modifications" bash -c "bash '$REPO_ROOT/scripts/install.sh' --help | grep -q -- '--isolate-host-plugins' && AGENT_STACK_HOME='$TMP_DRY_HOME' bash '$REPO_ROOT/scripts/install.sh' --dry-run | grep -q 'dry-run' && test -z \"\$(ls -A '$TMP_DRY_HOME')\" && bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_DRY_WS' --stack hybrid --dry-run | grep -q 'dry-run' && test -z \"\$(ls -A '$TMP_DRY_WS')\""
+check 3 "install.sh & init-workspace.sh --help/--dry-run/--init-git make zero filesystem modifications" bash -c "bash '$REPO_ROOT/scripts/install.sh' --help | grep -q -- '--isolate-host-plugins' && AGENT_STACK_HOME='$TMP_DRY_HOME' bash '$REPO_ROOT/scripts/install.sh' --dry-run | grep -q 'dry-run' && test -z \"\$(ls -A '$TMP_DRY_HOME')\" && bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_DRY_WS' --stack hybrid --init-git --dry-run | grep -q 'dry-run' && test -z \"\$(ls -A '$TMP_DRY_WS')\""
 
 check 3 "resource-guard.sh enforces GREEN (<80% & swap <60% -> 2), WARN (85% -> 1), and BLOCKED (92% RAM or 60% swap -> exit 3)" bash -c "
   RESOURCE_GUARD_MEM_PCT_OVERRIDE=60 RESOURCE_GUARD_SWAP_PCT_OVERRIDE=59 bash '$REPO_ROOT/scripts/resource-guard.sh' --json | jq -e '.status == \"GREEN\" and .max_concurrent == 2' &&
@@ -159,13 +172,28 @@ git -C "$TMP_HYB" config user.name "Test"
 
 check 3 "init-workspace.sh --stack hybrid scaffolds DESIGN.md, FALSIFICATION_BRIEF, ROADMAP, eslint, pyproject, promptfoo, leakage test & hooks" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_HYB' --stack hybrid && test -f '$TMP_HYB/DESIGN.md' && test -f '$TMP_HYB/AGENTS.md' && test -f '$TMP_HYB/handoff/BRIEF.md' && test -f '$TMP_HYB/handoff/FALSIFICATION_BRIEF.md' && test -f '$TMP_HYB/docs/ROADMAP.md' && test -f '$TMP_HYB/eslint.boundaries.mjs' && test -f '$TMP_HYB/evals/promptfoo.yaml' && test -f '$TMP_HYB/tests/test_leakage_guard.py' && python3 -c \"import tomllib, yaml; tomllib.load(open('$TMP_HYB/pyproject.toml','rb')); yaml.safe_load(open('$TMP_HYB/evals/promptfoo.yaml'))\" && node --check '$TMP_HYB/eslint.boundaries.mjs' && test -x '$TMP_HYB/.git/hooks/pre-commit' && test -x '$TMP_HYB/.git/hooks/pre-push'"
 
-check 3 "init-workspace.sh --stack python-ds works and rejects bogus stack" bash -c "bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_DS' --stack python-ds && test -f '$TMP_DS/tests/test_leakage_guard.py' && ! bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_DS' --stack bogus"
-
-check 3 "Clean commit passes pre-commit hook and verify-hygiene.sh --json emits 6-check PASS JSON" bash -c "git -C '$TMP_HYB' add . && git -C '$TMP_HYB' commit -q -m init && bash '$REPO_ROOT/scripts/verify-hygiene.sh' --json '$TMP_HYB' | jq -e '.verdict == \"PASS\" and (.checks | length) == 6'"
-
 SYNTH_MARKER="@$(printf '%s.%s.%s' 'pytest' 'mark' 'skip')"
 SYNTH_BODY="$(printf '%s %s' 'assert' 'True')"
 SYNTH_SUPP="# $(printf '%s: %s' 'type' 'ignore')"
+
+check 3 "init-workspace.sh --stack python-ds --init-git bootstraps Git + active hooks on empty dir and rejects bogus stack" bash -c "
+  set -euo pipefail
+  bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_DS' --stack python-ds --init-git
+  test -d '$TMP_DS/.git'
+  test \"\$(git -C '$TMP_DS' symbolic-ref --short HEAD)\" = 'main'
+  test -f '$TMP_DS/tests/test_leakage_guard.py'
+  test -x '$TMP_DS/.git/hooks/pre-commit'
+  test -x '$TMP_DS/.git/hooks/pre-push'
+  git -C '$TMP_DS' config user.email test@local.invalid
+  git -C '$TMP_DS' config user.name Test
+  printf 'x: int = \"bad\"  %s\n' '$SYNTH_SUPP' > '$TMP_DS/bad_empty_init.py'
+  git -C '$TMP_DS' add bad_empty_init.py
+  if git -C '$TMP_DS' commit -q -m bad; then exit 1; fi
+  if bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_DS' --stack bogus; then exit 1; fi
+"
+
+check 3 "Clean commit passes pre-commit hook and verify-hygiene.sh --json emits 6-check PASS JSON" bash -c "git -C '$TMP_HYB' add . && git -C '$TMP_HYB' commit -q -m init && bash '$REPO_ROOT/scripts/verify-hygiene.sh' --json '$TMP_HYB' | jq -e '.verdict == \"PASS\" and (.checks | length) == 6'"
+
 SYNTH_HOME_LEAK="$(printf '/%s/%s/private' 'home' 'alice')"
 SYNTH_EMDASH="$(printf '\xe2\x80\x94')"
 SYNTH_OPENAI="$(printf '%s-%s-%s' 'sk' 'proj' "$(printf 'a%.0s' {1..24})")"
