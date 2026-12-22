@@ -140,7 +140,9 @@ if ! git -C "$TARGET_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 0
 fi
 
-DIFF_RANGE=""
+DIFF_ARGS=()
+LOG_RANGE=""
+EMPTY_TREE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 if [[ -n "$BASE_REF" ]]; then
   HEAD_REF="${HEAD_REF:-HEAD}"
   if ! git -C "$TARGET_DIR" rev-parse --verify "${BASE_REF}^{commit}" >/dev/null 2>&1; then
@@ -152,13 +154,18 @@ if [[ -n "$BASE_REF" ]]; then
     exit 1
   fi
   if git -C "$TARGET_DIR" merge-base "$BASE_REF" "$HEAD_REF" >/dev/null 2>&1; then
-    DIFF_RANGE="${BASE_REF}...${HEAD_REF}"
+    DIFF_ARGS=("${BASE_REF}...${HEAD_REF}")
   else
-    DIFF_RANGE="${BASE_REF}..${HEAD_REF}"
+    DIFF_ARGS=("${BASE_REF}..${HEAD_REF}")
   fi
+  LOG_RANGE="${BASE_REF}..${HEAD_REF}"
 elif [[ -n "$HEAD_REF" ]]; then
-  echo "Error: --head requires --base <ref>. Actionable fix: pass '--base origin/main --head $HEAD_REF'." >&2
-  exit 1
+  if ! git -C "$TARGET_DIR" rev-parse --verify "${HEAD_REF}^{commit}" >/dev/null 2>&1; then
+    echo "Error: invalid --head ref '$HEAD_REF'. Actionable fix: pass an existing commit/branch ref or SHA." >&2
+    exit 1
+  fi
+  DIFF_ARGS=("$EMPTY_TREE" "$HEAD_REF")
+  LOG_RANGE="$HEAD_REF"
 fi
 
 # 1. Whitespace and conflict markers (exclude vendored unmodified pstack/ if present)
@@ -173,7 +180,7 @@ else
     WS_OK=0
   fi
 fi
-if [[ -n "$DIFF_RANGE" ]] && ! git -C "$TARGET_DIR" diff --check "$DIFF_RANGE" -- . ':!pstack' >/dev/null 2>&1; then
+if [[ "${#DIFF_ARGS[@]}" -gt 0 ]] && ! git -C "$TARGET_DIR" diff --check "${DIFF_ARGS[@]}" -- . ':!pstack' >/dev/null 2>&1; then
   WS_OK=0
 fi
 if [[ "$WS_OK" -eq 1 ]]; then
@@ -189,8 +196,8 @@ SENSITIVE_FILES="$( (
   else
     git -C "$TARGET_DIR" ls-files --cached --others --exclude-standard
   fi
-  if [[ -n "$DIFF_RANGE" ]]; then
-    git -C "$TARGET_DIR" diff --name-only --diff-filter=AM "$DIFF_RANGE"
+  if [[ "${#DIFF_ARGS[@]}" -gt 0 ]]; then
+    git -C "$TARGET_DIR" diff --name-only --diff-filter=AM "${DIFF_ARGS[@]}"
   fi
 ) | sort -u | grep -E '(^|/)\.env(\.|$)|\.pem$|\.key$|id_rsa|id_ed25519|credentials\.json|openbot\.db$|auth\.json$' | grep -vE '(^|/)\.env\.(example|sample|template)$' || true)"
 if [[ -z "$SENSITIVE_FILES" ]]; then
@@ -205,8 +212,8 @@ CODE_DIFF_ADDED="$( (
     git -C "$TARGET_DIR" diff -U0 -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
   fi
   git -C "$TARGET_DIR" diff --cached -U0 -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
-  if [[ -n "$DIFF_RANGE" ]]; then
-    git -C "$TARGET_DIR" diff -U0 "$DIFF_RANGE" -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
+  if [[ "${#DIFF_ARGS[@]}" -gt 0 ]]; then
+    git -C "$TARGET_DIR" diff -U0 "${DIFF_ARGS[@]}" -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
   fi
 ) | grep -E '^\+[^+]' || true )"
 
@@ -226,15 +233,15 @@ else
   record_check "lint_suppressions" "FAIL" "Lint/type suppression detected: $SUPPRESSION_HITS. Actionable fix: remove suppressions and fix the root cause via strict types, proper boundary parsing, or refactoring."
 fi
 
-# 5. High-confidence raw secret patterns in added lines + per-commit history on --base (excluding vendored pstack/)
+# 5. High-confidence raw secret patterns in added lines + per-commit history on --base/--head (excluding vendored pstack/)
 ALL_DIFF_ADDED="$( (
   if [[ "$STAGED_ONLY" -eq 0 ]]; then
     git -C "$TARGET_DIR" diff -U0 -- . ':!pstack'
   fi
   git -C "$TARGET_DIR" diff --cached -U0 -- . ':!pstack'
-  if [[ -n "$DIFF_RANGE" ]]; then
-    git -C "$TARGET_DIR" diff -U0 "$DIFF_RANGE" -- . ':!pstack'
-    git -C "$TARGET_DIR" log -p -U0 "${BASE_REF}..${HEAD_REF}" -- . ':!pstack'
+  if [[ "${#DIFF_ARGS[@]}" -gt 0 ]]; then
+    git -C "$TARGET_DIR" diff -U0 "${DIFF_ARGS[@]}" -- . ':!pstack'
+    git -C "$TARGET_DIR" log -p -U0 "$LOG_RANGE" -- . ':!pstack'
   fi
 ) | grep -E '^\+[^+]' || true )"
 SECRET_HITS="$(printf '%s\n' "$ALL_DIFF_ADDED" | grep -E '(^|[^A-Za-z0-9_])(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|sk-(proj-|ant-api[0-9]*-)[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}|BEGIN ((RSA|OPENSSH|EC|DSA|ENCRYPTED) )?PRIVATE KEY)' || true)"

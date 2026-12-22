@@ -107,10 +107,22 @@ for name in ('orchestrator', 'swe', 'harness', 'ds'):
 "
 check 3 "All OpenBot per-agent dirs synced cleanly (>= 15 skills, zero broken symlinks, zero pruned pstack links)" bash -c "for d in '$OPENBOT_HOME/OpenBot/Agents'/agent-*; do test -d \"\$d\" || continue; test \$(ls -1 \"\$d/.agents/skills\" | wc -l) -ge 15 || exit 1; test ! -e \"\$d/.agents/skills/make-bot-ui\" || exit 1; find \"\$d/.agents/skills\" -xtype l | grep -q . && exit 1 || true; done"
 check 3 "Model tier config uses only valid Antigravity tiers (zero raw vendor slugs)" bash -c "! grep -Eq 'claude-|gemini-|gpt-|grok-' '$HOST_HOME/.agents/pstack-models.md' && test -f '$OPENBOT_HOME/.agents/pstack-models.md'"
-check 3 "Hermes adapter valid 4-profile YAML, --dry-run succeeds, and safety gate blocks ungraduated live install" bash -c "
-  python3 -c \"import yaml; [yaml.safe_load(open(f'$REPO_ROOT/adapters/hermes/profiles/{p}/config.prototype.yaml')) for p in ('orchestrator','swe','harness','ds')]\" &&
-  bash '$REPO_ROOT/adapters/hermes/install.sh' --dry-run | grep -q 'dry-run' &&
-  ! bash '$REPO_ROOT/adapters/hermes/install.sh'
+check 3 "Hermes adapter valid 4-profile YAML, --dry-run succeeds, safety gate blocks ungraduated install, and --force-graduate copies rules & skills" bash -c "
+  set -euo pipefail
+  python3 -c \"import yaml; [yaml.safe_load(open(f'$REPO_ROOT/adapters/hermes/profiles/{p}/config.prototype.yaml')) for p in ('orchestrator','swe','harness','ds')]\"
+  DRY_OUT=\$(bash '$REPO_ROOT/adapters/hermes/install.sh' --dry-run)
+  printf '%s\n' \"\$DRY_OUT\" | grep -q 'dry-run'
+  if bash '$REPO_ROOT/adapters/hermes/install.sh'; then exit 1; fi
+  TMP_HERMES=\$(mktemp -d /tmp/agent-stack-hermes-XXXXXX)
+  trap 'rm -rf \"\$TMP_HERMES\"' EXIT
+  HERMES_HOME=\"\$TMP_HERMES\" bash '$REPO_ROOT/adapters/hermes/install.sh' --force-graduate >/dev/null
+  for p in orchestrator swe harness ds; do
+    test -f \"\$TMP_HERMES/profiles/\$p/SOUL.md\"
+    test -f \"\$TMP_HERMES/profiles/\$p/config.yaml\"
+    test -f \"\$TMP_HERMES/profiles/\$p/GLOBAL_AGENTS.md\"
+    test -f \"\$TMP_HERMES/profiles/\$p/PRINCIPLES.md\"
+    test -z \"\$(find \"\$TMP_HERMES/profiles/\$p/skills\" -type l)\"
+  done
 "
 
 # 4. E2E CLI Contracts, 90% Resource Guard, Stack Starters & Adversarial Hygiene Gates (39 pts: 5x3 + 6x4)
@@ -134,10 +146,11 @@ trap cleanup EXIT
 
 check 3 "install.sh & init-workspace.sh --help/--dry-run make zero filesystem modifications" bash -c "bash '$REPO_ROOT/scripts/install.sh' --help | grep -q -- '--isolate-host-plugins' && AGENT_STACK_HOME='$TMP_DRY_HOME' bash '$REPO_ROOT/scripts/install.sh' --dry-run | grep -q 'dry-run' && test -z \"\$(ls -A '$TMP_DRY_HOME')\" && bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_DRY_WS' --stack hybrid --dry-run | grep -q 'dry-run' && test -z \"\$(ls -A '$TMP_DRY_WS')\""
 
-check 3 "resource-guard.sh enforces GREEN (<80% -> 2), WARN (85% -> 1), and BLOCKED (92% -> exit 3)" bash -c "
-  RESOURCE_GUARD_MEM_PCT_OVERRIDE=60 RESOURCE_GUARD_SWAP_PCT_OVERRIDE=10 bash '$REPO_ROOT/scripts/resource-guard.sh' --json | jq -e '.status == \"GREEN\" and .max_concurrent == 2' &&
+check 3 "resource-guard.sh enforces GREEN (<80% & swap <60% -> 2), WARN (85% -> 1), and BLOCKED (92% RAM or 60% swap -> exit 3)" bash -c "
+  RESOURCE_GUARD_MEM_PCT_OVERRIDE=60 RESOURCE_GUARD_SWAP_PCT_OVERRIDE=59 bash '$REPO_ROOT/scripts/resource-guard.sh' --json | jq -e '.status == \"GREEN\" and .max_concurrent == 2' &&
   RESOURCE_GUARD_MEM_PCT_OVERRIDE=85 RESOURCE_GUARD_SWAP_PCT_OVERRIDE=10 bash '$REPO_ROOT/scripts/resource-guard.sh' --json | jq -e '.status == \"WARN\" and .max_concurrent == 1' &&
-  (RESOURCE_GUARD_MEM_PCT_OVERRIDE=92 RESOURCE_GUARD_SWAP_PCT_OVERRIDE=10 bash '$REPO_ROOT/scripts/resource-guard.sh' --check-spawn >/dev/null 2>&1; test \$? -eq 3)
+  (RESOURCE_GUARD_MEM_PCT_OVERRIDE=92 RESOURCE_GUARD_SWAP_PCT_OVERRIDE=10 bash '$REPO_ROOT/scripts/resource-guard.sh' --check-spawn >/dev/null 2>&1; test \$? -eq 3) &&
+  (RESOURCE_GUARD_MEM_PCT_OVERRIDE=50 RESOURCE_GUARD_SWAP_PCT_OVERRIDE=60 bash '$REPO_ROOT/scripts/resource-guard.sh' --check-spawn >/dev/null 2>&1; test \$? -eq 3)
 "
 
 git -C "$TMP_HYB" init -q
@@ -161,21 +174,35 @@ SYNTH_GEMINI="$(printf '%s%s%s' 'AI' 'zaSy' "$(printf 'c%.0s' {1..33})")"
 SYNTH_PKCS8="$(printf -- '-----%s %s %s-----' 'BEGIN' 'PRIVATE' 'KEY')"
 SYNTH_GH_PAT="$(printf '%s_%s' 'github_pat' "$(printf 'd%.0s' {1..24})")"
 
-check 4 "Managed pre-commit hook BLOCKS anti-cheat skips and lint/type suppressions (including inside git worktree)" bash -c "
-  printf 'import pytest\n%s\ndef test_x(): %s\n' '$SYNTH_MARKER' '$SYNTH_BODY' > '$TMP_HYB/test_cheat.py' &&
-  git -C '$TMP_HYB' add test_cheat.py && ! git -C '$TMP_HYB' commit -q -m cheat &&
-  git -C '$TMP_HYB' reset -q HEAD test_cheat.py && rm -f '$TMP_HYB/test_cheat.py' &&
-  printf 'x: int = \"bad\"  %s\n' '$SYNTH_SUPP' > '$TMP_HYB/bad.py' &&
-  git -C '$TMP_HYB' add bad.py && OUT=\$(git -C '$TMP_HYB' commit -q -m supp 2>&1 || true) &&
-  echo \"\$OUT\" | grep -q 'Actionable fix:' && git -C '$TMP_HYB' reset -q HEAD bad.py && rm -f '$TMP_HYB/bad.py' &&
-  rm -rf '$TMP_HYB/.git/hooks/pre-commit' '$TMP_HYB/.git/hooks/pre-push' &&
-  git -C '$TMP_HYB' worktree add -q '$TMP_WT/wt1' -b feat/wt-hook-test &&
-  bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_WT/wt1' >/dev/null &&
-  test -x '$TMP_HYB/.git/hooks/pre-commit' &&
-  printf 'y: int = \"bad\"  %s\n' '$SYNTH_SUPP' > '$TMP_WT/wt1/wt_bad.py' &&
-  git -C '$TMP_WT/wt1' add wt_bad.py && ! git -C '$TMP_WT/wt1' commit -q -m wt-supp &&
-  git -C '$TMP_WT/wt1' reset -q HEAD wt_bad.py && rm -f '$TMP_WT/wt1/wt_bad.py' &&
+check 4 "Managed pre-commit hook BLOCKS anti-cheat skips and lint/type suppressions (worktree + custom core.hooksPath)" bash -c "
+  set -euo pipefail
+  printf 'import pytest\n%s\ndef test_x(): %s\n' '$SYNTH_MARKER' '$SYNTH_BODY' > '$TMP_HYB/test_cheat.py'
+  git -C '$TMP_HYB' add test_cheat.py
+  if git -C '$TMP_HYB' commit -q -m cheat; then exit 1; fi
+  git -C '$TMP_HYB' reset -q HEAD test_cheat.py && rm -f '$TMP_HYB/test_cheat.py'
+  printf 'x: int = \"bad\"  %s\n' '$SYNTH_SUPP' > '$TMP_HYB/bad.py'
+  git -C '$TMP_HYB' add bad.py
+  OUT=\$(git -C '$TMP_HYB' commit -q -m supp 2>&1 || true)
+  echo \"\$OUT\" | grep -q 'Actionable fix:'
+  git -C '$TMP_HYB' reset -q HEAD bad.py && rm -f '$TMP_HYB/bad.py'
+  rm -rf '$TMP_HYB/.git/hooks/pre-commit' '$TMP_HYB/.git/hooks/pre-push'
+  git -C '$TMP_HYB' worktree add -q '$TMP_WT/wt1' -b feat/wt-hook-test
+  bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_WT/wt1' >/dev/null
+  test -x '$TMP_HYB/.git/hooks/pre-commit'
+  printf 'y: int = \"bad\"  %s\n' '$SYNTH_SUPP' > '$TMP_WT/wt1/wt_bad.py'
+  git -C '$TMP_WT/wt1' add wt_bad.py
+  if git -C '$TMP_WT/wt1' commit -q -m wt-supp; then exit 1; fi
+  git -C '$TMP_WT/wt1' reset -q HEAD wt_bad.py && rm -f '$TMP_WT/wt1/wt_bad.py'
   git -C '$TMP_HYB' worktree remove -f '$TMP_WT/wt1' && git -C '$TMP_HYB' branch -D -q feat/wt-hook-test
+  TMP_HP=\$(mktemp -d /tmp/agent-stack-hookspath-XXXXXX)
+  trap 'rm -rf \"\$TMP_HP\"' EXIT
+  git -C \"\$TMP_HP\" init -q && git -C \"\$TMP_HP\" config user.email test@local.invalid && git -C \"\$TMP_HP\" config user.name Test
+  git -C \"\$TMP_HP\" config core.hooksPath .githooks
+  bash '$REPO_ROOT/scripts/init-workspace.sh' \"\$TMP_HP\" >/dev/null
+  test -x \"\$TMP_HP/.githooks/pre-commit\"
+  printf 'z: int = \"bad\"  %s\n' '$SYNTH_SUPP' > \"\$TMP_HP/hp_bad.py\"
+  git -C \"\$TMP_HP\" add hp_bad.py
+  if git -C \"\$TMP_HP\" commit -q -m hp-supp; then exit 1; fi
 "
 
 git -C "$TMP_ADV" init -q
@@ -221,7 +248,7 @@ git -C "$TMP_HYB" remote add origin "$TMP_BARE"
 git -C "$TMP_HYB" remote add rogue "$TMP_ROGUE"
 git -C "$TMP_HYB" push --no-verify -q -u origin main
 
-check 4 "Managed pre-push hook blocks main/rogue/bypassed AND multi-commit deleted secrets while allowing clean feat branch" bash -c "
+check 4 "Managed pre-push hook blocks main/rogue/bypassed, multi-commit deleted secrets, AND initial push without main" bash -c "
   set -euo pipefail
   printf 'x = 1\n' > '$TMP_HYB/main_touch.py'
   git -C '$TMP_HYB' add main_touch.py && git -C '$TMP_HYB' commit -q -m 'touch main'
@@ -243,6 +270,17 @@ check 4 "Managed pre-push hook blocks main/rogue/bypassed AND multi-commit delet
   git -C '$TMP_HYB' rm -q leaked_then_deleted.py && git -C '$TMP_HYB' commit -q -m 'delete secret'
   if bash '$REPO_ROOT/scripts/verify-hygiene.sh' --base origin/main '$TMP_HYB'; then exit 1; fi
   if git -C '$TMP_HYB' push -q origin feat/history-secret; then exit 1; fi
+  TMP_FIRST=\$(mktemp -d /tmp/agent-stack-firstpush-XXXXXX)
+  trap 'rm -rf \"\$TMP_FIRST\"' EXIT
+  git -C \"\$TMP_FIRST\" init --bare -q \"\$TMP_FIRST/bare.git\"
+  mkdir -p \"\$TMP_FIRST/ws\"
+  git -C \"\$TMP_FIRST/ws\" init -q && git -C \"\$TMP_FIRST/ws\" config user.email test@local.invalid && git -C \"\$TMP_FIRST/ws\" config user.name Test
+  bash '$REPO_ROOT/scripts/init-workspace.sh' \"\$TMP_FIRST/ws\" >/dev/null
+  git -C \"\$TMP_FIRST/ws\" checkout -q -b feat/first-push
+  printf 'x: int = \"bad\"  %s\n' '$SYNTH_SUPP' > \"\$TMP_FIRST/ws/first_bad.py\"
+  git -C \"\$TMP_FIRST/ws\" add . && git -C \"\$TMP_FIRST/ws\" commit --no-verify -q -m 'bypass initial branch'
+  git -C \"\$TMP_FIRST/ws\" remote add origin \"\$TMP_FIRST/bare.git\"
+  if git -C \"\$TMP_FIRST/ws\" push -q origin feat/first-push; then exit 1; fi
 "
 
 check 4 "eslint.boundaries.mjs blocks MemberExpression calls (React.useEffect, window.setTimeout, window.requestAnimationFrame)" node --input-type=module -e "

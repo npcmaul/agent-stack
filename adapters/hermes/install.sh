@@ -64,10 +64,12 @@ PY
 )"
   cnt="$(printf '%s\n' "$skills_list" | wc -l)"
   if [[ "$DRY_RUN" -eq 1 ]]; then
-    echo "[dry-run] Would provision Hermes profile '$profile' ($cnt skills via cp -a, SOUL.md, config.yaml) -> $dest_profile"
+    echo "[dry-run] Would provision Hermes profile '$profile' ($cnt skills via cp -a, SOUL.md, GLOBAL_AGENTS.md, PRINCIPLES.md, config.yaml) -> $dest_profile"
   else
     mkdir -p "$dest_profile/skills"
     cp "$REPO_ROOT/core/prompts/$profile.md" "$dest_profile/SOUL.md"
+    cp "$REPO_ROOT/config/GLOBAL_AGENTS.md" "$dest_profile/GLOBAL_AGENTS.md"
+    cp "$REPO_ROOT/core/rules/PRINCIPLES.md" "$dest_profile/PRINCIPLES.md"
     cp "$SCRIPT_DIR/profiles/$profile/config.prototype.yaml" "$dest_profile/config.yaml"
     rm -rf "$dest_profile/skills"/*
     while IFS=$'\t' read -r name src; do

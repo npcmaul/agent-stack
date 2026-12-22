@@ -135,8 +135,19 @@ esac
 
 # Install deterministic Git pre-commit and pre-push hygiene hooks if target is a Git repository
 if [[ -d "$TARGET_DIR" ]] && git -C "$TARGET_DIR" rev-parse --git-dir >/dev/null 2>&1; then
-  GIT_ABS_DIR="$(git -C "$TARGET_DIR" rev-parse --path-format=absolute --git-common-dir)"
-  GIT_HOOKS_DIR="$GIT_ABS_DIR/hooks"
+  CUSTOM_HOOKS_PATH="$(git -C "$TARGET_DIR" config --get core.hooksPath 2>/dev/null || true)"
+  if [[ -n "$CUSTOM_HOOKS_PATH" ]]; then
+    if [[ "$CUSTOM_HOOKS_PATH" == /* ]]; then
+      GIT_HOOKS_DIR="$CUSTOM_HOOKS_PATH"
+    else
+      GIT_TOP_DIR="$(git -C "$TARGET_DIR" rev-parse --show-toplevel)"
+      GIT_HOOKS_DIR="$GIT_TOP_DIR/$CUSTOM_HOOKS_PATH"
+    fi
+    echo "Using active Git core.hooksPath -> $GIT_HOOKS_DIR"
+  else
+    GIT_ABS_DIR="$(git -C "$TARGET_DIR" rev-parse --path-format=absolute --git-common-dir)"
+    GIT_HOOKS_DIR="$GIT_ABS_DIR/hooks"
+  fi
   PRE_COMMIT="$GIT_HOOKS_DIR/pre-commit"
   PRE_PUSH="$GIT_HOOKS_DIR/pre-push"
   if [[ ! -f "$PRE_COMMIT" ]] || grep -q "agent-stack-managed-hygiene-hook" "$PRE_COMMIT"; then
@@ -207,7 +218,9 @@ if [[ -n "$BASE_REF" ]]; then
     bash "$HYGIENE_SCRIPT" --base "$BASE_REF" --head "$sha" "$REPO_TOP"
   done
 else
-  bash "$HYGIENE_SCRIPT" "$REPO_TOP"
+  for sha in "${PUSHED_SHAS[@]}"; do
+    bash "$HYGIENE_SCRIPT" --head "$sha" "$REPO_TOP"
+  done
 fi
 EOF
       } > "$PRE_PUSH"
