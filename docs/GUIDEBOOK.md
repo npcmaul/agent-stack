@@ -100,10 +100,9 @@ Untuk bug fix kecil `< 30` menit di proyek yang sudah berjalan, **lewati Tahap 1
    - `docs/ROADMAP.md` (`<= 60` baris, memecah milestone menjadi wave/slice `<= 400` net logic LoC).
 
 ### Tahap 3 - Staged Routing & Hardware Guard (`scripts/resource-guard.sh`)
-- Sebelum mengirim tugas ke Layer 2, `@orchestrator` mengecek `scripts/resource-guard.sh --json`:
-  - **RAM `< 80%` (`GREEN`):** Izinkan hingga **`2` cabang Layer 2 disjoint berjalan paralel** (contoh: Wave 1 `@harness` + `@ds` membangun kontrak schema & pipeline baseline paralel -> Wave 2 `@swe` membangun UI yang mengonsumsi artifact Wave 1).
-  - **RAM `80-89%` (`WARN`):** Tampilkan peringatan dan turunkan ke **`1` bot aktif sekuensial**.
-  - **RAM `>= 90%` (`BLOCKED`, exit `3`):** Blokir spawn berat untuk melindungi Omarchy/Hyprland.
+- Kebijakan default OpenBot adalah **sekuensial (`1` bot Layer 2 aktif per waktu) + Pola A** (approve & merge Wave 1 ke `main` di Tahap 7 sebelum Wave 2 di-branch dari `main`), sehingga tidak terjadi tabrakan `.git/HEAD`/`.git/index` maupun duplikasi RAM 2x deps (biaya jujurnya: latensi serial `T(S1.1) + T(S1.2)`).
+- `scripts/resource-guard.sh --json` melaporkan **kapasitas hardware** (`< 80%` `GREEN` kapasitas `2`; `80-89%` `WARN` throttle ke `1`; `>= 90%` `BLOCKED` exit `3`).
+- Eksekusi paralel `2` bot di OpenBot hanyalah **pengecualian manual** dengan `git worktree` terpisah per bot, preflight disjoint penuh (termasuk lockfile/config/port), cek `status --porcelain` bersih di checkout utama + worktree lain, serta tunduk pada kriteria **Suspensi & Graduasi** di [WORKFLOW_STANDARD.md §3.4](WORKFLOW_STANDARD.md#34-concurrency-policy-default-sequential--pola-a-manual-worktree-exception-suspension--graduation).
 
 ### Tahap 4 - Eksekusi Otonom Layer 2 (`gemini-pro-orchestrator` / `Orchestrator (Carbon)`)
 Setiap cabang bekerja langsung pada branch `feat/<slice>` atau `fix/<slug>` (dilarang di `main`), maksimal `<= 400` net logic LoC per slice, dalam satu continuous context (`1-hop`):
