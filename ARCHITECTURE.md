@@ -2,6 +2,7 @@
 
 This document defines the architectural layers, executable component contracts, and runtime control flow of `agent-stack` v3.1.
 Every unit listed below maps directly to executable scripts, JSON schemas, CI workflows, or configuration files in this repository.
+For the step-by-step Indonesian operational journey, full `33`-skill catalog, steering cheatsheet, residual gap audit, and `20` anti-critique QnAs, see [docs/GUIDEBOOK.md](docs/GUIDEBOOK.md).
 
 ---
 

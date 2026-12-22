@@ -34,3 +34,4 @@ Instead, `agent-stack` v3.1 concentrates human judgment on the two highest-lever
 ## 3. Optional Upgrade Path (Paid / Team / Production Mode)
 
 If a repository transitions to external paying users, multi-engineer teams, or regulated production data, flip `Execution Mode` in `handoff/BRIEF.md` from `Solo Evidence Mode` to `Team / Paid Production Mode`, protect `main` with mandatory external PR review, and apply boundary-file inspection (`2-3` critical files + CI green + manual GitHub merge).
+For the full end-to-end operational manual and `One-Way Door` examples, see [GUIDEBOOK.md](GUIDEBOOK.md).
