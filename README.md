@@ -11,9 +11,10 @@
 [![Skills: 33 Curated](https://img.shields.io/badge/Skills-33%20Curated%20(-74.4%25%20Bloat)-2E8555.svg)](core/skills/manifest.json)
 [![Runtime: 100% agy + Hermes Ready](https://img.shields.io/badge/Runtime-100%25%20agy%20%2B%20Hermes%20v1.0.2%2B-4F46E5.svg)](adapters/hermes/MIGRATION_CHECKLIST.md)
 [![Smoke Benchmark: 100/100](https://img.shields.io/badge/Smoke%20Benchmark-100%2F100%20PASS-brightgreen.svg)](scripts/smoke-test-benchmark.sh)
+[![Guidebook: v3.1.1 Manual](https://img.shields.io/badge/Guidebook-v3.1.1%20Full%20Manual-F59E0B.svg)](docs/GUIDEBOOK.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](pstack/LICENSE)
 
-[Purpose](#1-system-purpose-and-scope) · [Architecture](#2-hybrid-physical-2-layer-architecture) · [Workflow](#3-end-to-end-execution-workflow) · [Structure](#4-repository-structure) · [Validation](#5-empirical-validation-and-benchmark-scoreboard) · [Quickstart](#6-quickstart) · [Docs](#7-documentation-reading-order) · [References](#8-references-and-provenance)
+[Purpose](#1-system-purpose-and-scope) · [Architecture](#2-hybrid-physical-2-layer-architecture) · [Workflow](#3-end-to-end-execution-workflow) · [Structure](#4-repository-structure) · [Validation](#5-empirical-validation-and-benchmark-scoreboard) · [Quickstart](#6-quickstart) · [Guidebook](docs/GUIDEBOOK.md) · [Docs](#7-documentation-reading-order) · [References](#8-references-and-provenance)
 
 </div>
 
@@ -34,7 +35,7 @@ It unifies a 100% harness-agnostic `core/` across Host `agy`, OpenBot Sandbox (`
 
 ### 1.2 System Boundaries
 
-- **Inside System Boundary:** Harness-agnostic `core/` (`PRINCIPLES.md`, 4 `<= 2000`-char prompts, `33`-skill `manifest.json`, `DESIGN_TEMPLATE.md`, `BRIEF`/`ROADMAP`/`FEATURE_MAP`/`GARDENING` contracts, `branch-handoff.schema.json` & `review.schema.json`, and `ts-react`/`python-harness`/`python-ds` starters), static `config/GLOBAL_AGENTS.md` (`<= 60` lines), unmodified upstream `pstack/` (`60` skills + `antigravity.md` + `comment-sicko.md`), active `adapters/agy-openbot/` installer/roster/cgroup launcher, graduation-gated `adapters/hermes/` 4-profile prototype, `scripts/resource-guard.sh`, `scripts/init-workspace.sh`, `scripts/verify-hygiene.sh`, `scripts/mine-transcripts.py`, `scripts/eval-sandbox.sh`, `scripts/smoke-test-benchmark.sh`, and `.github/workflows/ci.yml`.
+- **Inside System Boundary:** Harness-agnostic `core/` (`PRINCIPLES.md`, 4 `<= 2000`-char prompts, `33`-skill `manifest.json`, `DESIGN_TEMPLATE.md`, `BRIEF`/`ROADMAP`/`FEATURE_MAP`/`GARDENING` contracts, `branch-handoff.schema.json` & `review.schema.json`, and `ts-react`/`python-harness`/`python-ds` starters), static `config/GLOBAL_AGENTS.md` (`<= 60` lines), unmodified upstream `pstack/` (`60` skills + `antigravity.md` + `comment-sicko.md`), active `adapters/agy-openbot/` installer/roster/cgroup launcher, graduation-gated `adapters/hermes/` 4-profile prototype, comprehensive operational guidebook ([docs/GUIDEBOOK.md](docs/GUIDEBOOK.md)), `scripts/resource-guard.sh`, `scripts/init-workspace.sh`, `scripts/verify-hygiene.sh`, `scripts/mine-transcripts.py`, `scripts/eval-sandbox.sh`, `scripts/smoke-test-benchmark.sh`, and `.github/workflows/ci.yml`.
 - **Outside System Boundary:** OpenBot Desktop GUI internal SQLite database (`openbot.db`), personal `second-brain` vault notes, `graphify` repository indexes, host Omarchy system files (`/usr/share/omarchy`, `/etc/*`, `/boot`), `.env` secrets/API keys/PATs, and live Hermes OAuth graduation before `2027-01-09`.
 
 ---
@@ -96,11 +97,11 @@ agent-stack/
 ├── vendor/UPSTREAM_SOURCES.md        # MIT provenance, adoption evidence, and companion CLI setup
 ├── docs/
 │   ├── assets/                       # v3.1 Visual Explainer SVGs (hero, workflow, benchmark scoreboard)
+│   ├── GUIDEBOOK.md                  # Comprehensive Indonesian v3.1.1 operational guidebook, 33-skill catalog & 20 QnAs
 │   ├── WORKFLOW_STANDARD.md          # Canonical Hybrid Physical 2-Layer workflow standard
 │   ├── HUMAN_MERGE_GATE.md           # Solo Evidence 2-Touchpoint loop and Team/Production upgrade path
 │   ├── OPENBOT_SETUP.md              # OpenBot Desktop GUI vs CLI boundary and 4-bot wiring guide
-│   ├── PERSONAL_PREFERENCES.md       # Permanent writing, epistemic, Git, and GitHub doc standards
-│   └── PSTACK_WORKFLOW_GUIDEBOOK.md  # Historical Lauren Tan pstack reference catalog and QnAs
+│   └── PERSONAL_PREFERENCES.md       # Permanent writing, epistemic, Git, and GitHub doc standards
 └── scripts/
     ├── install.sh                    # Delegates to adapters/agy-openbot/install.sh (--dry-run, --isolate-host-plugins)
     ├── init-workspace.sh             # Scaffolds DESIGN.md, contracts, stack starters, pre-commit & pre-push hooks
@@ -171,14 +172,15 @@ bash adapters/hermes/install.sh --dry-run
 
 1. [README.md](README.md) - System purpose, architecture summary, empirical scoreboard, quickstart, and provenance.
 2. [ARCHITECTURE.md](ARCHITECTURE.md) - Architectural principles, layer decomposition, executable component contracts, and control flow.
-3. [docs/WORKFLOW_STANDARD.md](docs/WORKFLOW_STANDARD.md) - Canonical Hybrid Physical 2-Layer workflow across Discovery, SWE, Harness, and DS.
-4. [docs/HUMAN_MERGE_GATE.md](docs/HUMAN_MERGE_GATE.md) - Solo Evidence 2-Touchpoint loop (`intent-grill` -> 1-Screen Report + 1-Click Push) and Team/Production upgrade path.
-5. [docs/OPENBOT_SETUP.md](docs/OPENBOT_SETUP.md) - OpenBot GUI vs CLI boundary, 4-bot Dual-Tier Gemini setup, and `agent-roles.json` scoping.
-6. [adapters/hermes/MIGRATION_CHECKLIST.md](adapters/hermes/MIGRATION_CHECKLIST.md) & [adapters/hermes/PROVIDER_AUTH_MATRIX.md](adapters/hermes/PROVIDER_AUTH_MATRIX.md) - Post-`2027-01-09` Hermes Agent `v1.0.2+` graduation gates and provider compliance rules.
-7. [vendor/UPSTREAM_SOURCES.md](vendor/UPSTREAM_SOURCES.md) - Upstream MIT provenance, adoption benchmarks, and companion CLI commands.
-8. [docs/PERSONAL_PREFERENCES.md](docs/PERSONAL_PREFERENCES.md) - Permanent writing, epistemic, commit, GitHub documentation, and Omarchy host standards.
-9. [pstack/docs/harness/antigravity.md](pstack/docs/harness/antigravity.md) - Upstream Antigravity (`agy`) harness mapping for `pstack`.
-10. [CHANGELOG.md](CHANGELOG.md) - Full release history (`v1.0.0` -> `v3.1.1`).
+3. [docs/GUIDEBOOK.md](docs/GUIDEBOOK.md) - Complete Indonesian v3.1.1 operational guidebook: empirical rationale, end-to-end journey, 33-skill catalog, `DESIGN.md` craft, residual gaps, and 20 anti-critique QnAs.
+4. [docs/WORKFLOW_STANDARD.md](docs/WORKFLOW_STANDARD.md) - Canonical Hybrid Physical 2-Layer workflow across Discovery, SWE, Harness, and DS.
+5. [docs/HUMAN_MERGE_GATE.md](docs/HUMAN_MERGE_GATE.md) - Solo Evidence 2-Touchpoint loop (`intent-grill` -> 1-Screen Report + 1-Click Push) and Team/Production upgrade path.
+6. [docs/OPENBOT_SETUP.md](docs/OPENBOT_SETUP.md) - OpenBot GUI vs CLI boundary, 4-bot Dual-Tier Gemini setup, and `agent-roles.json` scoping.
+7. [adapters/hermes/MIGRATION_CHECKLIST.md](adapters/hermes/MIGRATION_CHECKLIST.md) & [adapters/hermes/PROVIDER_AUTH_MATRIX.md](adapters/hermes/PROVIDER_AUTH_MATRIX.md) - Post-`2027-01-09` Hermes Agent `v1.0.2+` graduation gates and provider compliance rules.
+8. [vendor/UPSTREAM_SOURCES.md](vendor/UPSTREAM_SOURCES.md) - Upstream MIT provenance, adoption benchmarks, and companion CLI commands.
+9. [docs/PERSONAL_PREFERENCES.md](docs/PERSONAL_PREFERENCES.md) - Permanent writing, epistemic, commit, GitHub documentation, and Omarchy host standards.
+10. [pstack/docs/harness/antigravity.md](pstack/docs/harness/antigravity.md) - Upstream Antigravity (`agy`) harness mapping for `pstack`.
+11. [CHANGELOG.md](CHANGELOG.md) - Full release history (`v1.0.0` -> `v3.1.1`).
 
 ---
 

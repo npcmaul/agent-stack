@@ -87,5 +87,5 @@
 <line x1="80" y1="1008" x2="1840" y2="1008" stroke="#1E2638" stroke-width="1.4"/>
 <text x="80" y="1048" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="16" font-weight="800" fill="#F3F4F6" text-anchor="start">agent-stack v3.1</text>
 <text x="300" y="1048" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14" font-weight="500" fill="#9CA3AF" text-anchor="start">npcmaul/agent-stack</text>
-<text x="1840" y="1048" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14" font-weight="500" fill="#9CA3AF" text-anchor="end">ARCHITECTURE.md §4 · docs/WORKFLOW_STANDARD.md · docs/HUMAN_MERGE_GATE.md</text>
+<text x="1840" y="1048" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="14" font-weight="500" fill="#9CA3AF" text-anchor="end">ARCHITECTURE.md §4 · docs/GUIDEBOOK.md · docs/WORKFLOW_STANDARD.md</text>
 </svg>

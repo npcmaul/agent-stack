@@ -31,3 +31,4 @@ All three branches run **directly in one continuous context** by default (`1-hop
 
 - **Circuit Breaker (`MAX_RETRIES=3`):** Same premise `2x` -> `attack-the-premise`; same gate `3x` -> stop and escalate raw error evidence.
 - **Anti-Cheating & Privacy:** `verify-hygiene.sh` + Git `pre-commit`/`pre-push` hooks block skips, `assert True`, lint/type suppressions, `.env`/keys/`openbot.db`, `/home/<user>` leaks, em dashes, direct `main` pushes, and `SKILL.md > 250` lines.
+- **Full Operational Manual:** See [GUIDEBOOK.md](GUIDEBOOK.md) for the complete Indonesian end-to-end journey, `33`-skill catalog, `DESIGN.md` craft rules, residual gap audit, and `20` anti-critique QnAs.
