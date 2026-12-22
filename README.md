@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/hero-hybrid-2layer-stack.svg" alt="agent-stack v3.1 Hybrid Physical 2-Layer Architecture: Layer 1 @orchestrator on gemini-4-neon-xhigh and Layer 2 @swe, @harness, @ds on gemini-pro-orchestrator (Orchestrator Carbon), 33 curated skills, 90% RAM guard, agy/OpenBot active and Hermes v1.0.2+ ready" width="100%">
+<img src="docs/assets/fig01-hero.svg" alt="agent-stack v3.1.1 hero: USER to @orchestrator L1 100% Neon, yes gate through resource-guard to @swe 45%, @harness 35%, @ds 20%, PASS/NEEDS_FIX review loop, blue 1-click push, BRIEF DESIGN ROADMAP paper stack" width="100%">
 
 # agent-stack
 
@@ -33,14 +33,20 @@ It unifies a 100% harness-agnostic `core/` across Host `agy`, OpenBot Sandbox (`
 4. **Soft-Rule Drift & Hardware OOM Crashes:** Prose-only guidelines decay and uncapped parallel sessions freeze a `15 GiB` Omarchy workstation. Enforcement lives in executable gates (`verify-hygiene.sh`, Git `pre-commit` / `pre-push` hooks, `scripts/resource-guard.sh` `80%` warn / `90%` throttle, `MemoryHigh=9G` / `MemoryMax=11G` cgroup limits, and GitHub Actions CI).
 5. **Harness Lock-In Between `agy`/OpenBot and Hermes Agent:** Tightly coupling rules and skills to one GUI runtime forces full rewrites during runtime transitions. Separating harness-agnostic `core/` from thin `adapters/agy-openbot/` and `adapters/hermes/` enables zero-rewrite portability once Hermes OAuth graduates post-`2027-01-09`.
 
+<img src="docs/assets/fig02-five-problems.svg" alt="Five engineering problems measured: nested orchestration 3.82x token tax, 129 skills bloat, AI-slop output, 15 GiB OOM risk, harness lock-in" width="100%">
+
 ### 1.2 System Boundaries
 
 - **Inside System Boundary:** Harness-agnostic `core/` (`PRINCIPLES.md`, 4 `<= 2000`-char prompts, `33`-skill `manifest.json`, `DESIGN_TEMPLATE.md`, `BRIEF`/`ROADMAP`/`FEATURE_MAP`/`GARDENING` contracts, `branch-handoff.schema.json` & `review.schema.json`, and `ts-react`/`python-harness`/`python-ds` starters), static `config/GLOBAL_AGENTS.md` (`<= 60` lines), unmodified upstream `pstack/` (`60` skills + `antigravity.md` + `comment-sicko.md`), active `adapters/agy-openbot/` installer/roster/cgroup launcher, graduation-gated `adapters/hermes/` 4-profile prototype, comprehensive operational guidebook ([docs/GUIDEBOOK.md](docs/GUIDEBOOK.md)), `scripts/resource-guard.sh`, `scripts/init-workspace.sh`, `scripts/verify-hygiene.sh`, `scripts/mine-transcripts.py`, `scripts/eval-sandbox.sh`, `scripts/smoke-test-benchmark.sh`, and `.github/workflows/ci.yml`.
 - **Outside System Boundary:** OpenBot Desktop GUI internal SQLite database (`openbot.db`), personal `second-brain` vault notes, `graphify` repository indexes, host Omarchy system files (`/usr/share/omarchy`, `/etc/*`, `/boot`), `.env` secrets/API keys/PATs, and live Hermes OAuth graduation before `2027-01-09`.
 
+<img src="docs/assets/fig03-system-boundaries.svg" alt="System boundaries: rigid wall around core/, pstack/, agy adapter ACTIVE, hermes adapter GATED, scripts and CI; MCP gate for browser, second-brain and graphify; blocked host, vault secrets and OAuth key" width="100%">
+
 ---
 
 ## 2. Hybrid Physical 2-Layer Architecture
+
+<img src="docs/assets/fig04-2layer-topology.svg" alt="2-layer topology: USER sole contact to @orchestrator L1 100% Neon platform, dispatch bus to @swe 45% output website, @harness 35% output eval proof, @ds 20% output analysis, core/ foundation slab" width="100%">
 
 ### 2.1 Four-Bot Dual-Tier Gemini Topology (`User <-> L1 -> L2`)
 
@@ -51,22 +57,32 @@ It unifies a 100% harness-agnostic `core/` across Host `agy`, OpenBot Sandbox (`
 | **`@harness`** | L2 Autonomous Branch | `35%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` alt) | `Orchestrator (Carbon)` | `5` Harness + `11` shared (`16`) | `harness-eval-boundary`, `memory-reliability` (SHA-256 anti-echo), `eval-hillclimb` (`Promptfoo` + `Inspect AI`), `mcp-builder` (`< 25` tools), `skill-creator` |
 | **`@ds`** | L2 Autonomous Branch | `20%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` alt) | `Orchestrator (Carbon)` | `4` DS + `11` shared (`15`) | `uv` + DuckDB/Polars + `marimo` + MLflow, `ds-experiment-loop` (DS-STAR + AIDE), `ds-repro-guard` (2x SHA-256 + counterfactual leakage test), `benchmark-checklist` |
 
+<img src="docs/assets/fig05-four-bot-roster.svg" alt="Four-bot roster at work: @orchestrator grills ideas 20 skills Neon, @swe builds website 15 skills Carbon, @harness builds and evaluates agents 16 skills Carbon, @ds tinkers data graph 15 skills Carbon, 11 shared skills" width="100%">
+
 ### 2.2 Portable Core vs. Thin Runtime Adapters
 
 - **Portable Core (`core/`):** 100% runtime-agnostic rules, prompts, `33`-skill manifest, JSON schemas, templates, and language stack starters (`ts-react`, `python-harness`, `python-ds`).
 - **Active Adapter (`adapters/agy-openbot/`):** Symmetrically symlinks `GLOBAL_AGENTS.md`, `PRINCIPLES.md`, `comment-sicko.md`, and the `33` curated skills across Host, OpenBot Sandbox, and every `OpenBot/Agents/agent-*` directory (with optional per-bot `agent-roles.json` scoping), isolates bloated global plugins (`--isolate-host-plugins`), and enforces `MemoryHigh=9G` / `MemoryMax=11G` via `systemd-run`.
 - **Future Adapter (`adapters/hermes/`):** Pre-built 4-profile `config.prototype.yaml` (`6144 MB` / `4` CPU Docker, `cp -a` non-symlink skills, `dashboard.sessions: gateway`, `prompt_caching.cache_ttl: auto`) intentionally gated from live installation until all 6 checks in [adapters/hermes/MIGRATION_CHECKLIST.md](adapters/hermes/MIGRATION_CHECKLIST.md) pass post-`2027-01-09`.
 
+<img src="docs/assets/fig06-core-adapters.svg" alt="Portable core strata rules, 33-skill manifest, schemas, templates, starters; docked to agy OpenBot ACTIVE MemoryMax 11G, waiting gated Hermes post-2027-01-09" width="100%">
+
+<img src="docs/assets/fig07-skill-manifest.svg" alt="33-skill manifest: 33 of 129 kept, -74.4% bloat removed, skills colored by owner 9/4/5/4 plus 11 shared purple, scoped totals 20/15/16/15" width="100%">
+
 ---
 
 ## 3. End-to-End Execution Workflow
 
-<img src="docs/assets/end-to-end-workflow.svg" alt="End-to-end execution workflow: Discover and Grill via @orchestrator, 90% Resource Guard and Dispatch, Direct 1-Hop Build in @swe/@harness/@ds on gemini-pro-orchestrator, 6/6 Hygiene and L2-Isolated Verification-First Review, 1-Click Push" width="100%">
+<img src="docs/assets/fig08-validate-first.svg" alt="Validate-First: Reality-Translator critique and research, intent-grill 2-4 options zero strawmen with grill-again loop, yes/kill diamond, kill leaves 0 junk files, yes locks BRIEF DESIGN ROADMAP and scaffolds, Touchpoint 1 of 2" width="100%">
 
 1. **Validate-First Critique, Live Research & `intent-grill` (Touchpoint 1, `@orchestrator`, Zero-Terminal):** Inside one OpenBot project channel bound to an empty directory, pitch a raw idea with zero workflow commands (100% English-only). `@orchestrator` (Reality-Translator) automatically runs Dunning-Kruger critique + live external/technical research (`0` files created), then runs 1 adaptive `intent-grill` round (`2-4` zero-strawman options). Killed ideas leave `0` junk files; replying `yes` auto-detects the stack, runs `scripts/init-workspace.sh <dir> --stack <stack> --init-git`, and locks `handoff/BRIEF.md`, `DESIGN.md`, and `docs/ROADMAP.md`.
 2. **Hardware-Guarded Single-Channel Routing (`scripts/resource-guard.sh` + `CHANNEL_INSTRUCTIONS.md`):** Defaults to **sequential single-L2 execution (`1` bot per turn) + Wave-1-First Merge** (merge verified Wave 1 to `main` before Wave 2 starts), using line-1 visibility tags (`[@user]`/`[@swe]`/`[@harness]`/`[@ds]`) paired with OpenBot `0.92.0` `channel_assign(..., resources: ["workspace:<abs-dir>"])` hard workspace locking; manual parallel execution (`<= 2` disjoint slices) requires separate `git worktree` checkouts when RAM `< 80%` (see [WORKFLOW_STANDARD.md §3.4](docs/WORKFLOW_STANDARD.md#34-concurrency-policy-default-sequential--wave-1-first-merge-manual-worktree-exception-suspension--graduation)).
+
+<img src="docs/assets/fig09-routing-execution.svg" alt="Routing and execution resource guard gauge: under 80% GREEN 2 jobs parallel conditionally, 80-89% WARN 1 job sequential Pola A, 90%+ BLOCKED dispatch refused, slice at most 400 LoC, Wave 1 merges before Wave 2" width="100%">
 3. **Direct Single-Context Branch Execution (`@swe` / `@harness` / `@ds` on `gemini-pro-orchestrator`):** Executes `<= 400` net logic LoC on `feat/<slice>` with phase-gated skills, live artifact proof, `comment-sicko`, and `verify-hygiene.sh --base origin/main` (enforced by Git hooks), returning an Evidence Bundle guided by the non-enforced `branch-handoff.schema.json` checklist.
 4. **L2-Isolated Verification-First Review (`@orchestrator` on `gemini-4-neon-xhigh`, Escalated by Risk):** Inspects Verification Artifacts first (`verify-hygiene.sh`, `graphify get_pr_impact`, live runtime proof), writes `PASS` or `NEEDS_FIX` (`MAX_RETRIES=3`), audit mode & model, and every Tier 2/3 `graphify` query to `handoff/REVIEW.md` guided by the non-enforced `review.schema.json` checklist, updates `ROADMAP.md` & `FEATURE_MAP.md`, and persists durable lessons to `second-brain`. Slices `> 200` LoC / architecture / security-adjacent escalate to a new-thread fresh-context pointer audit (`~2-3m` human budget, fixed per-stack mandatory gates, additive-only; [FALSIFICATION_BRIEF_TEMPLATE.md](core/contracts/FALSIFICATION_BRIEF_TEMPLATE.md)); `One-Way Door` slices add cross-vendor CLI read-only audit (`~5-10m` + 1-sentence human worst-case fear; [WORKFLOW_STANDARD.md §3.5](docs/WORKFLOW_STANDARD.md#35-risk-tiered-audit-policy--falsification-protocol)).
+
+<img src="docs/assets/fig10-risk-tiered-audit.svg" alt="Risk-tiered audit: feat slice diff at most 400 LoC, audit_tier telemetry over 200 LoC or risk paths, Tier 1 30-60s, Tier 2 2-3m fresh-context, Tier 3 5-10m one-way door, REVIEW.md PASS or NEEDS_FIX loop max 3, 1-click push" width="100%">
 5. **1-Screen Headline Report & 1-Click Push (Touchpoint 2: `30-60s` Tier 1 | `~2-3m` Tier 2 | `~5-10m` Tier 3):** Presents diff summary, top finding caught & fixed, and live proof; approval triggers push, PR create, CI check, squash-merge, `main` pull, and auto next-slice `intent-grill`. See [docs/WORKFLOW_STANDARD.md](docs/WORKFLOW_STANDARD.md#3-enforcement-reality-accepted-trade-offs--evolution-path-alternatif---opsi-3) for hard-enforced vs. advisory gates, deferred `agent-roles.json` soft-enforcement debt, and the trigger-driven path to Opsi 3.
 
 ---
@@ -96,7 +112,7 @@ agent-stack/
 ├── pstack/                           # Verbatim unmodified upstream backnotprop/pstack (60 skills, 0 local edits)
 ├── vendor/UPSTREAM_SOURCES.md        # MIT provenance, adoption evidence, and companion CLI setup
 ├── docs/
-│   ├── assets/                       # v3.1 Visual Explainer SVGs (hero, workflow, benchmark scoreboard)
+│   ├── assets/                       # v3.1.1 Visual Explainer SVGs (fig01-fig10 Batch 1, benchmark scoreboard)
 │   ├── GUIDEBOOK.md                  # Complete English-only v3.1.1 operational guidebook, 33-skill catalog & QnAs
 │   ├── WORKFLOW_STANDARD.md          # Canonical Hybrid Physical 2-Layer workflow standard
 │   ├── HUMAN_MERGE_GATE.md           # Solo Evidence 2-Touchpoint loop and Team/Production upgrade path

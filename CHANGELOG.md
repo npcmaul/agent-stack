@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Replaced the v3.1 Visual Explainer hero and workflow SVGs with the Batch 1 figure set (`docs/assets/fig01-hero.svg` through `docs/assets/fig10-risk-tiered-audit.svg`): dark editorial slide standard, salmon cue, Excalidraw headline, independent component colors with glow, semi-3D dimensional mental models. Figures embedded in `README.md` at the sections they explain (problems, boundaries, topology, roster, core/adapters, skill manifest, Validate-First, routing, risk-tiered audit). Benchmark scoreboard SVG retained pending Batch 2.
+
 ## 3.1.1 - 2026-12-22
 
 - Switched all three Layer 2 autonomous branches (`@swe`, `@harness`, `@ds`) from `Claude 5.5` to **`gemini-pro-orchestrator` (`Orchestrator (Carbon)`)** (with `gemini-pro-orchestrator-neon` / `Orchestrator (Neon)` as heavy alternative) across `adapters/agy-openbot/bots.json`, `openbot/bots.json`, `adapters/hermes/profiles/{swe,harness,ds}/config.prototype.yaml`, `config/GLOBAL_AGENTS.md`, `core/prompts/*.md`, `core/contracts/*`, `scripts/smoke-test-benchmark.sh`, `scripts/eval-sandbox.sh`, and all repository documentation.
