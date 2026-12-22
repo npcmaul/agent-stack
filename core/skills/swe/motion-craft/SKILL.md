@@ -1,7 +1,6 @@
 ---
 name: motion-craft
 description: "Kinetic UI polish and physics-inspired motion discipline inspired by emilkowalski/skills and motion (Framer Motion): when NOT to animate, natural ease-out and spring physics, 1:1 gesture feel, prefers-reduced-motion, and 60fps LazyMotion budgets. Invoke strictly in the post-layout polish pass."
-disable-model-invocation: true
 ---
 
 # Kinetic Motion & Micro-Interaction Craft (`motion-craft`)

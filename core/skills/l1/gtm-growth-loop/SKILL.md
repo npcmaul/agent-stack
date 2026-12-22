@@ -1,7 +1,6 @@
 ---
 name: gtm-growth-loop
 description: "On-demand Product Launch, Retention, Unit Economics & Organic Distribution workflow: WTP waitlists, live-value onboarding, retention-before-growth, CAC/LTV/serving-cost math, 3 Content Pillars, 3 Creative Layers, and PAS offer CTAs. Invoke ONLY during launch or GTM sprints."
-disable-model-invocation: true
 ---
 
 # Launch, Retention & Organic Distribution Loop (`gtm-growth-loop`)

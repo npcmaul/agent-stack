@@ -6,12 +6,12 @@ usage() {
 Usage: bash scripts/resource-guard.sh [OPTIONS]
 
 Monitors host RAM, swap, and CPU load against the 90% utilization envelope:
-  - < 80% RAM (and <= 60% swap): GREEN  -> max_concurrent=2 disjoint jobs
-  - 80-89% RAM (and <= 60% swap): WARN  -> emits warning banner, throttles max_concurrent=1
-  - >= 90% RAM (or > 60% swap): BLOCKED -> blocks heavy spawns (--check-spawn exits 3)
+  - < 80% RAM (and < 60% swap): GREEN  -> max_concurrent=2 disjoint jobs
+  - 80-89% RAM (and < 60% swap): WARN  -> emits warning banner, throttles max_concurrent=1
+  - >= 90% RAM (or >= 60% swap): BLOCKED -> blocks heavy spawns (--check-spawn exits 3)
 
 Options:
-  --check-spawn  Exit 3 when status is BLOCKED (>= 90% RAM or > 60% swap).
+  --check-spawn  Exit 3 when status is BLOCKED (>= 90% RAM or >= 60% swap).
   --json         Emit machine-readable JSON telemetry to stdout.
   -h, --help     Show this help message and exit.
 
@@ -81,7 +81,7 @@ except Exception:
     pass
 cpu_threads = os.cpu_count() or 1
 
-if mem_pct >= 90.0 or swap_pct > 60.0:
+if mem_pct >= 90.0 or swap_pct >= 60.0:
     status = "BLOCKED"
     max_concurrent = 0
     action = "Block heavy spawns; close idle browsers/builds or wait for active job to finish."

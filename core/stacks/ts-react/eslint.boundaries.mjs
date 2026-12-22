@@ -9,17 +9,20 @@ export default [
       "no-restricted-syntax": [
         "error",
         {
-          selector: "CallExpression[callee.name='useEffect']",
+          selector:
+            "CallExpression[callee.name='useEffect'], CallExpression[callee.property.name='useEffect']",
           message:
             "Actionable fix: Do not call useEffect in product code. Derive state during render, move side effects to event handlers, or encapsulate inside an approved framework hook.",
         },
         {
-          selector: "CallExpression[callee.name='setTimeout']",
+          selector:
+            "CallExpression[callee.name='setTimeout'], CallExpression[callee.property.name='setTimeout']",
           message:
             "Actionable fix: Avoid imperative setTimeout hacks to paper over state timing issues. Model explicit state transitions or await deterministic events instead.",
         },
         {
-          selector: "CallExpression[callee.name='requestAnimationFrame']",
+          selector:
+            "CallExpression[callee.name='requestAnimationFrame'], CallExpression[callee.property.name='requestAnimationFrame']",
           message:
             "Actionable fix: Avoid imperative requestAnimationFrame patches in product components. Use motion/react (LazyMotion) or declarative CSS transitions instead.",
         },

@@ -1,7 +1,6 @@
 ---
 name: skill-creator
 description: "Author, audit, and A/B benchmark portable agentskills.io SKILL.md modules inspired by anthropics/skills skill-creator and SkillsBench findings: <=180-line compactness, 1-3 focused modules per task, human-curated over self-generated, and neutral eval-sandbox verification."
-disable-model-invocation: true
 ---
 
 # Portable Skill Authoring & Empirical Verification (`skill-creator`)

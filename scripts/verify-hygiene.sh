@@ -15,10 +15,11 @@ Runs 6 deterministic pre-handoff hygiene checks on a Git repository:
      in active Markdown docs, and authored core/skills/*/*/SKILL.md <= 250 lines)
 
 Options:
-  --base <ref>  Also scan committed branch diff (<ref>...HEAD or <ref>...<head>).
-  --head <ref>  Head commit/ref to compare against --base (default: HEAD).
-  --json        Emit machine-readable JSON verdict to stdout.
-  -h, --help    Show this help message and exit.
+  --base <ref>    Also scan committed branch diff (<ref>...HEAD or <ref>...<head>) and per-commit secret history.
+  --head <ref>    Head commit/ref to compare against --base (default: HEAD).
+  --staged-only   Scan staged index only (used by pre-commit so unstaged WIP does not block clean commits).
+  --json          Emit machine-readable JSON verdict to stdout.
+  -h, --help      Show this help message and exit.
 
 Exit codes:
   0  HYGIENE GATE: PASS (or non-Git directory skipped)
@@ -27,6 +28,7 @@ EOF
 }
 
 JSON_MODE=0
+STAGED_ONLY=0
 BASE_REF=""
 HEAD_REF=""
 TARGET_DIR=""
@@ -48,6 +50,10 @@ while [[ $# -gt 0 ]]; do
       fi
       HEAD_REF="$2"
       shift 2
+      ;;
+    --staged-only)
+      STAGED_ONLY=1
+      shift
       ;;
     --json)
       JSON_MODE=1
@@ -134,7 +140,9 @@ if ! git -C "$TARGET_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 0
 fi
 
-DIFF_RANGE=""
+DIFF_ARGS=()
+LOG_RANGE=""
+EMPTY_TREE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 if [[ -n "$BASE_REF" ]]; then
   HEAD_REF="${HEAD_REF:-HEAD}"
   if ! git -C "$TARGET_DIR" rev-parse --verify "${BASE_REF}^{commit}" >/dev/null 2>&1; then
@@ -146,22 +154,33 @@ if [[ -n "$BASE_REF" ]]; then
     exit 1
   fi
   if git -C "$TARGET_DIR" merge-base "$BASE_REF" "$HEAD_REF" >/dev/null 2>&1; then
-    DIFF_RANGE="${BASE_REF}...${HEAD_REF}"
+    DIFF_ARGS=("${BASE_REF}...${HEAD_REF}")
   else
-    DIFF_RANGE="${BASE_REF}..${HEAD_REF}"
+    DIFF_ARGS=("${BASE_REF}..${HEAD_REF}")
   fi
+  LOG_RANGE="${BASE_REF}..${HEAD_REF}"
 elif [[ -n "$HEAD_REF" ]]; then
-  echo "Error: --head requires --base <ref>. Actionable fix: pass '--base origin/main --head $HEAD_REF'." >&2
-  exit 1
+  if ! git -C "$TARGET_DIR" rev-parse --verify "${HEAD_REF}^{commit}" >/dev/null 2>&1; then
+    echo "Error: invalid --head ref '$HEAD_REF'. Actionable fix: pass an existing commit/branch ref or SHA." >&2
+    exit 1
+  fi
+  DIFF_ARGS=("$EMPTY_TREE" "$HEAD_REF")
+  LOG_RANGE="$HEAD_REF"
 fi
 
 # 1. Whitespace and conflict markers (exclude vendored unmodified pstack/ if present)
 WS_OK=1
-if ! git -C "$TARGET_DIR" diff --check -- . ':!pstack' >/dev/null 2>&1 \
-  || ! git -C "$TARGET_DIR" diff --cached --check -- . ':!pstack' >/dev/null 2>&1; then
-  WS_OK=0
+if [[ "$STAGED_ONLY" -eq 1 ]]; then
+  if ! git -C "$TARGET_DIR" diff --cached --check -- . ':!pstack' >/dev/null 2>&1; then
+    WS_OK=0
+  fi
+else
+  if ! git -C "$TARGET_DIR" diff --check -- . ':!pstack' >/dev/null 2>&1 \
+    || ! git -C "$TARGET_DIR" diff --cached --check -- . ':!pstack' >/dev/null 2>&1; then
+    WS_OK=0
+  fi
 fi
-if [[ -n "$DIFF_RANGE" ]] && ! git -C "$TARGET_DIR" diff --check "$DIFF_RANGE" -- . ':!pstack' >/dev/null 2>&1; then
+if [[ "${#DIFF_ARGS[@]}" -gt 0 ]] && ! git -C "$TARGET_DIR" diff --check "${DIFF_ARGS[@]}" -- . ':!pstack' >/dev/null 2>&1; then
   WS_OK=0
 fi
 if [[ "$WS_OK" -eq 1 ]]; then
@@ -172,9 +191,13 @@ fi
 
 # 2. Sensitive files staged, tracked, untracked, or added in branch range
 SENSITIVE_FILES="$( (
-  git -C "$TARGET_DIR" ls-files --cached --others --exclude-standard
-  if [[ -n "$DIFF_RANGE" ]]; then
-    git -C "$TARGET_DIR" diff --name-only --diff-filter=AM "$DIFF_RANGE"
+  if [[ "$STAGED_ONLY" -eq 1 ]]; then
+    git -C "$TARGET_DIR" diff --cached --name-only --diff-filter=AM
+  else
+    git -C "$TARGET_DIR" ls-files --cached --others --exclude-standard
+  fi
+  if [[ "${#DIFF_ARGS[@]}" -gt 0 ]]; then
+    git -C "$TARGET_DIR" diff --name-only --diff-filter=AM "${DIFF_ARGS[@]}"
   fi
 ) | sort -u | grep -E '(^|/)\.env(\.|$)|\.pem$|\.key$|id_rsa|id_ed25519|credentials\.json|openbot\.db$|auth\.json$' | grep -vE '(^|/)\.env\.(example|sample|template)$' || true)"
 if [[ -z "$SENSITIVE_FILES" ]]; then
@@ -185,10 +208,12 @@ fi
 
 # Collect added code lines (exclude Markdown/SVG docs, vendored pstack/, and this gate script itself)
 CODE_DIFF_ADDED="$( (
-  git -C "$TARGET_DIR" diff -U0 -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
+  if [[ "$STAGED_ONLY" -eq 0 ]]; then
+    git -C "$TARGET_DIR" diff -U0 -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
+  fi
   git -C "$TARGET_DIR" diff --cached -U0 -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
-  if [[ -n "$DIFF_RANGE" ]]; then
-    git -C "$TARGET_DIR" diff -U0 "$DIFF_RANGE" -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
+  if [[ "${#DIFF_ARGS[@]}" -gt 0 ]]; then
+    git -C "$TARGET_DIR" diff -U0 "${DIFF_ARGS[@]}" -- . ':!*.md' ':!*.svg' ':!pstack' ':!scripts/verify-hygiene.sh'
   fi
 ) | grep -E '^\+[^+]' || true )"
 
@@ -208,63 +233,85 @@ else
   record_check "lint_suppressions" "FAIL" "Lint/type suppression detected: $SUPPRESSION_HITS. Actionable fix: remove suppressions and fix the root cause via strict types, proper boundary parsing, or refactoring."
 fi
 
-# 5. High-confidence raw secret patterns in all added lines (excluding vendored pstack/)
+# 5. High-confidence raw secret patterns in added lines + per-commit history on --base/--head (excluding vendored pstack/)
 ALL_DIFF_ADDED="$( (
-  git -C "$TARGET_DIR" diff -U0 -- . ':!pstack'
+  if [[ "$STAGED_ONLY" -eq 0 ]]; then
+    git -C "$TARGET_DIR" diff -U0 -- . ':!pstack'
+  fi
   git -C "$TARGET_DIR" diff --cached -U0 -- . ':!pstack'
-  if [[ -n "$DIFF_RANGE" ]]; then
-    git -C "$TARGET_DIR" diff -U0 "$DIFF_RANGE" -- . ':!pstack'
+  if [[ "${#DIFF_ARGS[@]}" -gt 0 ]]; then
+    git -C "$TARGET_DIR" diff -U0 "${DIFF_ARGS[@]}" -- . ':!pstack'
+    git -C "$TARGET_DIR" log -p -U0 "$LOG_RANGE" -- . ':!pstack'
   fi
 ) | grep -E '^\+[^+]' || true )"
-SECRET_HITS="$(printf '%s\n' "$ALL_DIFF_ADDED" | grep -E '(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY)' || true)"
+SECRET_HITS="$(printf '%s\n' "$ALL_DIFF_ADDED" | grep -E '(^|[^A-Za-z0-9_])(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|sk-(proj-|ant-api[0-9]*-)[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}|BEGIN ((RSA|OPENSSH|EC|DSA|ENCRYPTED) )?PRIVATE KEY)' || true)"
 if [[ -z "$SECRET_HITS" ]]; then
-  record_check "raw_secrets" "PASS" "No raw secret/key patterns added in diff"
+  record_check "raw_secrets" "PASS" "No raw secret/key patterns added in diff or branch commit history"
 else
-  record_check "raw_secrets" "FAIL" "Potential raw secret pattern detected in added lines. Actionable fix: remove the secret, inject via environment variables, and rotate if exposed."
+  record_check "raw_secrets" "FAIL" "Potential raw secret pattern detected in added lines or branch history. Actionable fix: remove the secret, rewrite leaked history before push, inject via environment variables, and rotate if exposed."
 fi
 
-# 6. Privacy, plain-dash & SkillsBench compactness hygiene (core/skills <= 250 lines)
-DOC_HYGIENE_ERR="$(python3 - "$TARGET_DIR" <<'PY'
-import glob, os, re, sys
+# 6. Privacy, plain-dash & SkillsBench compactness hygiene across all non-vendored repo files
+DOC_HYGIENE_ERR="$(python3 - "$TARGET_DIR" "$STAGED_ONLY" <<'PY'
+import glob, os, re, subprocess, sys
 
 root = sys.argv[1]
+staged_only = sys.argv[2] == "1"
 errs = []
 
-# Check personal /home/<user> leaks in core/, adapters/, config/, scripts/
+skip_prefixes = ("pstack/", "node_modules/", ".venv/", "venv/", "dist/", "build/")
+skip_exts = (".pyc", ".png", ".svg", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".pdf", ".woff", ".woff2", ".db", ".sqlite")
 home_re = re.compile(r"(^|[^a-zA-Z0-9_.-])/home/(?!<user>)[a-zA-Z0-9_-]+")
-for sub in ("core", "adapters", "config", "scripts", "vendor"):
-    base = os.path.join(root, sub)
-    if not os.path.isdir(base):
-        continue
-    for dp, _, files in os.walk(base):
-        for fn in files:
-            if fn.endswith((".pyc", ".png", ".svg")):
-                continue
-            fp = os.path.join(dp, fn)
-            rel = os.path.relpath(fp, root)
-            if rel == "scripts/verify-hygiene.sh":
-                continue
-            try:
-                txt = open(fp, encoding="utf-8", errors="ignore").read()
-            except OSError:
-                continue
-            if home_re.search(txt):
-                errs.append(f"personal home path in {rel}")
-            if fn.endswith(".md") and ("\u2014" in txt or "\u2013" in txt):
-                errs.append(f"non-plain dash in {rel}")
 
-# Check authored SKILL.md compactness <= 250 lines
-for sp in glob.glob(os.path.join(root, "core", "skills", "*", "*", "SKILL.md")):
-    lines = len(open(sp, encoding="utf-8").readlines())
-    if lines > 250:
-        errs.append(f"{os.path.relpath(sp, root)} exceeds 250 lines ({lines})")
+if staged_only:
+    cmd = ["git", "-C", root, "diff", "--cached", "--name-only", "--diff-filter=AM"]
+else:
+    cmd = ["git", "-C", root, "ls-files", "--cached", "--others", "--exclude-standard"]
+
+try:
+    rel_files = sorted(set(subprocess.check_output(cmd, text=True).splitlines()))
+except subprocess.CalledProcessError:
+    rel_files = []
+
+for rel in rel_files:
+    if not rel or rel == "scripts/verify-hygiene.sh":
+        continue
+    if rel.startswith(skip_prefixes) or rel.endswith(skip_exts):
+        continue
+    if staged_only:
+        try:
+            txt = subprocess.check_output(["git", "-C", root, "show", f":{rel}"], stderr=subprocess.DEVNULL).decode("utf-8", errors="ignore")
+        except subprocess.CalledProcessError:
+            continue
+    else:
+        fp = os.path.join(root, rel)
+        if not os.path.isfile(fp):
+            continue
+        try:
+            txt = open(fp, encoding="utf-8", errors="ignore").read()
+        except OSError:
+            continue
+    if home_re.search(txt):
+        errs.append(f"personal home path in {rel}")
+    if rel.endswith(".md") and ("\u2014" in txt or "\u2013" in txt):
+        errs.append(f"non-plain dash in {rel}")
+    if staged_only and re.match(r"^core/skills/[^/]+/[^/]+/SKILL\.md$", rel):
+        lines = len(txt.splitlines())
+        if lines > 250:
+            errs.append(f"{rel} exceeds 250 lines ({lines})")
+
+if not staged_only:
+    for sp in glob.glob(os.path.join(root, "core", "skills", "*", "*", "SKILL.md")):
+        lines = len(open(sp, encoding="utf-8").readlines())
+        if lines > 250:
+            errs.append(f"{os.path.relpath(sp, root)} exceeds 250 lines ({lines})")
 
 if errs:
     print("; ".join(errs[:6]))
 PY
 )"
 if [[ -z "$DOC_HYGIENE_ERR" ]]; then
-  record_check "docs_skills_hygiene" "PASS" "Zero personal path leaks, zero em/en dashes in core/adapters, and all authored SKILL.md <= 250 lines"
+  record_check "docs_skills_hygiene" "PASS" "Zero personal path leaks, zero em/en dashes across repo, and all authored SKILL.md <= 250 lines"
 else
   record_check "docs_skills_hygiene" "FAIL" "Docs/skill hygiene violation: $DOC_HYGIENE_ERR. Actionable fix: replace personal paths with ~ or \$HOME, use plain dashes '-', and keep authored SKILL.md <= 250 lines."
 fi
