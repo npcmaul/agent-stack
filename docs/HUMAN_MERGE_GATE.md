@@ -10,9 +10,10 @@ Human product taste and ownership shift **upstream into Layer 1 `intent-grill`**
 Heavy manual diff reading after a slice is already written creates unnecessary context switching and ping-pong fatigue.
 Instead, `agent-stack` v3.1 concentrates human judgment on the two highest-leverage moments strictly through `@orchestrator` (`User <-> L1`):
 
-1. **Before Build (Touchpoint 1 - Layer 1 `intent-grill`, 1-2 min):**
-   `@orchestrator` (`gemini-4-neon-xhigh`) silently runs `/reframe` and `/sharpen` over the upcoming slice in `docs/ROADMAP.md`, then presents 1 frontier round (`2-4` questions) where every option is real-world defensible and the recommended default matches proven best references.
-   Replying **`yes`** dispatches the assigned Layer 2 branch (`@swe`, `@harness`, or `@ds` on `gemini-pro-orchestrator` / `Orchestrator (Carbon)`); overriding or interrupting re-sequences `docs/ROADMAP.md` cleanly.
+1. **Before Build (Touchpoint 1 - Validate-First Critique, Research & `intent-grill`, 1-2 min):**
+   Inside one shared OpenBot channel bound to an empty project directory, pitch your raw idea with zero workflow commands (100% English-only).
+   `@orchestrator` (`gemini-4-neon-xhigh`, Reality-Translator) automatically runs Dunning-Kruger critique + live external/technical research (creating `0` files on disk), then presents 1 adaptive frontier round (`2-4` zero-strawman options pre-polished via `reframe` + `sharpen`).
+   Replying **`kill`** leaves `0` junk files; replying **`yes`** auto-detects the stack, runs `scripts/init-workspace.sh <dir> --stack <stack> --init-git` (creating `.git` on `main` + active hooks), locks `BRIEF.md`/`DESIGN.md`/`ROADMAP.md`, and dispatches strictly `1` Layer 2 branch (`@swe`, `@harness`, or `@ds`) via `channel_assign` with OpenBot's hard `workspace:` mutex.
 2. **After `@orchestrator PASS` (Touchpoint 2 - 1-Screen Headline Report + 1-Click Push; Tiered Human Budget: `30-60s` Tier 1, `~2-3m` Tier 2 happy-path [`+1-2m` / `+2` switches per `NEEDS_FIX`], `~5-10m` Tier 3):**
    `@orchestrator` runs **L2-Isolated Verification-First Review** over the Layer 2 Evidence Bundle (guided by the non-enforced `branch-handoff.schema.json` checklist; escalating to a new-thread fresh-context pointer audit for Tier 2 or cross-vendor CLI read-only audit + 1-sentence human worst-case fear for Tier 3), writes `PASS` or `NEEDS_FIX`, audit mode & model, and every Tier 2/3 `graphify` query to `handoff/REVIEW.md`, updates `docs/ROADMAP.md` & `docs/FEATURE_MAP.md`, and presents a 1-screen Headline Report:
    - What changed (`diff_stat`, branch, `HEAD` SHA, target `<= 400` net logic LoC).

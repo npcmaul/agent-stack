@@ -1,36 +1,35 @@
-# OpenBot Setup & Wiring Guide (`agent-stack` v3.1 - 4-Bot Dual-Tier Gemini `agy`)
+# OpenBot `0.92.0` Single-Channel Setup & Wiring Guide (`agent-stack` v3.1)
 
-This guide documents how OpenBot (`~/Work/openbot-sandbox/home/`) is wired for the **4-bot Dual-Tier Gemini Hybrid Physical 2-Layer** workflow (`@orchestrator` + `@swe`, `@harness`, `@ds`).
+This guide documents how OpenBot `0.92.0` (`~/Work/openbot-sandbox/home/`) is wired for the **100% English-only, Zero-Terminal Single-Channel 4-Bot Dual-Tier Gemini** workflow (`@orchestrator` + `@swe`, `@harness`, `@ds`).
 
-## 1. Sandbox Layout & GUI vs CLI Boundary
+## 1. Sandbox Layout & Verified OpenBot `0.92.0` Boundaries
 
-- **Must be done in OpenBot Desktop GUI:** creating/deleting bots and updating bot metadata (`name`, `model`, `reasoningEffort`, system prompt), because `openbot.db` is an event-sourced SQLite store (`orchestration_events` -> `projection_agents`).
+- **Owned by OpenBot Desktop GUI (never mutate `openbot.db` via CLI):** creating/updating bots (`name`, `model`, `reasoningEffort`, system prompt `<= 2,000` chars), creating a project channel, setting `leadAgentId = @orchestrator`, attaching the empty project folder (`channel.folders`), and pasting [adapters/agy-openbot/CHANNEL_INSTRUCTIONS.md](../adapters/agy-openbot/CHANNEL_INSTRUCTIONS.md) (`<= 2,000` chars).
 - **Automated by `bash scripts/install.sh --isolate-host-plugins`:**
-  - `~/.gemini/AGENTS.md` and `~/Work/openbot-sandbox/home/.gemini/AGENTS.md` -> symlinked to [config/GLOBAL_AGENTS.md](../config/GLOBAL_AGENTS.md).
-  - `~/.agents/PRINCIPLES.md` and sandbox copy -> symlinked to [core/rules/PRINCIPLES.md](../core/rules/PRINCIPLES.md).
+  - `~/.gemini/AGENTS.md` + sandbox -> symlinked to [config/GLOBAL_AGENTS.md](../config/GLOBAL_AGENTS.md) (`<= 60` lines, 100% English-only).
+  - `~/.agents/PRINCIPLES.md` + sandbox -> symlinked to [core/rules/PRINCIPLES.md](../core/rules/PRINCIPLES.md).
   - `~/.gemini/config/agents/comment-sicko.md` (+ sandbox) -> symlinked to `pstack/agents/comment-sicko.md`.
-  - `~/.agents/skills/` (+ sandbox + `OpenBot/Agents/agent-*/.agents/skills/`) -> symlinked strictly to the **33 curated skills** in [core/skills/manifest.json](../core/skills/manifest.json) (pruning `44` low-ROI `pstack` symlinks and preserving `grilling` on host).
-  - `--isolate-host-plugins` moves bloated global `vercel-plugin` and `data-agent-kit-plugin` to `~/.gemini/config/plugins-disabled/` (opt-in per project via `.agents/plugins/`).
-- **Deferred Soft-Enforcement Debt (`agent-roles.json`, `profile=all` today):** Per-role skill scoping in `manifest.json` is NOT currently enforced in OpenBot GUI (all 4 bots load `profile=all` = `33` manifest + `3` built-in OpenBot skills). Trigger to resolve: on the first cross-branch skill misfire / Turn-1 context-pressure incident (logged as `[SKILL_SCOPE_DRIFT]` in `handoff/GARDENING_QUEUE.md`) or next manual OpenBot GUI setup touchpoint, write `~/Work/openbot-sandbox/home/OpenBot/Agents/agent-roles.json` (`{"agent-<uuid-1>": "orchestrator", "agent-<uuid-2>": "swe", "agent-<uuid-3>": "harness", "agent-<uuid-4>": "ds"}`) and re-run `bash scripts/install.sh`.
+  - `~/.agents/skills/` (+ sandbox + `OpenBot/Agents/agent-*/.agents/skills/`) -> symlinked strictly to the **33 curated skills** in [core/skills/manifest.json](../core/skills/manifest.json) (all `17` authored `core/skills/` auto-discover in `agy`; `16` vendored `pstack` skills load on-demand via `read_file`).
+- **Verified Hard vs. Soft Controls in OpenBot `0.92.0`:**
+  - **Hard-enforced:** `<= 2` active assignments per channel, native `workspace:<abs-project-path>` & `browser` mutex on `channel_assign`, `8`-subtask cap per root request, `2,000`-char `agentDescription` & channel-instructions cap, `INPUT_LIMITS.agentSkills = 32`, `MemoryHigh=9G` / `MemoryMax=11G` / `TasksMax=768` cgroup, boot `resource-guard.sh` (`>= 90%` RAM / `>= 60%` swap), and Git `pre-commit`/`pre-push` hooks (`verify-hygiene.sh`).
+  - **Soft-enforced / Platform Limit:** OpenBot `0.92.0` has **no internal channel sender-ACL hook** (`projection_messaging_allowed_senders` applies only to Discord/Telegram/WhatsApp/Slack). Routing raw user messages solely to `@orchestrator` and preventing unauthorized L2 replies relies on `leadAgentId = @orchestrator` + `CHANNEL_INSTRUCTIONS.md` + L2 1-line refusal guards.
+- **Elevated Soft-Enforcement Debt (`agent-roles.json`, `36 > 32` Skills):** Today all 4 bots load `profile=all` (`33` manifest + `3` OpenBot built-in = `36` skills), exceeding `INPUT_LIMITS.agentSkills = 32`. Trigger to resolve: on the first `[SKILL_SCOPE_DRIFT]` incident (skill truncation, cross-branch misfire, or Turn-1 context pressure) or next GUI setup touchpoint, write `~/Work/openbot-sandbox/home/OpenBot/Agents/agent-roles.json` (`{"agent-<uuid-1>": "orchestrator", "agent-<uuid-2>": "swe", "agent-<uuid-3>": "harness", "agent-<uuid-4>": "ds"}`) and re-run `bash scripts/install.sh` (`18-23 <= 32` skills/bot).
 
 ## 2. Standard 4-Bot Dual-Tier Gemini Roster (Copy Into OpenBot GUI)
 
-| Bot Handle | Layer | Priority | `agy` Model Slug | Display Name | Effort | Prompt Source (`<= 2000` chars) |
+| Bot Handle | Layer | Priority | `agy` Model Slug | Display Name | Effort | Prompt Source (`<= 2,000` chars, English-Only) |
 |---|---|---|---|---|---|---|
-| `@orchestrator` | L1 | `100%` | `gemini-4-neon-xhigh` | `Gemini Neon (XHigh)` | `xhigh` | [core/prompts/orchestrator.md](../core/prompts/orchestrator.md) |
-| `@swe` | L2 | `45%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` heavy alt) | `Orchestrator (Carbon)` | `high` | [core/prompts/swe.md](../core/prompts/swe.md) |
-| `@harness` | L2 | `35%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` heavy alt) | `Orchestrator (Carbon)` | `high` | [core/prompts/harness.md](../core/prompts/harness.md) |
-| `@ds` | L2 | `20%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` heavy alt) | `Orchestrator (Carbon)` | `high` | [core/prompts/ds.md](../core/prompts/ds.md) |
+| `@orchestrator` | L1 (`leadAgentId`) | `100%` | `gemini-4-neon-xhigh` | `Gemini Neon (XHigh)` | `xhigh` | [core/prompts/orchestrator.md](../core/prompts/orchestrator.md) |
+| `@swe` | L2 | `45%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` alt) | `Orchestrator (Carbon)` | `high` | [core/prompts/swe.md](../core/prompts/swe.md) |
+| `@harness` | L2 | `35%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` alt) | `Orchestrator (Carbon)` | `high` | [core/prompts/harness.md](../core/prompts/harness.md) |
+| `@ds` | L2 | `20%` | `gemini-pro-orchestrator` (`gemini-pro-orchestrator-neon` alt) | `Orchestrator (Carbon)` | `high` | [core/prompts/ds.md](../core/prompts/ds.md) |
 
-**Manual GUI sync after migrating to v3.1:**
-1. Run `bash scripts/install.sh --isolate-host-plugins`.
-2. In OpenBot Desktop GUI -> Agents: create/rename the 4 bots above, pin their exact model slugs (`gemini-4-neon-xhigh` for `@orchestrator`, `gemini-pro-orchestrator` / `Orchestrator (Carbon)` for `@swe`, `@harness`, `@ds`), and paste each `core/prompts/<role>.md` verbatim.
-3. Optional: write `agent-roles.json` with the 4 UUIDs and re-run `bash scripts/install.sh` for strict `15-20` skill scoping per bot.
-4. Launch OpenBot via `bash adapters/agy-openbot/openbot-sandbox` (runs `scripts/resource-guard.sh --check-spawn` at boot and enforces `MemoryHigh=9G` / `MemoryMax=11G` / `TasksMax=768` inside your `90%` hardware ceiling; note that GUI `@mention` triggers cannot be intercepted by hooks).
+## 3. Zero-Terminal Single-Channel Project Launch
 
-## 3. Wiring Workspaces & Seamless Repo-Scoped PAT Push
-
-1. Run `bash scripts/init-workspace.sh <workspace-path> --stack <ts-react|python-harness|python-ds|hybrid>` to scaffold `AGENTS.md`, `DESIGN.md`, `handoff/BRIEF.md`, `handoff/FALSIFICATION_BRIEF.md`, `handoff/GARDENING_QUEUE.md`, `docs/ROADMAP.md`, `docs/FEATURE_MAP.md`, stack starters, and managed Git `pre-commit` + `pre-push` hygiene hooks.
-2. Authenticate a 1-repo fine-grained PAT (`Contents` + `Pull requests` RW, `Workflows` OFF) strictly inside `HOME=~/Work/openbot-sandbox/home` using `gh auth login --with-token` from your host terminal (never symlink host `~/.config/gh` or `~/.ssh` into the sandbox).
-3. Runtime loop: `User <-> @orchestrator` (`intent-grill` + `DESIGN.md` + `BRIEF.md`) -> `@swe` / `@harness` / `@ds` (**default sequential `1` bot at a time + Pola A merge Wave 1 to `main` before Wave 2**; manual parallel `<= 2` requires separate `git worktree` checkouts when `resource-guard.sh` is `GREEN` - see [WORKFLOW_STANDARD.md §3.4](WORKFLOW_STANDARD.md#34-concurrency-policy-default-sequential--pola-a-manual-worktree-exception-suspension--graduation)) -> `@orchestrator` **L2-Isolated Verification-First Review** (escalate Tier 2/3 to new thread / cross-vendor CLI per [WORKFLOW_STANDARD.md §3.5](WORKFLOW_STANDARD.md#35-risk-tiered-audit-policy--falsification-protocol)) -> 1-Screen Headline Report + 1-Click Push -> next `TODO` slice.
-4. Full operational reference: see [GUIDEBOOK.md](GUIDEBOOK.md) for daily playbooks, `agent-roles.json` scoping details, `90%` hardware guard thresholds, and `20` troubleshooting QnAs.
+1. One-time machine sync: run `bash scripts/install.sh --isolate-host-plugins`, copy the 4 English-only prompts above into OpenBot GUI, and launch OpenBot via `bash adapters/agy-openbot/openbot-sandbox`.
+2. Authenticate a 1-repo fine-grained PAT (`Contents` + `Pull requests` RW, `Workflows` OFF) strictly inside `HOME=~/Work/openbot-sandbox/home` via `gh auth login --with-token` (never symlink host `~/.config/gh` or `~/.ssh`).
+3. For each new project (**zero manual terminal commands**):
+   - Create a new channel in OpenBot GUI with all 4 bots, set **Lead = `@orchestrator`**, attach a **brand-new empty folder** under `~/Work/openbot-sandbox/workspaces/<project-name>` (`channel.folders`), and paste [adapters/agy-openbot/CHANNEL_INSTRUCTIONS.md](../adapters/agy-openbot/CHANNEL_INSTRUCTIONS.md) into Channel Instructions.
+   - Post your raw idea in plain English (no workflow commands). `@orchestrator` automatically runs Dunning-Kruger critique + live external/technical research -> adaptive `intent-grill` -> **ONLY after you reply `yes`** runs `scripts/init-workspace.sh <dir> --stack <detected> --init-git` (initializing `.git` on `main` + active `pre-commit`/`pre-push` hooks). Killed ideas leave `0` files on disk.
+   - `@orchestrator` puts `[@user]`/`[@swe]`/`[@harness]`/`[@ds]` on line 1, dispatches strictly `1` L2 bot per turn via `channel_assign(..., resources: ["workspace:<abs-dir>"])` (Wave-1-First Merge before Wave 2), verifies via `verify-hygiene.sh --base origin/main --json` (`audit_tier`) + headless `agy -p` Tier 2 fast-path, and presents Touchpoint 2 (`1-Click Push`).
+4. Full operational reference: see [GUIDEBOOK.md](GUIDEBOOK.md) and [WORKFLOW_STANDARD.md](WORKFLOW_STANDARD.md).
