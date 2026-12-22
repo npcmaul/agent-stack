@@ -9,6 +9,7 @@ Scaffolds a project workspace with agent-stack v3.1 Hybrid Physical 2-Layer cont
   - AGENTS.md (project contract for @orchestrator + @swe/@harness/@ds)
   - DESIGN.md (Google Stitch / awesome-design-md + 5 Genres + Taste Dials + 6 Retention Hooks)
   - handoff/BRIEF.md (5-Part Filter + Strategy/Offer + Wang 4-Step <= 55 lines)
+  - handoff/FALSIFICATION_BRIEF.md (Tier 2/3 zero-rationalization audit brief template)
   - handoff/GARDENING_QUEUE.md (Pattern Buffer Queue: OPEN -> LINT_BLOCKED -> WEEDED)
   - docs/ROADMAP.md (Branch-tagged interruptible Slice Roadmap <= 60 lines)
   - docs/FEATURE_MAP.md (Materialized technical memory, DX Foundations & Gotchas)
@@ -106,6 +107,7 @@ copy_if_missing() {
 copy_if_missing "$CONTRACTS_DIR/WORKSPACE_AGENTS_TEMPLATE.md" "$TARGET_DIR/AGENTS.md"
 copy_if_missing "$CONTRACTS_DIR/DESIGN_TEMPLATE.md" "$TARGET_DIR/DESIGN.md"
 copy_if_missing "$CONTRACTS_DIR/BRIEF_TEMPLATE.md" "$TARGET_DIR/handoff/BRIEF.md"
+copy_if_missing "$CONTRACTS_DIR/FALSIFICATION_BRIEF_TEMPLATE.md" "$TARGET_DIR/handoff/FALSIFICATION_BRIEF.md"
 copy_if_missing "$CONTRACTS_DIR/GARDENING_QUEUE_TEMPLATE.md" "$TARGET_DIR/handoff/GARDENING_QUEUE.md"
 copy_if_missing "$CONTRACTS_DIR/ROADMAP_TEMPLATE.md" "$TARGET_DIR/docs/ROADMAP.md"
 copy_if_missing "$CONTRACTS_DIR/FEATURE_MAP_TEMPLATE.md" "$TARGET_DIR/docs/FEATURE_MAP.md"
