@@ -26,7 +26,7 @@ This guide documents how OpenBot (`~/Work/openbot-sandbox/home/`) is wired for t
 1. Run `bash scripts/install.sh --isolate-host-plugins`.
 2. In OpenBot Desktop GUI -> Agents: create/rename the 4 bots above, pin their exact model slugs (`gemini-4-neon-xhigh` for `@orchestrator`, `gemini-pro-orchestrator` / `Orchestrator (Carbon)` for `@swe`, `@harness`, `@ds`), and paste each `core/prompts/<role>.md` verbatim.
 3. Optional: write `agent-roles.json` with the 4 UUIDs and re-run `bash scripts/install.sh` for strict `15-20` skill scoping per bot.
-4. Launch OpenBot via `bash adapters/agy-openbot/openbot-sandbox` (runs `scripts/resource-guard.sh` and enforces `MemoryHigh=9G` / `MemoryMax=11G` inside your `90%` hardware ceiling).
+4. Launch OpenBot via `bash adapters/agy-openbot/openbot-sandbox` (runs `scripts/resource-guard.sh --check-spawn` at boot and enforces `MemoryHigh=9G` / `MemoryMax=11G` / `TasksMax=768` inside your `90%` hardware ceiling; note that GUI `@mention` triggers cannot be intercepted by hooks).
 
 ## 3. Wiring Workspaces & Seamless Repo-Scoped PAT Push
 

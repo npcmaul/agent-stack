@@ -131,16 +131,16 @@ Setiap cabang bekerja langsung pada branch `feat/<slice>` atau `fix/<slug>` (dil
 4. **Fase 3 - Eksplorasi Hipotesis (`ds-experiment-loop` / AIDE Tree-Search):** Bandingkan hipotesis secara bercabang di `marimo`, log parameter/seed/SHA-256/held-out metrics ke MLflow lokal, backtrack dari cabang buntu.
 5. **Fase 4 - Produksi & Vetting (`marimo-reactive` + `benchmark-checklist`):** Refaktor pipeline pemenang ke modul `.py` `uv`-locked, buktikan **`2x` eksekusi beruntun menghasilkan report SHA-256 bit-identical**, dan loloskan **counterfactual test-row mutation test** (`tests/test_leakage_guard.py`).
 
-### Tahap 5 - Hygiene Gate & Evidence Bundle (`branch-handoff.schema.json`)
-Sebelum menyerahkan pekerjaan ke `@orchestrator`, cabang Layer 2 wajib:
-1. Menjalankan `bash ~/Projects/github/npcmaul/agent-stack/scripts/verify-hygiene.sh --base origin/main <workspace>`.
-2. Mengirim Evidence Bundle sesuai [`core/contracts/branch-handoff.schema.json`](../core/contracts/branch-handoff.schema.json) (`slice_id`, `head_sha`, `fact_fingerprints_sha256`, bukti runtime nyata, dan daftar trade-off terbuka) dengan `@mention @orchestrator`.
+### Tahap 5 - Hygiene Gate & Evidence Bundle (Checklist `branch-handoff.schema.json` Non-Enforced)
+Sebelum menyerahkan pekerjaan ke `@orchestrator`, cabang Layer 2 menjalankan:
+1. `bash ~/Projects/github/npcmaul/agent-stack/scripts/verify-hygiene.sh --base origin/main <workspace>` (**gerbang otomatis** yang juga dicegat oleh Git `pre-commit` / `pre-push` hook).
+2. Menyusun Evidence Bundle dengan mengikuti [`core/contracts/branch-handoff.schema.json`](../core/contracts/branch-handoff.schema.json) sebagai **checklist kelengkapan opsional (non-enforced)** (`slice_id`, `head_sha`, bukti runtime nyata, trade-off terbuka) lalu `@mention @orchestrator`.
 
 ### Tahap 6 - Independent Fresh-Context Audit (`@orchestrator` di `gemini-4-neon-xhigh`)
-1. `@orchestrator` mengaudit **Verification Artifacts terlebih dahulu** (bukan menebak dari prosa diff): output `verify-hygiene.sh`, dampak struktural lewat `graphify` (`get_pr_impact`), bukti live (`agent-browser`, `Promptfoo`, atau `2x` SHA-256 + leakage test), zero lint/type suppression, dan konsistensi `fact_fingerprints_sha256`.
-2. `@orchestrator` menulis verdict sesuai [`core/contracts/review.schema.json`](../core/contracts/review.schema.json) ke `handoff/REVIEW.md`:
-   - **`NEEDS_FIX`:** Kembalikan ke cabang Layer 2 dengan temuan spesifik + repro command (maksimal `MAX_RETRIES=3`; jika gagal `3x`, ubah ke `ESCALATE_BLOCKED` dan serahkan raw error ke manusia).
-   - **`PASS`:** Langsung perbarui status slice di `docs/ROADMAP.md` & `docs/FEATURE_MAP.md`, catat pola berulang ke `handoff/GARDENING_QUEUE.md`, dan simpan pelajaran strategis lintas-proyek ke `second-brain`.
+1. `@orchestrator` mengaudit **Verification Artifacts terlebih dahulu** (bukan menebak dari prosa diff): output `verify-hygiene.sh`, dampak struktural lewat `graphify` (`get_pr_impact`), bukti live (`agent-browser`, `Promptfoo`, atau `2x` SHA-256 + leakage test), dan zero lint/type suppression.
+2. `@orchestrator` menulis verdict ke `handoff/REVIEW.md` dengan mengikuti [`core/contracts/review.schema.json`](../core/contracts/review.schema.json) sebagai **checklist panduan (non-enforced, bukan validasi mesin)**:
+   - **`NEEDS_FIX`:** Kembalikan ke cabang Layer 2 dengan temuan spesifik + repro command (`MAX_RETRIES=3`; jika gagal `3x`, eskalasi raw error ke manusia).
+   - **`PASS`:** Langsung perbarui status slice di `docs/ROADMAP.md` & `docs/FEATURE_MAP.md`, catat pola berulang atau `[HANDOFF_FRICTION]` ke `handoff/GARDENING_QUEUE.md`, dan simpan pelajaran strategis lintas-proyek ke `second-brain`.
 
 ### Tahap 7 - Touchpoint Manusia 2: 1-Screen Headline Report, 1-Click Push & Gardening (`30-60` detik)
 1. `@orchestrator` menampilkan **1-Screen Headline Report**: 1 kalimat hasil, `diff_stat` & `HEAD` SHA, **Top Finding Caught & Fixed**, dan bukti live (atau 1 screenshot final).
@@ -316,7 +316,7 @@ Setelah `4` bot dibuat di OpenBot GUI, lihat nama folder UUID di `~/Work/openbot
 Jalankan ulang `bash ~/Projects/github/npcmaul/agent-stack/scripts/install.sh` agar `@orchestrator` hanya melihat `20` skill, `@swe` `15` skill, `@harness` `16` skill, dan `@ds` `15` skill.
 
 ### 8.3 Hardware Guard `90%` (`scripts/resource-guard.sh`) & Sandbox Launcher
-- Luncurkan OpenBot lewat `bash ~/Projects/github/npcmaul/agent-stack/adapters/agy-openbot/openbot-sandbox` (`systemd-run` dengan `MemoryHigh=9G`, `MemoryMax=11G`, `TasksMax=512`).
+- Luncurkan OpenBot lewat `bash ~/Projects/github/npcmaul/agent-stack/adapters/agy-openbot/openbot-sandbox` (`systemd-run` dengan `MemoryHigh=9G`, `MemoryMax=11G`, `TasksMax=768`, plus cek `resource-guard.sh --check-spawn` otomatis saat boot; `@mention` di GUI OpenBot tidak bisa dicegat oleh hook).
 - Ambang batas resmi pada workstation `15 GiB` RAM / `16` threads:
   - **`< 80%` RAM (`GREEN`):** Maksimal `2` job disjoint paralel.
   - **`80-89%` RAM (`WARN`):** Tampilkan peringatan dan turunkan ke `1` job.
@@ -333,7 +333,7 @@ Jalankan ulang `bash ~/Projects/github/npcmaul/agent-stack/scripts/install.sh` a
 2. **Upgrade Binary Hermes Lokal:** Naikkan `/usr/local/bin` / `~/.local/bin/hermes` dari `v0.23.6` ke `v1.0.2+` (Olympus) dan verifikasi `dashboard.sessions: gateway` tanpa RAM Electron GUI.
 3. **Audit `/context` Empiris (`<= 15k` Turn-1 Tokens):** Jalankan `bash adapters/hermes/install.sh --dry-run` lalu uji profil provisioning `cp -a` dengan cache hit aktif.
 4. **Hardened `6 GiB` Docker + Host MCP Interop:** Pastikan container `nousresearch/hermes-sandbox:desktop` lolos `hermes-skills-safe` dan dapat mengakses `second-brain` & `graphify` tanpa mount kredensial.
-5. **Bukti E2E 12-Invariant:** Jalankan suite benchmark lokal secara native di Hermes untuk memvalidasi `branch-handoff.schema.json`, `review.schema.json`, dan `resource-guard.sh`.
+5. **Bukti E2E 12-Invariant:** Jalankan suite benchmark lokal secara native di Hermes untuk menguji `verify-hygiene.sh`, `resource-guard.sh`, dan alur handoff/review (atau Opsi 3 machine-generated evidence bila sudah diaktifkan).
 6. **Net Subtraction Switchover:** Baru setelah 5 gate di atas hijau, jalankan `bash adapters/hermes/install.sh --force-graduate`, bekukan `adapters/agy-openbot/`, dan arsipkan repo legacy `hermes-stack` sehingga stack aktif tetap tepat **`1`**.
 
 **Garis Merah Kepatuhan:** Dilarang mengekstrak token OAuth `agy` untuk di-proxy ke Hermes, dilarang membungkus `agy` di dalam Hermes, dan dilarang menjalankan consumer OAuth pada `hermes cron` tanpa pengawasan.
@@ -342,16 +342,17 @@ Jalankan ulang `bash ~/Projects/github/npcmaul/agent-stack/scripts/install.sh` a
 
 ## 10. Audit Jujur Celah Residu & Blindspot v3.1.1 (Tanpa Gula-Gula)
 
-Meskipun skor smoke benchmark `100/100` dan hygiene gate `6/6 PASS`, tetap ada **`6` celah residu nyata** yang wajib disadari:
+Meskipun skor smoke benchmark `100/100` dan hygiene gate `6/6 PASS`, tetap ada **`7` celah residu nyata** yang wajib disadari (termasuk trade-off yang sengaja diterima di mode `Alternatif` sebelum naik ke `Opsi 3`; lihat jalur & trigger kanonik di [WORKFLOW_STANDARD.md](WORKFLOW_STANDARD.md#3-enforcement-reality-accepted-trade-offs--evolution-path-alternatif---opsi-3)):
 
 | # | Celah Residu Nyata | Penyebab Struktural | Mitigasi Operasional |
 |---|---|---|---|
-| 1 | **Same-Family Model Blindspot (Gemini vs Gemini)** | Perpindahan L2 dari Claude 5.5 ke `gemini-pro-orchestrator` (`Orchestrator Carbon`) menjaga fresh-context & perbedaan tier, tetapi kehilangan keragaman blindspot lintas vendor. | Jangan pernah meloloskan review dari teks saja; wajibkan bukti deterministik (`verify-hygiene.sh`, `agent-browser` break-test, `Promptfoo`, `2x` SHA-256 + `test_leakage_guard.py`), atau aktifkan fallback vendor lain di kasus high-stakes. |
-| 2 | **Potensi Drift `core/prompts/*.md` vs `openbot.db` GUI** | `openbot.db` adalah event-sourced SQLite milik GUI dan sengaja tidak dimutasi lewat CLI. | Setiap kali `core/prompts/*.md` atau `bots.json` berubah, salin ulang manual ke OpenBot Desktop GUI. |
-| 3 | **OpenBot Sandbox Bukan Full OS Namespace (`bwrap`)** | AppImage Electron membutuhkan display socket; `openbot-sandbox` membatasi RAM/Tasks lewat `systemd-run`, bukan isolasi network/rootfs penuh. | Jangan menaruh kredensial produksi atau `.env` sensitif di dalam `~/Work/openbot-sandbox/workspaces/`; andalkan repo-scoped PAT (`Workflows` OFF) dan Git hooks. |
-| 4 | **Cache Plugin Pada Sesi `agy` Lama** | Memindahkan `vercel-plugin` dan `data-agent-kit-plugin` ke `plugins-disabled/` baru terasa setelah memulai sesi `agy` baru. | Selalu buka sesi `agy` fresh setelah menjalankan `scripts/install.sh --isolate-host-plugins`. |
-| 5 | **Ketidakpastian Pasca-`2027-01-09` pada Hermes OAuth** | Hermes lokal masih `v0.23.6` dan syarat OAuth pilot bersifat `UNKNOWN` setelah `2027-01-09`. | Tetap produksi harian di `adapters/agy-openbot/`; biarkan `adapters/hermes/` terisolasi di balik safety gate. |
-| 6 | **Jebakan *Meta-Work* Harness** | Sangat menggoda untuk terus menambah skill, dokumentasi, atau tuning workflow alih-alih membangun produk yang menghasilkan nilai nyata. | Setelah `smoke-test-benchmark.sh` = `100/100`, bekukan modifikasi `agent-stack` kecuali ada kegagalan nyata berulang (`Count >= 2` dari `mine-transcripts.py`). |
+| 1 | **Handoff & Review Belum Divalidasi Mesin (`NON-ENFORCED`)** | `branch-handoff.schema.json` dan `review.schema.json` adalah checklist panduan LLM, bukan gate otomatis; L2 juga berbagi UID workspace dengan `@orchestrator`, dan `init-workspace.sh` belum men-scaffold CI workflow ke repo target. | Andalkan gerbang keras yang nyata (cgroup `9G`/`11G`/`TasksMax=768`, `pre-commit`/`pre-push` -> `verify-hygiene.sh`) + **Touchpoint 2 live smoke `60` detik** oleh manusia. Catat setiap gesekan sebagai `[HANDOFF_FRICTION]` di `handoff/GARDENING_QUEUE.md` untuk memicu graduasi ke **Opsi 3** (lihat [WORKFLOW_STANDARD.md](WORKFLOW_STANDARD.md#3-enforcement-reality-accepted-trade-offs--evolution-path-alternatif---opsi-3)). |
+| 2 | **Same-Family Model Blindspot (Gemini vs Gemini)** | Perpindahan L2 dari Claude 5.5 ke `gemini-pro-orchestrator` (`Orchestrator Carbon`) menjaga fresh-context & perbedaan tier, tetapi kehilangan keragaman blindspot lintas vendor. | Jangan pernah meloloskan review dari teks saja; wajibkan bukti deterministik (`verify-hygiene.sh`, `agent-browser` break-test, `Promptfoo`, `2x` SHA-256 + `test_leakage_guard.py`), atau aktifkan fallback vendor lain di kasus high-stakes. |
+| 3 | **Potensi Drift `core/prompts/*.md` vs `openbot.db` GUI** | `openbot.db` adalah event-sourced SQLite milik GUI dan sengaja tidak dimutasi lewat CLI. | Setiap kali `core/prompts/*.md` atau `bots.json` berubah, salin ulang manual ke OpenBot Desktop GUI. |
+| 4 | **OpenBot Sandbox Bukan Full OS Namespace (`bwrap`) & Tanpa Hook `@mention`** | AppImage Electron membutuhkan display socket dan tidak menyediakan pre-mention hook; `openbot-sandbox` membatasi RAM/Tasks lewat `systemd-run` (`MemoryHigh=9G`, `MemoryMax=11G`, `TasksMax=768`). | Jangan menaruh kredensial produksi atau `.env` sensitif di dalam `~/Work/openbot-sandbox/workspaces/`; andalkan repo-scoped PAT (`Workflows` OFF), Git hooks, dan wrapper `resource-guard.sh` pada script test/build. |
+| 5 | **Cache Plugin Pada Sesi `agy` Lama** | Memindahkan `vercel-plugin` dan `data-agent-kit-plugin` ke `plugins-disabled/` baru terasa setelah memulai sesi `agy` baru. | Selalu buka sesi `agy` fresh setelah menjalankan `scripts/install.sh --isolate-host-plugins`. |
+| 6 | **Ketidakpastian Pasca-`2027-01-09` pada Hermes OAuth** | Hermes lokal masih `v0.23.6` dan syarat OAuth pilot bersifat `UNKNOWN` setelah `2027-01-09`. | Tetap produksi harian di `adapters/agy-openbot/`; biarkan `adapters/hermes/` terisolasi di balik safety gate. |
+| 7 | **Jebakan *Meta-Work* Harness** | Sangat menggoda untuk terus menambah skill, dokumentasi, atau tuning workflow alih-alih membangun produk yang menghasilkan nilai nyata. | Setelah `smoke-test-benchmark.sh` = `100/100`, bekukan modifikasi `agent-stack` kecuali ada kegagalan nyata (`[HANDOFF_FRICTION]` / `Count >= 2` dari `mine-transcripts.py`) atau sebelum `One-Way Door` pertama. |
 
 ---
 

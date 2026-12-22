@@ -17,7 +17,7 @@ gates:
   - "tsc --noEmit + strict eslint.boundaries + unit/contract tests"
   - "agent-browser 0 console errors + break-test proof + DESIGN.md check"
   - "~/Projects/github/npcmaul/agent-stack/scripts/verify-hygiene.sh --base origin/main"
-handoff: "@orchestrator with branch-handoff.schema.json (HEAD SHA, SHA-256 fact fingerprints, live proof, trade-offs)"
+handoff: "@orchestrator using branch-handoff.schema.json checklist (HEAD SHA, live proof, trade-offs; non-enforced)"
 never:
   - "ship AI slop (purple defaults, raw Inter, missing empty/error/Undo, clickable divs) or suppress lint/types"
   - "edit handoff/REVIEW.md, .git/hooks/*, .github/workflows/*, pstack/, or read/print secrets/openbot.db"

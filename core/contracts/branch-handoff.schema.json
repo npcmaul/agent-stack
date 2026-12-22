@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/npcmaul/agent-stack/core/contracts/branch-handoff.schema.json",
   "title": "Layer 2 to Layer 1 Branch Evidence Bundle",
-  "description": "Structured handoff from autonomous Layer 2 branch (@swe, @harness, @ds) to Layer 1 @orchestrator, enforcing Verification Artifacts first and SHA-256 anti-echo fact fingerprinting.",
+  "description": "ADVISORY CHECKLIST (NON-ENFORCED IN v3.1): Structured handoff guide from Layer 2 (@swe, @harness, @ds) to Layer 1 @orchestrator; not machine-validated at runtime (Opsi 3 upgrades this to machine-generated evidence with reviewed_commit_sha and file hashes).",
   "type": "object",
   "additionalProperties": false,
   "required": [

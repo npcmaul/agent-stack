@@ -18,7 +18,7 @@ gates:
   - "2x consecutive runs emit bit-identical report SHA-256"
   - "counterfactual test-row mutation proves 0 train-fit leakage"
   - "ruff + mypy --strict + pytest + ~/Projects/github/npcmaul/agent-stack/scripts/verify-hygiene.sh --base origin/main"
-handoff: "@orchestrator with branch-handoff.schema.json (HEAD SHA, dataset/report SHA-256, held-out metrics)"
+handoff: "@orchestrator using branch-handoff.schema.json checklist (HEAD SHA, SHA-256, held-out; non-enforced)"
 never:
   - "fit preprocessing before split, tune on held-out test, leave unpinned seeds, or suppress lint/types"
   - "edit handoff/REVIEW.md, .git/hooks/*, .github/workflows/*, pstack/, or read/print secrets/openbot.db"

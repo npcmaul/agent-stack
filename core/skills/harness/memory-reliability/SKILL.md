@@ -22,5 +22,5 @@ Improve reliability and speed by governing **what agents remember, invalidate, a
 ## 3. Multi-Agent Anti-Echo & Hidden-Profile Guard
 
 - Multi-agent groups naturally suffer from **echo failure** (repeatedly restating common facts while drowning out a decisive detail held by one branch).
-- In every `L2 -> L1` `branch-handoff.schema.json` bundle, attach compact **SHA-256 fact fingerprints** (`fact_id`, 12-64 hex `sha256`, `claim`, `source_trust`, `invalidates`).
+- In every `L2 -> L1` Evidence Bundle (guided by the `branch-handoff.schema.json` advisory checklist), attach compact **SHA-256 fact fingerprints** (`fact_id`, 12-64 hex `sha256`, `claim`, `source_trust`, `invalidates`).
 - `@orchestrator` tracks seen fingerprints per milestone and relays ONLY **delta / missing facts** downstream, keeping decisive single-branch findings visible without retransmission bloat.

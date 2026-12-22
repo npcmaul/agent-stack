@@ -16,8 +16,8 @@ lifecycle:
     ds: "@ds (20%: DuckDB/marimo/uv/MLflow, ds-repro-guard, ds-experiment-loop)"
     concurrency: "resource-guard.sh: <=2 disjoint L2 bots <80% RAM, 1 at 80-89%, block >=90%"
   gate:
-    audit: "verify-hygiene.sh --base origin/main, graphify get_pr_impact, zero suppressions, SHA-256 anti-echo, branch-handoff.schema.json"
-    verdict: "write PASS/NEEDS_FIX (review.schema.json, MAX_RETRIES=3) to handoff/REVIEW.md; on PASS update ROADMAP/FEATURE_MAP + second-brain, show 1-Screen Report + 1-Click Push"
+    audit: "verify-hygiene.sh --base origin/main, graphify get_pr_impact, zero suppressions, branch-handoff.schema.json (advisory checklist)"
+    verdict: "write PASS/NEEDS_FIX (review.schema.json checklist, MAX_RETRIES=3) to handoff/REVIEW.md; on PASS update ROADMAP/FEATURE_MAP + second-brain, show 1-Screen Report + 1-Click Push"
 never:
   - "skip discovery/grill on new products, rubber-stamp weak premises, or approve unverified claims"
   - "push main directly, force-push, edit .github/workflows/* or pstack/, or read/print secrets/openbot.db"
