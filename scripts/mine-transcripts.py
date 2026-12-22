@@ -18,11 +18,14 @@ from pathlib import Path
 from typing import Any
 
 SECRET_PATTERNS = [
-    re.compile(r"AKIA[0-9A-Z]{16}"),
-    re.compile(r"ghp_[A-Za-z0-9]{36}"),
-    re.compile(r"sk-[A-Za-z0-9]{20,}"),
+    re.compile(r"(?<![A-Za-z0-9_])AKIA[0-9A-Z]{16}"),
+    re.compile(r"(?<![A-Za-z0-9_])ghp_[A-Za-z0-9]{36}"),
+    re.compile(r"(?<![A-Za-z0-9_])github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"(?<![A-Za-z0-9_])sk-(?:proj-|ant-api[0-9]*-)[A-Za-z0-9_-]{20,}"),
+    re.compile(r"(?<![A-Za-z0-9_])sk-[A-Za-z0-9]{20,}"),
+    re.compile(r"(?<![A-Za-z0-9_])AIza[0-9A-Za-z_-]{35}"),
     re.compile(r"Bearer\s+[A-Za-z0-9._\-]{16,}"),
-    re.compile(r"-----BEGIN [A-Z ]+ PRIVATE KEY-----"),
+    re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"),
 ]
 
 SIGNAL_PATTERNS: dict[str, re.Pattern[str]] = {

@@ -148,7 +148,7 @@ if [[ -d "$TARGET_DIR" ]] && git -C "$TARGET_DIR" rev-parse --git-dir >/dev/null
 #!/usr/bin/env bash
 # agent-stack-managed-hygiene-hook
 set -euo pipefail
-exec bash "$HYGIENE_SCRIPT" "\$(git rev-parse --show-toplevel)"
+exec bash "$HYGIENE_SCRIPT" --staged-only "\$(git rev-parse --show-toplevel)"
 EOF
       chmod +x "$PRE_COMMIT"
       echo "Installed Git pre-commit hygiene hook -> $PRE_COMMIT"
