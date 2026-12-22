@@ -1,6 +1,6 @@
 # Falsification Audit Pointer (`handoff/FALSIFICATION_BRIEF.md`)
 
-Use this zero-prose pointer whenever running a **Tier 2** (fresh-context review in a new thread for `> 200` LoC / architecture / security-adjacent slices; `~2-3` min human budget) or **Tier 3** (fresh-context + cross-vendor CLI read-only audit inside a disposable detached worktree before a `One-Way Door`; `~5-10` min human budget).
+Use this zero-prose pointer whenever running a **Tier 2** (fresh-context review in a new thread for `> 200` LoC / architecture / security-adjacent slices; `~2-3` min happy-path / `+1-2` min & `+2` thread switches per `NEEDS_FIX` retry) or **Tier 3** (fresh-context + cross-vendor CLI read-only audit inside a disposable detached worktree before a `One-Way Door`; `~5-10` min human budget).
 **Zero Post-Build Paraphrase:** Do **NOT** let Stage 2 `@orchestrator` rewrite acceptance criteria, paste design debates, or summarize builder chat history into this file.
 The auditor inspects the raw Git diff and raw pre-build contracts directly.
 
@@ -8,10 +8,11 @@ The auditor inspects the raw Git diff and raw pre-build contracts directly.
 
 - **Slice ID & Branch:** `<S1.x>` on `feat/<slice>`
 - **Audit Tier & Reviewer Model:** `Tier 2 (fresh-context-thread)` | `Tier 3 (cross-vendor-cli: claude-opus-5-5-high | claude-sonnet-5-5-high)`
-- **Reviewed Commit SHA:** `<git rev-parse HEAD>`
+- **Reviewed Commit SHA:** `<git rev-parse HEAD>` (on Tier 2 re-audit, also diff `<prev_reviewed_sha>..HEAD`)
 - **Raw Diff Command:** `git diff origin/main..HEAD`
 - **Raw Pre-Build Contracts (Read Directly):** `AGENTS.md`, `handoff/BRIEF.md`, `DESIGN.md` (if UI), `docs/ROADMAP.md`
-- **Tier 3 Disposable Worktree Protocol:** Run audit inside a disposable detached worktree (`git worktree add --detach <disposable-worktree-path> HEAD`), remove it afterward (`git worktree remove --force <disposable-worktree-path>`), and verify `git status --porcelain` on the main checkout is empty.
+- **Tier 2 `NEEDS_FIX` Ownership & Re-Audit Rule:** Run local pre-check in Thread A first before opening Thread B. On `NEEDS_FIX`, dispatch L2 fixes strictly inside **Thread A** (never summon L2 builders inside Thread B), then **reuse Thread B** to re-audit `git diff <prev_reviewed_sha>..HEAD` plus all fixed mandatory gates below (open a new Thread C ONLY if fixes trigger a major redesign or `> 200` LoC delta).
+- **Tier 3 Disposable Worktree Output Protocol:** Run audit inside a disposable detached worktree (`git worktree add --detach <disposable-worktree-path> HEAD`), keep the repo **100% read-only** by writing the review report strictly to **stdout or a temp file outside the repo** (e.g. `/tmp/tier3-review-<slice>.md`), verify `git status --porcelain` on the main checkout is empty FIRST, remove the detached worktree (`git worktree remove --force <disposable-worktree-path>`), and ONLY THEN copy the final verdict into `handoff/REVIEW.md`.
 - **Tier 3 Human Worst-Case Fear (`~15-30s`, Tier 3 only):** `<1 sentence from operator: what is the worst failure you fear if this ships?>`
 
 ## 2. Mandatory Deterministic Gates Per Stack (Fixed Floor - Additive Only)
@@ -45,7 +46,7 @@ Drop any finding you did not execute and prove - ignore style, naming opinions, 
 - **Banned (`second-brain`):** Do **NOT** query `second-brain` about the slice being audited (prevents re-injecting Stage 2 rationale); log any violation explicitly in `handoff/REVIEW.md`.
 - **Allowed With Logging (`graphify` code-only):** Structural code blast-radius queries (`get_pr_impact`, `affected`, `get_neighbors`) are allowed; do **NOT** read indexed docs/handoff rationalization nodes, and record **every `graphify` query executed** in `handoff/REVIEW.md`.
 
-## 4. Advisory Output Checklist (Record in `handoff/REVIEW.md`)
+## 4. Advisory Output Checklist (Tier 2 -> `handoff/REVIEW.md`; Tier 3 -> stdout/`/tmp/` first, then copy to `handoff/REVIEW.md` after worktree removal)
 
 - **Audit Mode & Model:** `<same-thread | fresh-context-thread | cross-vendor-cli>` + exact model slug
 - **Reviewed Commit SHA:** `<exact SHA>`
