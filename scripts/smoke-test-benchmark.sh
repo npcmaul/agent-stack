@@ -108,9 +108,10 @@ TMP_DS="$(mktemp -d /tmp/agent-stack-ds-XXXXXX)"
 TMP_BRAIN="$(mktemp -d /tmp/agent-stack-brain-XXXXXX)"
 TMP_BARE="$(mktemp -d /tmp/agent-stack-bare-XXXXXX)"
 TMP_ROGUE="$(mktemp -d /tmp/agent-stack-rogue-XXXXXX)"
+TMP_WT="$(mktemp -d /tmp/agent-stack-wt-XXXXXX)"
 EVAL_DIR=""
 cleanup() {
-  rm -rf "$TMP_DRY_HOME" "$TMP_DRY_WS" "$TMP_HYB" "$TMP_DS" "$TMP_BRAIN" "$TMP_BARE" "$TMP_ROGUE"
+  rm -rf "$TMP_DRY_HOME" "$TMP_DRY_WS" "$TMP_HYB" "$TMP_DS" "$TMP_BRAIN" "$TMP_BARE" "$TMP_ROGUE" "$TMP_WT"
   if [[ -n "$EVAL_DIR" && -d "$EVAL_DIR" ]]; then
     rm -rf "$EVAL_DIR"
   fi
@@ -138,13 +139,21 @@ check 4 "Clean commit passes pre-commit hook and verify-hygiene.sh --json emits 
 SYNTH_MARKER="@$(printf '%s.%s.%s' 'pytest' 'mark' 'skip')"
 SYNTH_BODY="$(printf '%s %s' 'assert' 'True')"
 SYNTH_SUPP="# $(printf '%s: %s' 'type' 'ignore')"
-check 4 "Managed pre-commit hook BLOCKS anti-cheat skips and lint/type suppressions (negative tests)" bash -c "
+check 4 "Managed pre-commit hook BLOCKS anti-cheat skips and lint/type suppressions (including inside git worktree)" bash -c "
   printf 'import pytest\n%s\ndef test_x(): %s\n' '$SYNTH_MARKER' '$SYNTH_BODY' > '$TMP_HYB/test_cheat.py' &&
   git -C '$TMP_HYB' add test_cheat.py && ! git -C '$TMP_HYB' commit -q -m cheat &&
   git -C '$TMP_HYB' reset -q HEAD test_cheat.py && rm -f '$TMP_HYB/test_cheat.py' &&
   printf 'x: int = \"bad\"  %s\n' '$SYNTH_SUPP' > '$TMP_HYB/bad.py' &&
   git -C '$TMP_HYB' add bad.py && OUT=\$(git -C '$TMP_HYB' commit -q -m supp 2>&1 || true) &&
-  echo \"\$OUT\" | grep -q 'Actionable fix:' && git -C '$TMP_HYB' reset -q HEAD bad.py && rm -f '$TMP_HYB/bad.py'
+  echo \"\$OUT\" | grep -q 'Actionable fix:' && git -C '$TMP_HYB' reset -q HEAD bad.py && rm -f '$TMP_HYB/bad.py' &&
+  rm -rf '$TMP_HYB/.git/hooks/pre-commit' '$TMP_HYB/.git/hooks/pre-push' &&
+  git -C '$TMP_HYB' worktree add -q '$TMP_WT/wt1' -b feat/wt-hook-test &&
+  bash '$REPO_ROOT/scripts/init-workspace.sh' '$TMP_WT/wt1' >/dev/null &&
+  test -x '$TMP_HYB/.git/hooks/pre-commit' &&
+  printf 'y: int = \"bad\"  %s\n' '$SYNTH_SUPP' > '$TMP_WT/wt1/wt_bad.py' &&
+  git -C '$TMP_WT/wt1' add wt_bad.py && ! git -C '$TMP_WT/wt1' commit -q -m wt-supp &&
+  git -C '$TMP_WT/wt1' reset -q HEAD wt_bad.py && rm -f '$TMP_WT/wt1/wt_bad.py' &&
+  git -C '$TMP_HYB' worktree remove -f '$TMP_WT/wt1' && git -C '$TMP_HYB' branch -D -q feat/wt-hook-test
 "
 
 git -C "$TMP_BARE" init --bare -q

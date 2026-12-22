@@ -133,7 +133,7 @@ esac
 
 # Install deterministic Git pre-commit and pre-push hygiene hooks if target is a Git repository
 if [[ -d "$TARGET_DIR" ]] && git -C "$TARGET_DIR" rev-parse --git-dir >/dev/null 2>&1; then
-  GIT_ABS_DIR="$(git -C "$TARGET_DIR" rev-parse --path-format=absolute --git-dir)"
+  GIT_ABS_DIR="$(git -C "$TARGET_DIR" rev-parse --path-format=absolute --git-common-dir)"
   GIT_HOOKS_DIR="$GIT_ABS_DIR/hooks"
   PRE_COMMIT="$GIT_HOOKS_DIR/pre-commit"
   PRE_PUSH="$GIT_HOOKS_DIR/pre-push"
